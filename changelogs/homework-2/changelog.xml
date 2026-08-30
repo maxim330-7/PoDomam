@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>   
+<databaseChangeLog
+   xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+   xmlns:pro="http://www.liquibase.org/xml/ns/pro"
+   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.1.xsd
+      http://www.liquibase.org/xml/ns/pro 
+      http://www.liquibase.org/xml/ns/pro/liquibase-pro-4.1.xsd"
+      logicalFilePath="homework-2">  
+    
+    <changeSet id="homework-2-1" author="Name Surname">
+        <sqlFile encoding="utf8" path="./sql/01.create-role_type-table.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="homework-2-2" author="Name Surname">
+        <sqlFile encoding="utf8" path="./sql/02.insert-role_type-into.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="homework-2-3" author="Name Surname">
+        <sqlFile encoding="utf8" path="./sql/03.create-users-table.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="homework-2-4" author="Name Surname">
+        <sqlFile encoding="utf8" path="./sql/04.create-user_event_type-table.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="homework-2-5" author="Name Surname">
+        <sqlFile encoding="utf8" path="./sql/05.insert-user_event_type-into.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="homework-2-6" author="Name Surname">
+        <sqlFile encoding="utf8" path="./sql/06.create-user_moderation_log-table.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="homework-2-7" author="Name Surname">
+        <sqlFile encoding="utf8" path="./sql/07.create-business_profiles-table.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="homework-2-8" author="Name Surname">
+        <sqlFile encoding="utf8" path="./sql/08.create-wall_material_type-enum.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="homework-2-9" author="Name Surname">
+        <sqlFile encoding="utf8" path="./sql/09.create-elevator_type-enum.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="homework-2-10" author="Name Surname">
+        <sqlFile encoding="utf8" path="./sql/10.create-parking_type-enum.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="homework-2-11" author="Name Surname">
+        <sqlFile encoding="utf8" path="./sql/11.create-buildings-table.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="homework-2-12" author="Name Surname">
+        <sqlFile encoding="utf8" path="./sql/12.create-renovation_type-enum.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="homework-2-13" author="Name Surname">
+        <sqlFile encoding="utf8" path="./sql/13.create-listing_status_type-table.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="homework-2-14" author="Name Surname">
+        <sqlFile encoding="utf8" path="./sql/14.insert-listing_status_type-into.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="homework-2-15" author="Name Surname">
+        <sqlFile encoding="utf8" path="./sql/15.create-property_type-table.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="homework-2-16" author="Name Surname">
+        <sqlFile encoding="utf8" path="./sql/16.insert-property_type-into.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="homework-2-17" author="Name Surname">
+        <sqlFile encoding="utf8" path="./sql/17.create-listings-table.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="homework-2-18" author="Name Surname">
+        <sqlFile encoding="utf8" path="./sql/18.create-listing_status_history-table.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="homework-2-19" author="Name Surname">
+        <sqlFile encoding="utf8" path="./sql/19.create-listing_images-table.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="homework-2-20" author="Name Surname">
+        <sqlFile encoding="utf8" path="./sql/20.create-listing_stats-table.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="homework-2-21" author="Name Surname">
+        <sqlFile encoding="utf8" path="./sql/21.create-dialogs-table.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="homework-2-22" author="Name Surname">
+        <sqlFile encoding="utf8" path="./sql/22.create-uq_support_dialog_per_user-index.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="homework-2-23" author="Name Surname">
+        <sqlFile encoding="utf8" path="./sql/23.create-messages-table.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="homework-2-24" author="Name Surname">
+        <sqlFile encoding="utf8" path="./sql/24.create-favorites-table.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="homework-2-25" author="Name Surname">
+        <sqlFile encoding="utf8" path="./sql/25.create-blocking_users-table.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="homework-2-26" author="Name Surname">
+        <sqlFile encoding="utf8" path="./sql/26.create-idx_business_profiles_verified_by.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="homework-2-27" author="Name Surname">
+        <sqlFile encoding="utf8" path="./sql/27.create-idx_listings_seller_id.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="homework-2-28" author="Name Surname">
+        <sqlFile encoding="utf8" path="./sql/28.create-idx_listings_building_id.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="homework-2-29" author="Name Surname">
+        <sqlFile encoding="utf8" path="./sql/29.create-idx_listings_property_type_id.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="homework-2-30" author="Name Surname">
+        <sqlFile encoding="utf8" path="./sql/30.create-idx_listings_status_id.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="homework-2-31" author="Name Surname">
+        <sqlFile encoding="utf8" path="./sql/31.create-idx_listing_status_history_listing_id.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="homework-2-32" author="Name Surname">
+        <sqlFile encoding="utf8" path="./sql/32.create-idx_listing_status_history_updated_by.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="homework-2-33" author="Name Surname">
+        <sqlFile encoding="utf8" path="./sql/33.create-idx_user_moderation_log_target_user.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="homework-2-34" author="Name Surname">
+        <sqlFile encoding="utf8" path="./sql/34.create-idx_user_moderation_log_performed_by.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="homework-2-35" author="Name Surname">
+        <sqlFile encoding="utf8" path="./sql/35.create-idx_listing_images_listing_id.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="homework-2-36" author="Name Surname">
+        <sqlFile encoding="utf8" path="./sql/36.create-idx_dialogs_listing_id.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="homework-2-37" author="Name Surname">
+        <sqlFile encoding="utf8" path="./sql/37.create-idx_dialogs_buyer_id.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="homework-2-38" author="Name Surname">
+        <sqlFile encoding="utf8" path="./sql/38.create-idx_dialogs_assigned_admin.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="homework-2-39" author="Name Surname">
+        <sqlFile encoding="utf8" path="./sql/39.create-idx_messages_dialog_id.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="homework-2-40" author="Name Surname">
+        <sqlFile encoding="utf8" path="./sql/40.create-idx_messages_sender_id.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="homework-2-41" author="Name Surname">
+        <sqlFile encoding="utf8" path="./sql/41.create-idx_favorites_user_id.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="homework-2-42" author="Name Surname">
+        <sqlFile encoding="utf8" path="./sql/42.create-idx_blocking_users_block_id.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="homework-2-43" author="Name Surname">
+        <sqlFile encoding="utf8" path="./sql/43.create-idx_user_moderation_log_event_type.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="homework-2-44" author="Name Surname">
+        <sqlFile encoding="utf8" path="./sql/44.create-idx_listing_status_history_updated_at.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="homework-2-45" author="Name Surname">
+        <sqlFile encoding="utf8" path="./sql/45.create-idx_buildings_locality.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="homework-2-46" author="Name Surname">
+        <sqlFile encoding="utf8" path="./sql/46.create-idx_buildings_street.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="homework-2-47" author="Name Surname">
+        <sqlFile encoding="utf8" path="./sql/47.create-idx_messages_dialog_sent_at.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+
+</databaseChangeLog>

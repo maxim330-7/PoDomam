@@ -1,0 +1,1 @@
+CREATE INDEX idx_user_moderation_log_performed_by ON user_moderation_log(performed_by); --34
