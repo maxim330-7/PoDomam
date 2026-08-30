@@ -1,0 +1,1 @@
+CREATE INDEX idx_blocking_users_block_id ON blocking_users(user_block_id); --42
