@@ -1,0 +1,1 @@
+CREATE INDEX idx_messages_dialog_id ON messages(dialog_id); --39

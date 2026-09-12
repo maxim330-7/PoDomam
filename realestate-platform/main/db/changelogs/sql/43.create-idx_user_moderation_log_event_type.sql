@@ -1,0 +1,1 @@
+CREATE INDEX idx_user_moderation_log_event_type ON user_moderation_log(event_type_id); --43

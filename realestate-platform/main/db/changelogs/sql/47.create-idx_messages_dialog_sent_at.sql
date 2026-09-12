@@ -1,0 +1,1 @@
+CREATE INDEX idx_messages_dialog_sent_at ON messages(dialog_id, sent_at); --47
