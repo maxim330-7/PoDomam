@@ -1,0 +1,1 @@
+CREATE INDEX idx_listing_status_history_listing_id ON listing_status_history(listing_id); --31
