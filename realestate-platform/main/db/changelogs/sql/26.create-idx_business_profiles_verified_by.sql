@@ -1,0 +1,1 @@
+CREATE INDEX idx_business_profiles_verified_by ON business_profiles(verified_by);
