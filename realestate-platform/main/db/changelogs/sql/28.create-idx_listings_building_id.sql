@@ -1,1 +1,0 @@
-CREATE INDEX idx_listings_building_id ON listings(building_id); --28

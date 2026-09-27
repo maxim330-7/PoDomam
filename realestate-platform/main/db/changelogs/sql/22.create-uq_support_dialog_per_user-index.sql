@@ -1,1 +1,0 @@
-CREATE UNIQUE INDEX uq_support_dialog_per_user ON dialogs (buyer_id) WHERE listing_id IS NULL;

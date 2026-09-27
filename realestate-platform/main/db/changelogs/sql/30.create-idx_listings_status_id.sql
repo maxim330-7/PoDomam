@@ -1,1 +1,0 @@
-CREATE INDEX idx_listings_status_id ON listings(status_id); --30
