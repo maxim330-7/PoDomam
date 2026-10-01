@@ -1,1 +1,0 @@
-CREATE INDEX idx_dialogs_listing_id ON dialogs(listing_id); --36
