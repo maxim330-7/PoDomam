@@ -63,30 +63,4 @@ public class Listings {
     private LocalDateTime deletedAt;
 
     private Long deletedBy;
-
-    @Override
-    public String toString() {
-        return "Listings{" +
-                "listingId=" + listingId +
-                ", sellerId=" + sellerId +
-                ", buildingId=" + buildingId +
-                ", title='" + title + '\'' +
-                ", description='" + description + '\'' +
-                ", price=" + price +
-                ", isPrimaryMarket=" + isPrimaryMarket +
-                ", isRent=" + isRent +
-                ", totalArea=" + totalArea +
-                ", livingArea=" + livingArea +
-                ", kitchenArea=" + kitchenArea +
-                ", addressDetails='" + addressDetails + '\'' +
-                ", renovation=" + renovation +
-                ", propertyType=" + propertyType +
-                ", floor=" + floor +
-                ", numberOfRooms=" + numberOfRooms +
-                ", status=" + status +
-                ", createdAt=" + createdAt +
-                ", deletedAt=" + deletedAt +
-                ", deletedBy=" + deletedBy +
-                '}';
-    }
 }
