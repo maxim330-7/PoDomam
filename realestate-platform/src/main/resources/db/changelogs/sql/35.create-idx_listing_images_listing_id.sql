@@ -1,0 +1,1 @@
+CREATE INDEX idx_listing_images_listing_id ON listing_images(listing_id); --35

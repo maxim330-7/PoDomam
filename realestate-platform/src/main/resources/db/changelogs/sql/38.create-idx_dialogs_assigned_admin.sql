@@ -1,0 +1,1 @@
+CREATE INDEX idx_dialogs_assigned_admin ON dialogs(assigned_admin_id); --38

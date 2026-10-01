@@ -1,0 +1,1 @@
+CREATE INDEX idx_buildings_locality ON buildings(locality); --45

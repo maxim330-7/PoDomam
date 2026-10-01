@@ -1,0 +1,1 @@
+CREATE INDEX idx_listings_seller_id ON listings(seller_id); --27
