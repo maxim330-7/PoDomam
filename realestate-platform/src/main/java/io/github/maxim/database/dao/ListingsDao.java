@@ -88,10 +88,9 @@ public class ListingsDao implements ListingsDatabase {
         List<Listings> listings = new ArrayList<>();
 
         String query = "SELECT * from listings";
-        try(Connection connection = connectionHolder.getConnection();
-            PreparedStatement preparedStatement = connection.prepareStatement(query)) {
+        Connection connection = connectionHolder.getConnection();
+        try(PreparedStatement preparedStatement = connection.prepareStatement(query)) {
             ResultSet resultSet = preparedStatement.executeQuery();
-
             while (resultSet.next()){
                 Listings listing = Listings.builder()
                         .listingId(resultSet.getLong("listing_id"))
@@ -117,9 +116,7 @@ public class ListingsDao implements ListingsDatabase {
                                 : null)
                         .deletedBy((Long) resultSet.getObject("deleted_by"))
                         .build();
-
                 listings.add(listing);
-
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
