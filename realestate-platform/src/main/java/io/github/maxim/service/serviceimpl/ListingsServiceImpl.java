@@ -1,5 +1,6 @@
 package io.github.maxim.service.serviceimpl;
 
+import io.github.maxim.Transaction;
 import io.github.maxim.database.ListingsDatabase;
 import io.github.maxim.dto.CreateListingsDto;
 import io.github.maxim.dto.ListingsDto;
@@ -42,6 +43,7 @@ public class ListingsServiceImpl implements ListingsService {
     }
 
     @Override
+    @Transaction
     public List<ListingsDto> getAllListings() {
         return dao.findAll().stream().map(mapping::toDto).toList();
     }
