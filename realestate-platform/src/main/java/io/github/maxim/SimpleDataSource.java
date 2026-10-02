@@ -21,7 +21,7 @@ public class SimpleDataSource implements DataSource {
 
     @Override
     public Connection getConnection() throws SQLException {
-        return DriverManager.getConnection(url, username, password); // та же строчка, что уже есть в вашем ConnectionHolder
+        return DriverManager.getConnection(url, username, password);
     }
 
     @Override
