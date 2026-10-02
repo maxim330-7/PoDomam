@@ -2,10 +2,7 @@ package io.github.maxim;
 
 import liquibase.integration.spring.SpringLiquibase;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.ComponentScan;
-import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.PropertySource;
+import org.springframework.context.annotation.*;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.SerializationFeature;
 import tools.jackson.databind.json.JsonMapper;
@@ -14,6 +11,7 @@ import javax.sql.DataSource;
 
 @Configuration
 @ComponentScan("io.github.maxim")
+@EnableAspectJAutoProxy
 @PropertySource(value = "classpath:application.properties", encoding = "UTF-8")
 public class Application {
 
@@ -32,7 +30,7 @@ public class Application {
     @Bean
     public ObjectMapper objectMapper() {
         return JsonMapper.builder()
-                .enable(SerializationFeature.INDENT_OUTPUT)
+                .enable(SerializationFeature.INDENT_OUTPUT) //красивый вывод
                 .build();
     }
 
@@ -44,8 +42,8 @@ public class Application {
     @Bean
     public SpringLiquibase liquibase(DataSource dataSource) {
         SpringLiquibase liquibase = new SpringLiquibase();
-        liquibase.setChangeLog(changeLogFile);
-        liquibase.setDataSource(dataSource);
+        liquibase.setChangeLog(changeLogFile); //выполняем апдейты из папки в переменной
+        liquibase.setDataSource(dataSource); //ложим параметры подключения бд
         return liquibase;
     }
 }
