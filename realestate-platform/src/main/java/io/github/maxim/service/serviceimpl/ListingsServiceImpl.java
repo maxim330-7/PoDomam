@@ -1,17 +1,20 @@
 package io.github.maxim.service.serviceimpl;
 
 import io.github.maxim.Transaction;
+import io.github.maxim.database.ListingStatusHistoryDatabase;
 import io.github.maxim.database.ListingsDatabase;
 import io.github.maxim.dto.CreateListingsDto;
 import io.github.maxim.dto.ListingsDto;
 import io.github.maxim.dto.UpdateListingsDto;
 import io.github.maxim.dto.mapping.ListingsMapping;
+import io.github.maxim.entity.ListingStatusHistory;
 import io.github.maxim.entity.Listings;
 import io.github.maxim.enums.ListingStatusType;
 import io.github.maxim.service.ListingsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Objects;
@@ -22,14 +25,19 @@ public class ListingsServiceImpl implements ListingsService {
 
     private final ListingsDatabase dao;
     private final ListingsMapping mapping;
+    private final ListingStatusHistoryDatabase listingStatusHistoryDao;
 
     @Autowired
-    public ListingsServiceImpl(ListingsDatabase dao, ListingsMapping mapping) {
+    public ListingsServiceImpl(ListingsDatabase dao,
+                               ListingsMapping mapping,
+                               ListingStatusHistoryDatabase listingStatusHistoryDao) {
         this.dao = dao;
         this.mapping = mapping;
+        this.listingStatusHistoryDao = listingStatusHistoryDao;
     }
 
     @Override
+    @Transaction
     public ListingsDto create(CreateListingsDto dto) {
         validate(dto);
         Listings entity = mapping.toEntity(dto);
@@ -38,6 +46,7 @@ public class ListingsServiceImpl implements ListingsService {
     }
 
     @Override
+    @Transaction
     public Optional<ListingsDto> getListing(Long id) {
         return dao.findById(id).map(mapping::toDto);
     }
@@ -49,6 +58,7 @@ public class ListingsServiceImpl implements ListingsService {
     }
 
     @Override
+    @Transaction
     public ListingsDto update(Long id, UpdateListingsDto dto) {
         Listings existing = dao.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Listing not found: id=" + id));
@@ -57,17 +67,39 @@ public class ListingsServiceImpl implements ListingsService {
     }
 
     @Override
+    @Transaction
     public void deleteListing(Long id) {
         dao.deleteById(id);
     }
 
     @Override
-    public ListingsDto changeStatus(Long id, ListingStatusType status) {
-        Objects.requireNonNull(status, "status must not be null");
+    @Transaction
+    public ListingsDto changeStatus(Long id, ListingStatusType newStatus, Long performedBy) {
+        Objects.requireNonNull(newStatus, "status must not be null");
         Listings existing = dao.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Listing not found: id=" + id));
-        existing.setStatus(status);
-        return mapping.toDto(dao.save(existing));
+
+        ListingStatusType oldStatus = existing.getStatus();
+
+        if (newStatus == oldStatus){
+            return mapping.toDto(existing);
+        }
+
+        existing.setStatus(newStatus);
+        Listings saved = dao.save(existing);
+
+        ListingStatusHistory history = ListingStatusHistory.builder()
+                .listingId(id)
+                .oldStatus(oldStatus)
+                .newStatus(newStatus)
+                .updatedBy(performedBy)
+                .updatedAt(LocalDateTime.now())
+                .description("Status changed via changeStatus")
+                .build();
+
+        listingStatusHistoryDao.save(history);
+
+        return mapping.toDto(saved);
     }
 
     private void validate(CreateListingsDto dto) {
