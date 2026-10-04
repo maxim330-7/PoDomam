@@ -14,5 +14,5 @@ public interface ListingsService {
     List<ListingsDto> getAllListings();
     ListingsDto update(Long id, UpdateListingsDto dto);
     void deleteListing(Long id);
-    ListingsDto changeStatus(Long id, ListingStatusType status);
+    ListingsDto changeStatus(Long id, ListingStatusType status, Long performedBy);
 }
