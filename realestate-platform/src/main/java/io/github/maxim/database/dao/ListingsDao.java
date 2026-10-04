@@ -6,117 +6,140 @@ import io.github.maxim.entity.Listings;
 import io.github.maxim.enums.ListingStatusType;
 import io.github.maxim.enums.PropertyType;
 import io.github.maxim.enums.RenovationType;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import java.math.BigDecimal;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
 import java.util.*;
 
 @Component
 public class ListingsDao implements ListingsDatabase {
-
-    private final Map<Long, Listings> listingsMap = new HashMap<>();
-    private long nextId = 1L;
     private final ConnectionHolder connectionHolder;
+
+    private static final String SELECT_ALL_LISTINGS = "SELECT * from listings";
+    private static final String INSERT_LISTINGS = """
+        INSERT INTO listings (
+            seller_id, building_id, title, description, price,
+            is_primary_market, is_rent, total_area, living_area, kitchen_area,
+            address_details, renovation, property_type_id,
+            floor, number_of_rooms, status_id,
+            created_at, deleted_at, deleted_by
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+                  CAST(? AS renovation_type), ?, ?, ?, ?, ?, ?, ?)
+        RETURNING listing_id
+        """;
+    private static final String UPDATE_LISTING = """
+        UPDATE listings SET
+            seller_id = ?, building_id = ?, title = ?, description = ?, price = ?,
+            is_primary_market = ?, is_rent = ?, total_area = ?, living_area = ?,
+            kitchen_area = ?, address_details = ?,
+            renovation = CAST(? AS renovation_type),
+            property_type_id = ?, floor = ?, number_of_rooms = ?, status_id = ?,
+            created_at = ?, deleted_at = ?, deleted_by = ?
+        WHERE listing_id = ?
+        """;
+    private static final String SELECT_LISTING_BY_ID = "SELECT * FROM listings WHERE listing_id = ?";
+    private static final String DELETE_LISTING = "DELETE FROM listings WHERE listing_id = ?";
 
     public ListingsDao(ConnectionHolder connectionHolder) {
         this.connectionHolder = connectionHolder;
-        Listings listing1 = Listings.builder()
-                .sellerId(1L)
-                .buildingId(1L)
-                .title("2-к квартира, 60 м², 5/9 эт.")
-                .description("Уютная квартира рядом с метро")
-                .price(new BigDecimal("12500000.00"))
-                .isPrimaryMarket(false)
-                .isRent(false)
-                .totalArea(new BigDecimal("60.00"))
-                .livingArea(new BigDecimal("40.00"))
-                .kitchenArea(new BigDecimal("10.00"))
-                .addressDetails("кв. 42")
-                .renovation(RenovationType.EURO)
-                .propertyType(PropertyType.APARTMENT)
-                .floor(5)
-                .numberOfRooms(2)
-                .status(ListingStatusType.ACTIVE)
-                .build();
-
-        Listings listing2 = Listings.builder()
-                .sellerId(2L)
-                .buildingId(2L)
-                .title("3-к квартира, 85 м², 12/25 эт.")
-                .description("Панорамный вид, новый дом")
-                .price(new BigDecimal("25000000.00"))
-                .isPrimaryMarket(true)
-                .isRent(false)
-                .totalArea(new BigDecimal("85.00"))
-                .livingArea(new BigDecimal("55.00"))
-                .kitchenArea(new BigDecimal("15.00"))
-                .addressDetails("кв. 120")
-                .renovation(RenovationType.DESIGNER)
-                .propertyType(PropertyType.APARTMENT)
-                .floor(12)
-                .numberOfRooms(3)
-                .status(ListingStatusType.DRAFT)
-                .build();
-
-        save(listing1);
-        save(listing2);
     }
 
     @Override
     public Listings save(Listings entity) {
-        if (entity.getListingId() == null) {
-            entity.setListingId(nextId++);
-        } else if (entity.getListingId() >= nextId) {
-            nextId = entity.getListingId() + 1;
+        return entity.getListingId() == null ? insert(entity) : update(entity);
+    }
+
+    private Listings insert(Listings entity) {
+        Connection connection = connectionHolder.getConnection();
+        try (PreparedStatement ps = connection.prepareStatement(INSERT_LISTINGS)) {
+            bindAllFields(ps, entity);
+
+            try (ResultSet keys = ps.executeQuery()) {
+                if (keys.next()) {
+                    entity.setListingId(keys.getLong("listing_id"));
+                }
+            }
+            return entity;
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to insert listing", e);
         }
-        listingsMap.put(entity.getListingId(), entity);
-        return entity;
+    }
+
+    private Listings update(Listings entity) {
+        Connection connection = connectionHolder.getConnection();
+        try (PreparedStatement ps = connection.prepareStatement(UPDATE_LISTING)) {
+            bindAllFields(ps, entity);
+            ps.setLong(20, entity.getListingId());
+
+            int rows = ps.executeUpdate();
+            if (rows == 0) {
+                throw new NoSuchElementException("Listing not found: id=" + entity.getListingId());
+            }
+            return entity;
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to update listing", e);
+        }
+    }
+
+    private void bindAllFields(PreparedStatement ps, Listings entity) throws SQLException {
+        ps.setLong(1, entity.getSellerId());
+        ps.setLong(2, entity.getBuildingId());
+        ps.setString(3, entity.getTitle());
+        ps.setString(4, entity.getDescription());
+        ps.setBigDecimal(5, entity.getPrice());
+        ps.setBoolean(6, entity.getIsPrimaryMarket());
+        ps.setBoolean(7, entity.getIsRent());
+        ps.setBigDecimal(8, entity.getTotalArea());
+        ps.setBigDecimal(9, entity.getLivingArea());
+        ps.setBigDecimal(10, entity.getKitchenArea());
+        ps.setString(11, entity.getAddressDetails());
+        ps.setString(12, entity.getRenovation().name());
+        ps.setLong(13, entity.getPropertyType().getId());
+        ps.setObject(14, entity.getFloor());
+        ps.setObject(15, entity.getNumberOfRooms());
+        ps.setLong(16, entity.getStatus().getId());
+
+        ps.setTimestamp(17, entity.getCreatedAt() != null
+                ? Timestamp.valueOf(entity.getCreatedAt())
+                : new Timestamp(System.currentTimeMillis()));
+
+        if (entity.getDeletedAt() != null) {
+            ps.setTimestamp(18, Timestamp.valueOf(entity.getDeletedAt()));
+        } else {
+            ps.setNull(18, Types.TIMESTAMP);
+        }
+
+        if (entity.getDeletedBy() != null) {
+            ps.setLong(19, entity.getDeletedBy());
+        } else {
+            ps.setNull(19, Types.BIGINT);
+        }
     }
 
     @Override
     public Optional<Listings> findById(Long id) {
-        return Optional.ofNullable(listingsMap.get(id));
+        Connection connection = connectionHolder.getConnection();
+        try (PreparedStatement ps = connection.prepareStatement(SELECT_LISTING_BY_ID)) {
+            ps.setLong(1, id);
+            try (ResultSet resultSet = ps.executeQuery()) {
+                if (resultSet.next()) {
+                    return Optional.of(mapRow(resultSet));
+                }
+                return Optional.empty();
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to update listing", e);
+        }
     }
 
     @Override
     public List<Listings> findAll() {
         List<Listings> listings = new ArrayList<>();
-
-        String query = "SELECT * from listings";
         Connection connection = connectionHolder.getConnection();
-        try(PreparedStatement preparedStatement = connection.prepareStatement(query)) {
-            ResultSet resultSet = preparedStatement.executeQuery();
+        try(PreparedStatement preparedStatement = connection.prepareStatement(SELECT_ALL_LISTINGS);
+            ResultSet resultSet = preparedStatement.executeQuery()) {
             while (resultSet.next()){
-                Listings listing = Listings.builder()
-                        .listingId(resultSet.getLong("listing_id"))
-                        .sellerId(resultSet.getLong("seller_id"))
-                        .buildingId(resultSet.getLong("building_id"))
-                        .title(resultSet.getString("title"))
-                        .description(resultSet.getString("description"))
-                        .price(resultSet.getBigDecimal("price"))
-                        .isPrimaryMarket(resultSet.getBoolean("is_primary_market"))
-                        .isRent(resultSet.getBoolean("is_rent"))
-                        .totalArea(resultSet.getBigDecimal("total_area"))
-                        .livingArea(resultSet.getBigDecimal("living_area"))
-                        .kitchenArea(resultSet.getBigDecimal("kitchen_area"))
-                        .addressDetails(resultSet.getString("address_details"))
-                        .renovation(RenovationType.valueOf(resultSet.getString("renovation")))
-                        .propertyType(PropertyType.fromId(resultSet.getLong("property_type_id")))
-                        .floor((Integer) resultSet.getObject("floor"))
-                        .numberOfRooms((Integer) resultSet.getObject("number_of_rooms"))
-                        .status(ListingStatusType.fromId(resultSet.getLong("status_id")))
-                        .createdAt(resultSet.getTimestamp("created_at").toLocalDateTime())
-                        .deletedAt(resultSet.getTimestamp("deleted_at") != null
-                                ? resultSet.getTimestamp("deleted_at").toLocalDateTime()
-                                : null)
-                        .deletedBy((Long) resultSet.getObject("deleted_by"))
-                        .build();
-                listings.add(listing);
+                listings.add(mapRow(resultSet));
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
@@ -124,8 +147,41 @@ public class ListingsDao implements ListingsDatabase {
         return listings;
     }
 
+    private Listings mapRow(ResultSet rs) throws SQLException {
+        return Listings.builder()
+                .listingId(rs.getLong("listing_id"))
+                .sellerId(rs.getLong("seller_id"))
+                .buildingId(rs.getLong("building_id"))
+                .title(rs.getString("title"))
+                .description(rs.getString("description"))
+                .price(rs.getBigDecimal("price"))
+                .isPrimaryMarket(rs.getBoolean("is_primary_market"))
+                .isRent(rs.getBoolean("is_rent"))
+                .totalArea(rs.getBigDecimal("total_area"))
+                .livingArea(rs.getBigDecimal("living_area"))
+                .kitchenArea(rs.getBigDecimal("kitchen_area"))
+                .addressDetails(rs.getString("address_details"))
+                .renovation(RenovationType.valueOf(rs.getString("renovation")))
+                .propertyType(PropertyType.fromId(rs.getLong("property_type_id")))
+                .floor((Integer) rs.getObject("floor"))
+                .numberOfRooms((Integer) rs.getObject("number_of_rooms"))
+                .status(ListingStatusType.fromId(rs.getLong("status_id")))
+                .createdAt(rs.getTimestamp("created_at").toLocalDateTime())
+                .deletedAt(rs.getTimestamp("deleted_at") != null
+                        ? rs.getTimestamp("deleted_at").toLocalDateTime()
+                        : null)
+                .deletedBy((Long) rs.getObject("deleted_by"))
+                .build();
+    }
+
     @Override
     public void deleteById(Long id) {
-        listingsMap.remove(id);
+        Connection connection = connectionHolder.getConnection();
+        try(PreparedStatement ps = connection.prepareStatement(DELETE_LISTING)) {
+            ps.setLong(1, id);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
     }
 }
