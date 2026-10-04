@@ -20,14 +20,17 @@ public class TransactionAspect {
 
     @Around("@annotation(io.github.maxim.Transaction)")
     public Object around(ProceedingJoinPoint joinPoint) throws Throwable {
-        System.out.println("around TransactionAspect");
         connectionHolder.startTransaction();
         try {
             Object result = joinPoint.proceed();
             connectionHolder.commit();
+            System.out.println("around TransactionAspect: " + joinPoint.getSignature().toShortString() + " commit\n");
             return result;
         } catch (RuntimeException e) {
+            System.out.println("around TransactionAspect: " + joinPoint.getSignature().toShortString() + " rollback\n");
             connectionHolder.rollback();
+
+            
             throw e;
         }
     }
