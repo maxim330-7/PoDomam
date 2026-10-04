@@ -150,5 +150,23 @@
     <changeSet id="realestate-platform-47" author="Maxim Shepelev">
         <sqlFile encoding="utf8" path="./sql/47.create-idx_messages_dialog_sent_at.sql" relativeToChangelogFile="true"/>
     </changeSet>
+    <changeSet id="realestate-platform-48" author="Maxim Shepelev">
+        <sqlFile encoding="utf8" path="./sql/48.insert-users.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="realestate-platform-49" author="Maxim Shepelev">
+        <sqlFile encoding="utf8" path="./sql/49.insert-buildings.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="realestate-platform-50" author="Maxim Shepelev">
+        <sqlFile encoding="utf8" path="./sql/50.insert-listings.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="realestate-platform-51" author="Maxim Shepelev">
+        <sqlFile encoding="utf8" path="./sql/51.insert-listing_stats.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="realestate-platform-52" author="Maxim Shepelev">
+        <sqlFile encoding="utf8" path="./sql/52.insert-listing_images.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="realestate-platform-53" author="Maxim Shepelev">
+        <sqlFile encoding="utf8" path="./sql/53.setval.sql" relativeToChangelogFile="true"/>
+    </changeSet>
 
 </databaseChangeLog>
