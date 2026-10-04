@@ -49,8 +49,8 @@ public class ListingsController {
         return objectMapper.writeValueAsString(service.update(id, dto));
     }
 
-    public String changeStatus(Long id, ListingStatusType status) {
-        return objectMapper.writeValueAsString(service.changeStatus(id, status));
+    public String changeStatus(Long id, ListingStatusType status, Long performedBy) {
+        return objectMapper.writeValueAsString(service.changeStatus(id, status, performedBy));
     }
 
     public String delete(Long id) {
