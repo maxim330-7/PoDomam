@@ -30,7 +30,7 @@ public class TransactionAspect {
             System.out.println("around TransactionAspect: " + joinPoint.getSignature().toShortString() + " rollback\n");
             connectionHolder.rollback();
 
-            
+
             throw e;
         }
     }
