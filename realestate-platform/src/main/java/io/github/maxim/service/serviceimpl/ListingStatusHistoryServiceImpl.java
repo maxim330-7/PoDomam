@@ -1,5 +1,6 @@
 package io.github.maxim.service.serviceimpl;
 
+import io.github.maxim.Transaction;
 import io.github.maxim.database.ListingStatusHistoryDatabase;
 import io.github.maxim.dto.CreateListingStatusHistoryDto;
 import io.github.maxim.dto.ListingStatusHistoryDto;
@@ -28,6 +29,7 @@ public class ListingStatusHistoryServiceImpl implements ListingStatusHistoryServ
     }
 
     @Override
+    @Transaction
     public ListingStatusHistoryDto create(CreateListingStatusHistoryDto dto) {
         validate(dto);
         ListingStatusHistory entity = mapping.toEntity(dto);
@@ -36,16 +38,19 @@ public class ListingStatusHistoryServiceImpl implements ListingStatusHistoryServ
     }
 
     @Override
+    @Transaction
     public Optional<ListingStatusHistoryDto> getEntry(Long id) {
         return dao.findById(id).map(mapping::toDto);
     }
 
     @Override
+    @Transaction
     public List<ListingStatusHistoryDto> getAllEntries() {
         return dao.findAll().stream().map(mapping::toDto).toList();
     }
 
     @Override
+    @Transaction
     public ListingStatusHistoryDto update(Long id, UpdateListingStatusHistoryDto dto) {
         ListingStatusHistory existing = dao.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("History entry not found: id=" + id));
@@ -54,6 +59,7 @@ public class ListingStatusHistoryServiceImpl implements ListingStatusHistoryServ
     }
 
     @Override
+    @Transaction
     public void deleteEntry(Long id) {
         dao.deleteById(id);
     }
