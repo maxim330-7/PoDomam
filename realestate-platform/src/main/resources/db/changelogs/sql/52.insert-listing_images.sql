@@ -1,0 +1,15 @@
+INSERT INTO listing_images (listing_id, image_url, sort_order) VALUES
+(1, 'https://images.cdn-cian.ru/images/2964490470-1.jpg', 1),
+(1, 'https://images.cdn-cian.ru/images/2964490464-1.jpg', 2),
+(1, 'https://images.cdn-cian.ru/images/2964490458-1.jpg', 3),
+(1, 'https://images.cdn-cian.ru/images/2964490468-1.jpg', 4),
+(1, 'https://images.cdn-cian.ru/images/2964490465-1.jpg', 5),
+(1, 'https://images.cdn-cian.ru/images/2964490457-1.jpg', 6),
+(1, 'https://images.cdn-cian.ru/images/2964490469-1.jpg', 7),
+(1, 'https://images.cdn-cian.ru/images/2964490463-1.jpg', 8),
+(1, 'https://images.cdn-cian.ru/images/2964490462-1.jpg', 9),
+(1, 'https://images.cdn-cian.ru/images/2964481896-1.jpg', 10),
+(1, 'https://images.cdn-cian.ru/images/2964490467-1.jpg', 11),
+(1, 'https://images.cdn-cian.ru/images/2964490471-1.jpg', 12),
+(1, 'https://images.cdn-cian.ru/images/2964489771-1.jpg', 13),
+(1, 'https://images.cdn-cian.ru/images/2964490466-1.jpg', 14);
