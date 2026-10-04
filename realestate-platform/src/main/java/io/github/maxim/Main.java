@@ -366,7 +366,7 @@ public class Main {
         System.out.println(updateListing1);
 
         System.out.println("CHANGE STATUS: " + firstId + " -> ACTIVE");
-        String changeStatus = controller.changeStatus(firstId, ListingStatusType.ACTIVE);
+        String changeStatus = controller.changeStatus(firstId, ListingStatusType.ACTIVE, 3L);
         System.out.println(changeStatus);
 
         System.out.println("re-reading listing: " + firstId);
