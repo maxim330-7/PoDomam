@@ -6,5 +6,6 @@ public enum WallMaterialType {
     BLOCK,               // блочный
     MONOLITHIC,          // монолитный
     MONOLITHIC_BRICK,    // монолитно-кирпичный
-    WOOD                 // деревянный
+    WOOD,                // деревянный
+    OTHER
 }

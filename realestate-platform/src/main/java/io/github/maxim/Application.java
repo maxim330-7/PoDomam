@@ -42,8 +42,8 @@ public class Application {
     @Bean
     public SpringLiquibase liquibase(DataSource dataSource) {
         SpringLiquibase liquibase = new SpringLiquibase();
-        liquibase.setChangeLog(changeLogFile); //выполняем апдейты из папки в переменной
-        liquibase.setDataSource(dataSource); //ложим параметры подключения бд
+        liquibase.setChangeLog(changeLogFile);
+        liquibase.setDataSource(dataSource);
         return liquibase;
     }
 }

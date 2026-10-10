@@ -2,47 +2,44 @@ package io.github.maxim.controller;
 
 import io.github.maxim.dto.ListingStatsDto;
 import io.github.maxim.service.ListingStatsService;
+import io.github.maxim.util.JsonHelper;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-import tools.jackson.databind.ObjectMapper;
+import org.springframework.stereotype.Controller;
 
-import java.util.NoSuchElementException;
-
-@Component
+@Controller
 public class ListingStatsController {
     private final ListingStatsService service;
-    private final ObjectMapper objectMapper;
+    private final JsonHelper jsonHelper;
 
     @Autowired
-    public ListingStatsController(ListingStatsService service, ObjectMapper objectMapper) {
+    public ListingStatsController(ListingStatsService service, JsonHelper jsonHelper) {
         this.service = service;
-        this.objectMapper = objectMapper;
+        this.jsonHelper = jsonHelper;
     }
 
     public String create(ListingStatsDto dto) {
-        return objectMapper.writeValueAsString(service.create(dto));
+        return jsonHelper.toJson(service.create(dto));
     }
 
     public String create(String json) {
-        ListingStatsDto dto = objectMapper.readValue(json, ListingStatsDto.class);
-        return objectMapper.writeValueAsString(service.create(dto));
+        ListingStatsDto dto = jsonHelper.fromJson(json, ListingStatsDto.class);
+        return jsonHelper.toJson(service.create(dto));
     }
 
     public String readAll() {
-        return objectMapper.writeValueAsString(service.getAllStats());
+        return jsonHelper.toJson(service.getAllStats());
     }
 
     public String read(Long listingId) {
-        return objectMapper.writeValueAsString(service.getStats(listingId)
-                .orElseThrow(() -> new NoSuchElementException("Stats not found: listingId=" + listingId)));
+        return jsonHelper.toJson(service.getStats(listingId));
     }
 
     public String incrementImpressions(Long listingId) {
-        return objectMapper.writeValueAsString(service.incrementImpressions(listingId));
+        return jsonHelper.toJson(service.incrementImpressions(listingId));
     }
 
     public String incrementViews(Long listingId) {
-        return objectMapper.writeValueAsString(service.incrementViews(listingId));
+        return jsonHelper.toJson(service.incrementViews(listingId));
     }
 
     public String delete(Long listingId) {

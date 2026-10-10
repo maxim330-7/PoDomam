@@ -1,29 +1,28 @@
 package io.github.maxim.service.serviceimpl;
 
 import io.github.maxim.Transaction;
-import io.github.maxim.database.ListingStatusHistoryDatabase;
+import io.github.maxim.database.ListingStatusHistoryRepository;
 import io.github.maxim.dto.CreateListingStatusHistoryDto;
 import io.github.maxim.dto.ListingStatusHistoryDto;
 import io.github.maxim.dto.UpdateListingStatusHistoryDto;
-import io.github.maxim.dto.mapping.ListingStatusHistoryMapping;
+import io.github.maxim.dto.mapper.ListingStatusHistoryMapper;
 import io.github.maxim.entity.ListingStatusHistory;
 import io.github.maxim.service.ListingStatusHistoryService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.NoSuchElementException;
-import java.util.Optional;
 
-@Component
+@Service
 public class ListingStatusHistoryServiceImpl implements ListingStatusHistoryService {
 
-    private final ListingStatusHistoryDatabase dao;
-    private final ListingStatusHistoryMapping mapping;
+    private final ListingStatusHistoryRepository dao;
+    private final ListingStatusHistoryMapper mapping;
 
     @Autowired
-    public ListingStatusHistoryServiceImpl(ListingStatusHistoryDatabase dao,
-                                           ListingStatusHistoryMapping mapping) {
+    public ListingStatusHistoryServiceImpl(ListingStatusHistoryRepository dao,
+                                           ListingStatusHistoryMapper mapping) {
         this.dao = dao;
         this.mapping = mapping;
     }
@@ -39,8 +38,10 @@ public class ListingStatusHistoryServiceImpl implements ListingStatusHistoryServ
 
     @Override
     @Transaction
-    public Optional<ListingStatusHistoryDto> getEntry(Long id) {
-        return dao.findById(id).map(mapping::toDto);
+    public ListingStatusHistoryDto getEntry(Long id) {
+        return dao.findById(id)
+                .map(mapping::toDto)
+                .orElseThrow(() -> new NoSuchElementException("Entry not found: id=" + id));
     }
 
     @Override

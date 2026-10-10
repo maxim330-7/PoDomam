@@ -1,52 +1,49 @@
 package io.github.maxim.controller;
 
 import io.github.maxim.dto.CreateListingStatusHistoryDto;
-import io.github.maxim.dto.ListingStatusHistoryDto;
 import io.github.maxim.dto.UpdateListingStatusHistoryDto;
 import io.github.maxim.service.ListingStatusHistoryService;
+import io.github.maxim.util.JsonHelper;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-import tools.jackson.databind.ObjectMapper;
+import org.springframework.stereotype.Controller;
 
-import java.util.NoSuchElementException;
 
-@Component
+@Controller
 public class ListingStatusHistoryController {
 
     private final ListingStatusHistoryService service;
-    private final ObjectMapper objectMapper;
+    private final JsonHelper jsonHelper;
 
     @Autowired
-    public ListingStatusHistoryController(ListingStatusHistoryService service, ObjectMapper objectMapper) {
+    public ListingStatusHistoryController(ListingStatusHistoryService service, JsonHelper jsonHelper) {
         this.service = service;
-        this.objectMapper = objectMapper;
+        this.jsonHelper = jsonHelper;
     }
 
     public String create(CreateListingStatusHistoryDto dto) {
-        return objectMapper.writeValueAsString(service.create(dto));
+        return jsonHelper.toJson(service.create(dto));
     }
 
     public String create(String json) {
-        CreateListingStatusHistoryDto dto = objectMapper.readValue(json, CreateListingStatusHistoryDto.class);
-        return objectMapper.writeValueAsString(service.create(dto));
+        CreateListingStatusHistoryDto dto = jsonHelper.fromJson(json, CreateListingStatusHistoryDto.class);
+        return jsonHelper.toJson(service.create(dto));
     }
 
     public String readAll() {
-        return objectMapper.writeValueAsString(service.getAllEntries());
+        return jsonHelper.toJson(service.getAllEntries());
     }
 
     public String read(Long id) {
-        return objectMapper.writeValueAsString(service.getEntry(id)
-                .orElseThrow(() -> new NoSuchElementException("History entry not found: id=" + id)));
+        return jsonHelper.toJson(service.getEntry(id));
     }
 
     public String update(Long id, UpdateListingStatusHistoryDto dto) {
-        return objectMapper.writeValueAsString(service.update(id, dto));
+        return jsonHelper.toJson(service.update(id, dto));
     }
 
     public String update(Long id, String json) {
-        UpdateListingStatusHistoryDto dto = objectMapper.readValue(json, UpdateListingStatusHistoryDto.class);
-        return objectMapper.writeValueAsString(service.update(id, dto));
+        UpdateListingStatusHistoryDto dto = jsonHelper.fromJson(json, UpdateListingStatusHistoryDto.class);
+        return jsonHelper.toJson(service.update(id, dto));
     }
 
     public String delete(Long id) {
