@@ -1,11 +1,31 @@
 package io.github.maxim;
 
-import io.github.maxim.controller.*;
-import io.github.maxim.dto.*;
+import io.github.maxim.controller.BlockedUserController;
+import io.github.maxim.controller.BuildingController;
+import io.github.maxim.controller.BusinessProfileController;
+import io.github.maxim.controller.DialogController;
+import io.github.maxim.controller.FavoriteController;
+import io.github.maxim.controller.ListingController;
+import io.github.maxim.controller.ListingImageController;
+import io.github.maxim.controller.ListingStatsController;
+import io.github.maxim.controller.ListingStatusHistoryController;
+import io.github.maxim.controller.MessageController;
+import io.github.maxim.controller.UserController;
+import io.github.maxim.controller.UserModerationLogController;
+import io.github.maxim.dto.BuildingDto;
+import io.github.maxim.dto.BusinessProfileDto;
+import io.github.maxim.dto.DialogDto;
+import io.github.maxim.dto.ListingDto;
+import io.github.maxim.dto.ListingImageDto;
+import io.github.maxim.dto.ListingStatsDto;
+import io.github.maxim.dto.ListingStatusHistoryDto;
+import io.github.maxim.dto.MessageDto;
+import io.github.maxim.dto.UserDto;
+import io.github.maxim.dto.UserModerationLogDto;
+import io.github.maxim.enums.ListingStatusType;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import tools.jackson.databind.ObjectMapper;
-import io.github.maxim.enums.ListingStatusType;
 
 import java.util.Random;
 
@@ -15,13 +35,7 @@ public class Main {
     public static ObjectMapper objectMapper = context.getBean(ObjectMapper.class);
 
     public static void main(String[] args) {
-        RealEstateController controllerRealEstate = context.getBean(RealEstateController.class);
-        String result = controllerRealEstate.execute();
-        System.out.println(result);
-        StringBuilder separator = new StringBuilder("-");
-        for (int i = 0; i < 100; i++) {
-            separator.append("-");
-        }
+        String separator = "-".repeat(100);
 
         System.out.println(separator);
         usersCRUD();
@@ -51,8 +65,8 @@ public class Main {
     }
 
     private static void usersCRUD(){
-        System.out.println("Users CRUD");
-        UsersController controller = context.getBean(UsersController.class);
+        System.out.println("User CRUD");
+        UserController controller = context.getBean(UserController.class);
 
         String jsonUser1 = """
             {
@@ -80,8 +94,8 @@ public class Main {
         String createUser2 = controller.create(jsonUser2);
         System.out.println(createUser2);
 
-        UsersDto firstUser = objectMapper.readValue(createUser1, UsersDto.class);
-        UsersDto secondUser = objectMapper.readValue(createUser2, UsersDto.class);
+        UserDto firstUser = objectMapper.readValue(createUser1, UserDto.class);
+        UserDto secondUser = objectMapper.readValue(createUser2, UserDto.class);
         Long firstId = firstUser.getUserId();
         Long secondId = secondUser.getUserId();
 
@@ -167,7 +181,7 @@ public class Main {
 
     private static void businessProfilesCRUD() {
         System.out.println("businessProfiles CRUD");
-        BusinessProfilesController controller = context.getBean(BusinessProfilesController.class);
+        BusinessProfileController controller = context.getBean(BusinessProfileController.class);
 
         String jsonProfile1 = """
         {
@@ -191,8 +205,8 @@ public class Main {
         String createProfile2 = controller.create(jsonProfile2);
         System.out.println(createProfile2);
 
-        BusinessProfilesDto firstProfile = objectMapper.readValue(createProfile1, BusinessProfilesDto.class);
-        BusinessProfilesDto secondProfile = objectMapper.readValue(createProfile2, BusinessProfilesDto.class);
+        BusinessProfileDto firstProfile = objectMapper.readValue(createProfile1, BusinessProfileDto.class);
+        BusinessProfileDto secondProfile = objectMapper.readValue(createProfile2, BusinessProfileDto.class);
         Long firstId = firstProfile.getUserId();
         Long secondId = secondProfile.getUserId();
 
@@ -225,7 +239,7 @@ public class Main {
 
     private static void buildingsCRUD() {
         System.out.println("Buildings CRUD");
-        BuildingsController controller = context.getBean(BuildingsController.class);
+        BuildingController controller = context.getBean(BuildingController.class);
 
         String jsonBuilding1 = """
         {
@@ -263,8 +277,8 @@ public class Main {
         String createBuilding2 = controller.create(jsonBuilding2);
         System.out.println(createBuilding2);
 
-        BuildingsDto firstBuilding = objectMapper.readValue(createBuilding1, BuildingsDto.class);
-        BuildingsDto secondBuilding = objectMapper.readValue(createBuilding2, BuildingsDto.class);
+        BuildingDto firstBuilding = objectMapper.readValue(createBuilding1, BuildingDto.class);
+        BuildingDto secondBuilding = objectMapper.readValue(createBuilding2, BuildingDto.class);
         Long firstId = firstBuilding.getBuildingId();
         Long secondId = secondBuilding.getBuildingId();
 
@@ -294,7 +308,7 @@ public class Main {
 
     private static void listingsCRUD() {
         System.out.println("Listings CRUD");
-        ListingsController controller = context.getBean(ListingsController.class);
+        ListingController controller = context.getBean(ListingController.class);
 
         String jsonListing1 = """
         {
@@ -342,8 +356,8 @@ public class Main {
         String createListing2 = controller.create(jsonListing2);
         System.out.println(createListing2);
 
-        ListingsDto firstListing = objectMapper.readValue(createListing1, ListingsDto.class);
-        ListingsDto secondListing = objectMapper.readValue(createListing2, ListingsDto.class);
+        ListingDto firstListing = objectMapper.readValue(createListing1, ListingDto.class);
+        ListingDto secondListing = objectMapper.readValue(createListing2, ListingDto.class);
         Long firstId = firstListing.getListingId();
         Long secondId = secondListing.getListingId();
 
@@ -436,7 +450,7 @@ public class Main {
 
     private static void listingImagesCRUD() {
         System.out.println("ListingImages CRUD");
-        ListingImagesController controller = context.getBean(ListingImagesController.class);
+        ListingImageController controller = context.getBean(ListingImageController.class);
 
         String jsonImage1 = """
         {
@@ -460,8 +474,8 @@ public class Main {
         String createImage2 = controller.create(jsonImage2);
         System.out.println(createImage2);
 
-        ListingImagesDto firstImage = objectMapper.readValue(createImage1, ListingImagesDto.class);
-        ListingImagesDto secondImage = objectMapper.readValue(createImage2, ListingImagesDto.class);
+        ListingImageDto firstImage = objectMapper.readValue(createImage1, ListingImageDto.class);
+        ListingImageDto secondImage = objectMapper.readValue(createImage2, ListingImageDto.class);
         Long firstId = firstImage.getImageId();
         Long secondId = secondImage.getImageId();
 
@@ -548,7 +562,7 @@ public class Main {
 
     private static void dialogsCRUD() {
         System.out.println("Dialogs CRUD");
-        DialogsController controller = context.getBean(DialogsController.class);
+        DialogController controller = context.getBean(DialogController.class);
 
         String jsonDialog1 = """
         {
@@ -570,8 +584,8 @@ public class Main {
         String createDialog2 = controller.create(jsonDialog2);
         System.out.println(createDialog2);
 
-        DialogsDto firstDialog = objectMapper.readValue(createDialog1, DialogsDto.class);
-        DialogsDto secondDialog = objectMapper.readValue(createDialog2, DialogsDto.class);
+        DialogDto firstDialog = objectMapper.readValue(createDialog1, DialogDto.class);
+        DialogDto secondDialog = objectMapper.readValue(createDialog2, DialogDto.class);
         Long firstId = firstDialog.getDialogId();
         Long secondId = secondDialog.getDialogId();
 
@@ -600,7 +614,7 @@ public class Main {
 
     private static void messagesCRUD() {
         System.out.println("Messages CRUD");
-        MessagesController controller = context.getBean(MessagesController.class);
+        MessageController controller = context.getBean(MessageController.class);
 
         String jsonMessage1 = """
         {
@@ -624,8 +638,8 @@ public class Main {
         String createMessage2 = controller.create(jsonMessage2);
         System.out.println(createMessage2);
 
-        MessagesDto firstMessage = objectMapper.readValue(createMessage1, MessagesDto.class);
-        MessagesDto secondMessage = objectMapper.readValue(createMessage2, MessagesDto.class);
+        MessageDto firstMessage = objectMapper.readValue(createMessage1, MessageDto.class);
+        MessageDto secondMessage = objectMapper.readValue(createMessage2, MessageDto.class);
         Long firstId = firstMessage.getMessageId();
         Long secondId = secondMessage.getMessageId();
 
@@ -661,7 +675,7 @@ public class Main {
 
     private static void favoritesCRUD(){
         System.out.println("Favorites CRUD");
-        FavoritesController controller = context.getBean(FavoritesController.class);
+        FavoriteController controller = context.getBean(FavoriteController.class);
 
         String jsonFav1 = """
         { "listingId": 3, "userId": 4 }
@@ -695,26 +709,26 @@ public class Main {
 
     private static void blockingUsersCRUD(){
         System.out.println("BlockingUsers CRUD");
-        BlockingUsersController controller = context.getBean(BlockingUsersController.class);
+        BlockedUserController controller = context.getBean(BlockedUserController.class);
 
         String jsonBlock1 = """
-        { "userId": 4, "userBlockId": 5 }
+        { "blockedByUserId": 4, "blockedUserId": 5 }
         """;
         System.out.println("CREATE block 1");
         String createBlock1 = controller.create(jsonBlock1);
         System.out.println(createBlock1);
 
         String jsonBlock2 = """
-        { "userId": 5, "userBlockId": 4 }
+        { "blockedByUserId": 5, "blockedUserId": 4 }
         """;
         System.out.println("CREATE block 2");
         String createBlock2 = controller.create(jsonBlock2);
         System.out.println(createBlock2);
 
-        System.out.println("READ: userId=4, userBlockId=5");
+        System.out.println("READ: blockedByUserId=4, blockedUserId=5");
         System.out.println(controller.read(4L, 5L));
 
-        System.out.println("DELETE: userId=5, userBlockId=4");
+        System.out.println("DELETE: blockedByUserId=5, blockedUserId=4");
         System.out.println(controller.delete(5L, 4L));
 
         System.out.println("Blocked by user 4:");
@@ -729,7 +743,7 @@ public class Main {
         System.out.println("Attempting self-block:");
         try {
             String jsonSelfBlock = """
-            { "userId": 4, "userBlockId": 4 }
+            { "blockedByUserId": 4, "blockedUserId": 4 }
             """;
             controller.create(jsonSelfBlock);
         } catch (IllegalArgumentException e) {

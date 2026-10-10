@@ -7,7 +7,7 @@ import java.util.Optional;
 
 public interface ListingStatsService {
     ListingStatsDto create(ListingStatsDto dto);
-    Optional<ListingStatsDto> getStats(Long listingId);
+    ListingStatsDto getStats(Long listingId);
     List<ListingStatsDto> getAllStats();
     ListingStatsDto incrementImpressions(Long listingId);
     ListingStatsDto incrementViews(Long listingId);

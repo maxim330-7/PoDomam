@@ -1,154 +1,20 @@
-<?xml version="1.0" encoding="UTF-8"?>   
+<?xml version="1.0" encoding="UTF-8"?>
 <databaseChangeLog
    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
    xmlns:pro="http://www.liquibase.org/xml/ns/pro"
    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
       http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.1.xsd
-      http://www.liquibase.org/xml/ns/pro 
+      http://www.liquibase.org/xml/ns/pro
       http://www.liquibase.org/xml/ns/pro/liquibase-pro-4.1.xsd"
       logicalFilePath="realestate-platform">
-    
+
     <changeSet id="realestate-platform-1" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/01.create-role_type-table.sql" relativeToChangelogFile="true"/>
+        <sqlFile encoding="utf8" path="./sql/001-init.sql" relativeToChangelogFile="true"/>
     </changeSet>
     <changeSet id="realestate-platform-2" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/02.insert-role_type-into.sql" relativeToChangelogFile="true"/>
+        <sqlFile encoding="utf8" path="./sql/002-indexes.sql" relativeToChangelogFile="true"/>
     </changeSet>
-    <changeSet id="realestate-platform-3" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/03.create-users-table.sql" relativeToChangelogFile="true"/>
-    </changeSet>
-    <changeSet id="realestate-platform-4" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/04.create-user_event_type-table.sql" relativeToChangelogFile="true"/>
-    </changeSet>
-    <changeSet id="realestate-platform-5" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/05.insert-user_event_type-into.sql" relativeToChangelogFile="true"/>
-    </changeSet>
-    <changeSet id="realestate-platform-6" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/06.create-user_moderation_log-table.sql" relativeToChangelogFile="true"/>
-    </changeSet>
-    <changeSet id="realestate-platform-7" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/07.create-business_profiles-table.sql" relativeToChangelogFile="true"/>
-    </changeSet>
-    <changeSet id="realestate-platform-8" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/08.create-wall_material_type-enum.sql" relativeToChangelogFile="true"/>
-    </changeSet>
-    <changeSet id="realestate-platform-9" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/09.create-elevator_type-enum.sql" relativeToChangelogFile="true"/>
-    </changeSet>
-    <changeSet id="realestate-platform-10" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/10.create-parking_type-enum.sql" relativeToChangelogFile="true"/>
-    </changeSet>
-    <changeSet id="realestate-platform-11" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/11.create-buildings-table.sql" relativeToChangelogFile="true"/>
-    </changeSet>
-    <changeSet id="realestate-platform-12" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/12.create-renovation_type-enum.sql" relativeToChangelogFile="true"/>
-    </changeSet>
-    <changeSet id="realestate-platform-13" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/13.create-listing_status_type-table.sql" relativeToChangelogFile="true"/>
-    </changeSet>
-    <changeSet id="realestate-platform-14" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/14.insert-listing_status_type-into.sql" relativeToChangelogFile="true"/>
-    </changeSet>
-    <changeSet id="realestate-platform-15" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/15.create-property_type-table.sql" relativeToChangelogFile="true"/>
-    </changeSet>
-    <changeSet id="realestate-platform-16" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/16.insert-property_type-into.sql" relativeToChangelogFile="true"/>
-    </changeSet>
-    <changeSet id="realestate-platform-17" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/17.create-listings-table.sql" relativeToChangelogFile="true"/>
-    </changeSet>
-    <changeSet id="realestate-platform-18" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/18.create-listing_status_history-table.sql" relativeToChangelogFile="true"/>
-    </changeSet>
-    <changeSet id="realestate-platform-19" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/19.create-listing_images-table.sql" relativeToChangelogFile="true"/>
-    </changeSet>
-    <changeSet id="realestate-platform-20" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/20.create-listing_stats-table.sql" relativeToChangelogFile="true"/>
-    </changeSet>
-    <changeSet id="realestate-platform-21" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/21.create-dialogs-table.sql" relativeToChangelogFile="true"/>
-    </changeSet>
-    <changeSet id="realestate-platform-22" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/22.create-uq_support_dialog_per_user-index.sql" relativeToChangelogFile="true"/>
-    </changeSet>
-    <changeSet id="realestate-platform-23" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/23.create-messages-table.sql" relativeToChangelogFile="true"/>
-    </changeSet>
-    <changeSet id="realestate-platform-24" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/24.create-favorites-table.sql" relativeToChangelogFile="true"/>
-    </changeSet>
-    <changeSet id="realestate-platform-25" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/25.create-blocking_users-table.sql" relativeToChangelogFile="true"/>
-    </changeSet>
-    <changeSet id="realestate-platform-26" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/26.create-idx_business_profiles_verified_by.sql" relativeToChangelogFile="true"/>
-    </changeSet>
-    <changeSet id="realestate-platform-27" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/27.create-idx_listings_seller_id.sql" relativeToChangelogFile="true"/>
-    </changeSet>
-    <changeSet id="realestate-platform-28" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/28.create-idx_listings_building_id.sql" relativeToChangelogFile="true"/>
-    </changeSet>
-    <changeSet id="realestate-platform-29" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/29.create-idx_listings_property_type_id.sql" relativeToChangelogFile="true"/>
-    </changeSet>
-    <changeSet id="realestate-platform-30" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/30.create-idx_listings_status_id.sql" relativeToChangelogFile="true"/>
-    </changeSet>
-    <changeSet id="realestate-platform-31" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/31.create-idx_listing_status_history_listing_id.sql" relativeToChangelogFile="true"/>
-    </changeSet>
-    <changeSet id="realestate-platform-32" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/32.create-idx_listing_status_history_updated_by.sql" relativeToChangelogFile="true"/>
-    </changeSet>
-    <changeSet id="realestate-platform-33" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/33.create-idx_user_moderation_log_target_user.sql" relativeToChangelogFile="true"/>
-    </changeSet>
-    <changeSet id="realestate-platform-34" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/34.create-idx_user_moderation_log_performed_by.sql" relativeToChangelogFile="true"/>
-    </changeSet>
-    <changeSet id="realestate-platform-35" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/35.create-idx_listing_images_listing_id.sql" relativeToChangelogFile="true"/>
-    </changeSet>
-    <changeSet id="realestate-platform-36" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/36.create-idx_dialogs_listing_id.sql" relativeToChangelogFile="true"/>
-    </changeSet>
-    <changeSet id="realestate-platform-37" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/37.create-idx_dialogs_buyer_id.sql" relativeToChangelogFile="true"/>
-    </changeSet>
-    <changeSet id="realestate-platform-38" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/38.create-idx_dialogs_assigned_admin.sql" relativeToChangelogFile="true"/>
-    </changeSet>
-    <changeSet id="realestate-platform-39" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/39.create-idx_messages_dialog_id.sql" relativeToChangelogFile="true"/>
-    </changeSet>
-    <changeSet id="realestate-platform-40" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/40.create-idx_messages_sender_id.sql" relativeToChangelogFile="true"/>
-    </changeSet>
-    <changeSet id="realestate-platform-41" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/41.create-idx_favorites_user_id.sql" relativeToChangelogFile="true"/>
-    </changeSet>
-    <changeSet id="realestate-platform-42" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/42.create-idx_blocking_users_block_id.sql" relativeToChangelogFile="true"/>
-    </changeSet>
-    <changeSet id="realestate-platform-43" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/43.create-idx_user_moderation_log_event_type.sql" relativeToChangelogFile="true"/>
-    </changeSet>
-    <changeSet id="realestate-platform-44" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/44.create-idx_listing_status_history_updated_at.sql" relativeToChangelogFile="true"/>
-    </changeSet>
-    <changeSet id="realestate-platform-45" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/45.create-idx_buildings_locality.sql" relativeToChangelogFile="true"/>
-    </changeSet>
-    <changeSet id="realestate-platform-46" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/46.create-idx_buildings_street.sql" relativeToChangelogFile="true"/>
-    </changeSet>
-    <changeSet id="realestate-platform-47" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/47.create-idx_messages_dialog_sent_at.sql" relativeToChangelogFile="true"/>
-    </changeSet>
+
 
 </databaseChangeLog>

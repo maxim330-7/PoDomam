@@ -1,1 +1,0 @@
-CREATE INDEX idx_messages_sender_id ON messages(sender_id); --40

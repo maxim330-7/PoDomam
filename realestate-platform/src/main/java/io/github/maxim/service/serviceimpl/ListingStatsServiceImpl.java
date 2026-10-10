@@ -1,25 +1,24 @@
 package io.github.maxim.service.serviceimpl;
 
-import io.github.maxim.database.ListingStatsDatabase;
+import io.github.maxim.database.ListingStatsRepository;
 import io.github.maxim.dto.ListingStatsDto;
-import io.github.maxim.dto.mapping.ListingStatsMapping;
+import io.github.maxim.dto.mapper.ListingStatsMapper;
 import io.github.maxim.entity.ListingStats;
 import io.github.maxim.service.ListingStatsService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.NoSuchElementException;
-import java.util.Optional;
 
-@Component
+@Service
 public class ListingStatsServiceImpl implements ListingStatsService {
-    private final ListingStatsDatabase dao;
-    private final ListingStatsMapping mapping;
+    private final ListingStatsRepository dao;
+    private final ListingStatsMapper mapping;
 
     @Autowired
-    public ListingStatsServiceImpl(ListingStatsDatabase dao, ListingStatsMapping mapping) {
+    public ListingStatsServiceImpl(ListingStatsRepository dao, ListingStatsMapper mapping) {
         this.dao = dao;
         this.mapping = mapping;
     }
@@ -35,8 +34,10 @@ public class ListingStatsServiceImpl implements ListingStatsService {
     }
 
     @Override
-    public Optional<ListingStatsDto> getStats(Long listingId) {
-        return dao.findById(listingId).map(mapping::toDto);
+    public ListingStatsDto getStats(Long listingId) {
+        return dao.findById(listingId)
+                .map(mapping::toDto)
+                .orElseThrow(() -> new NoSuchElementException("Stats not found: listingId=" + listingId));
     }
 
     @Override

@@ -1,24 +1,23 @@
 package io.github.maxim.service.serviceimpl;
 
-import io.github.maxim.database.UserModerationLogDatabase;
+import io.github.maxim.database.UserModerationLogRepository;
 import io.github.maxim.dto.UserModerationLogDto;
-import io.github.maxim.dto.mapping.UserModerationLogMapping;
+import io.github.maxim.dto.mapper.UserModerationLogMapper;
 import io.github.maxim.entity.UserModerationLog;
 import io.github.maxim.service.UserModerationLogService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.NoSuchElementException;
-import java.util.Optional;
 
-@Component
+@Service
 public class UserModerationLogServiceImpl implements UserModerationLogService {
-    private final UserModerationLogDatabase dao;
-    private final UserModerationLogMapping mapping;
+    private final UserModerationLogRepository dao;
+    private final UserModerationLogMapper mapping;
 
     @Autowired
-    public UserModerationLogServiceImpl(UserModerationLogDatabase dao, UserModerationLogMapping mapping){
+    public UserModerationLogServiceImpl(UserModerationLogRepository dao, UserModerationLogMapper mapping){
         this.dao = dao;
         this.mapping = mapping;
     }
@@ -31,8 +30,10 @@ public class UserModerationLogServiceImpl implements UserModerationLogService {
     }
 
     @Override
-    public Optional<UserModerationLogDto> getUserModerationLog(Long id) {
-        return dao.findById(id).map(mapping::toDto);
+    public UserModerationLogDto getUserModerationLog(Long id) {
+        return dao.findById(id)
+                .map(mapping::toDto)
+                .orElseThrow(() -> new NoSuchElementException("Log not found: id=" + id));
     }
 
     @Override

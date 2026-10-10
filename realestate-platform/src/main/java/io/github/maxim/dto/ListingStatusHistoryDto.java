@@ -1,14 +1,14 @@
 package io.github.maxim.dto;
 
 import io.github.maxim.enums.ListingStatusType;
-import lombok.*;
-
 import java.time.LocalDateTime;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Getter
 @Setter
-@Builder
-@ToString
 @NoArgsConstructor
 @AllArgsConstructor
 public class ListingStatusHistoryDto {

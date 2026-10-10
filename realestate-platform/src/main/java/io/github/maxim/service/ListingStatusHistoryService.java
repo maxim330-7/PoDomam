@@ -9,7 +9,7 @@ import java.util.Optional;
 
 public interface ListingStatusHistoryService {
     ListingStatusHistoryDto create(CreateListingStatusHistoryDto dto);
-    Optional<ListingStatusHistoryDto> getEntry(Long id);
+    ListingStatusHistoryDto getEntry(Long id);
     List<ListingStatusHistoryDto> getAllEntries();
     ListingStatusHistoryDto update(Long id, UpdateListingStatusHistoryDto dto);
     void deleteEntry(Long id);

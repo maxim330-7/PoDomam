@@ -1,1 +1,0 @@
-CREATE INDEX idx_listings_property_type_id ON listings(property_type_id); --29

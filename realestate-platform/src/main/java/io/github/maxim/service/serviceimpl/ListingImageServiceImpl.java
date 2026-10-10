@@ -1,0 +1,98 @@
+package io.github.maxim.service.serviceimpl;
+
+import io.github.maxim.database.ListingImageRepository;
+import io.github.maxim.dto.CreateListingImageDto;
+import io.github.maxim.dto.ListingImageDto;
+import io.github.maxim.dto.UpdateListingImageDto;
+import io.github.maxim.dto.mapper.ListingImageMapper;
+import io.github.maxim.entity.ListingImage;
+import io.github.maxim.service.ListingImageService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.Objects;
+
+@Service
+public class ListingImageServiceImpl implements ListingImageService {
+
+    private final ListingImageRepository dao;
+    private final ListingImageMapper mapping;
+
+    @Autowired
+    public ListingImageServiceImpl(ListingImageRepository dao, ListingImageMapper mapping) {
+        this.dao = dao;
+        this.mapping = mapping;
+    }
+
+    @Override
+    public ListingImageDto create(CreateListingImageDto dto) {
+        validate(dto);
+
+        if (isSortOrderTaken(dto.getListingId(), dto.getSortOrder(), null)) {
+            throw new IllegalArgumentException(
+                    "sortOrder " + dto.getSortOrder() + " already used for listing " + dto.getListingId());
+        }
+
+        ListingImage entity = mapping.toEntity(dto);
+        ListingImage saved = dao.save(entity);
+        return mapping.toDto(saved);
+    }
+
+    @Override
+    public ListingImageDto getImage(Long id) {
+        return dao.findById(id)
+                .map(mapping::toDto)
+                .orElseThrow(() -> new NoSuchElementException("Image not found: id=" + id));
+    }
+
+    @Override
+    public List<ListingImageDto> getAllImages() {
+        return dao.findAll().stream().map(mapping::toDto).toList();
+    }
+
+    @Override
+    public List<ListingImageDto> getImagesByListing(Long listingId) {
+        return dao.findByListingId(listingId).stream().map(mapping::toDto).toList();
+    }
+
+    @Override
+    public ListingImageDto update(Long id, UpdateListingImageDto dto) {
+        ListingImage existing = dao.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Image not found: id=" + id));
+
+        if (dto.getSortOrder() != null
+                && !Objects.equals(dto.getSortOrder(), existing.getSortOrder())
+                && isSortOrderTaken(existing.getListingId(), dto.getSortOrder(), id)) {
+            throw new IllegalArgumentException(
+                    "sortOrder " + dto.getSortOrder() + " already used for listing " + existing.getListingId());
+        }
+
+        mapping.updateEntityFromDto(dto, existing);
+        return mapping.toDto(dao.save(existing));
+    }
+
+    @Override
+    public void deleteImage(Long id) {
+        dao.deleteById(id);
+    }
+
+    private void validate(CreateListingImageDto dto) {
+        if (dto.getListingId() == null) {
+            throw new IllegalArgumentException("listingId is required");
+        }
+        if (dto.getImageUrl() == null || dto.getImageUrl().isBlank()) {
+            throw new IllegalArgumentException("imageUrl is required");
+        }
+        if (dto.getSortOrder() == null || dto.getSortOrder() < 1) {
+            throw new IllegalArgumentException("sortOrder must be >= 1");
+        }
+    }
+
+    private boolean isSortOrderTaken(Long listingId, Integer sortOrder, Long excludeImageId) {
+        return dao.findByListingId(listingId).stream()
+                .anyMatch(img -> Objects.equals(img.getSortOrder(), sortOrder)
+                        && !Objects.equals(img.getImageId(), excludeImageId));
+    }
+}

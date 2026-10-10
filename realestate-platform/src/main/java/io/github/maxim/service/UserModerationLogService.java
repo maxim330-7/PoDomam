@@ -6,7 +6,7 @@ import java.util.Optional;
 
 public interface UserModerationLogService {
     UserModerationLogDto create(UserModerationLogDto dto);
-    Optional<UserModerationLogDto> getUserModerationLog(Long id);
+    UserModerationLogDto getUserModerationLog(Long id);
     List<UserModerationLogDto> getAllLogs();
     UserModerationLogDto update(Long id, UserModerationLogDto dto);
     void deleteLog(Long id);
