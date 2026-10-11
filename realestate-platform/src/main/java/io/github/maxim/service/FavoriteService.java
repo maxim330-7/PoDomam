@@ -1,9 +1,8 @@
 package io.github.maxim.service;
 
 import io.github.maxim.dto.FavoriteDto;
-
 import java.util.List;
-import java.util.Optional;
+
 
 public interface FavoriteService {
     FavoriteDto create(FavoriteDto dto);

@@ -3,7 +3,6 @@ package io.github.maxim.service;
 import io.github.maxim.dto.CreateUserDto;
 import io.github.maxim.dto.UpdateUserDto;
 import io.github.maxim.dto.UserDto;
-
 import java.util.List;
 
 public interface UserService {
