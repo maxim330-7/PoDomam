@@ -18,11 +18,13 @@
         <!-- Spring -->
         <spring.version>7.0.9</spring.version>
 
-        <!-- DB -->
+        <!-- Persistence (JPA / Hibernate) -->
+        <hibernate.version>7.4.12.Final</hibernate.version>
+        <jakarta-persistence.version>3.2.0</jakarta-persistence.version>
         <postgresql.version>42.7.13</postgresql.version>
         <liquibase.version>5.0.4</liquibase.version>
 
-        <!-- Mapping -->
+        <!-- Mapping / Boilerplate -->
         <mapstruct.version>1.6.3</mapstruct.version>
         <lombok.version>1.18.48</lombok.version>
         <lombok-mapstruct-binding.version>0.2.0</lombok-mapstruct-binding.version>
@@ -38,8 +40,7 @@
         <!-- Security -->
         <jbcrypt.version>0.4</jbcrypt.version>
 
-        <!-- AOP / annotations -->
-        <aspectj.version>1.9.25.1</aspectj.version>
+        <!-- Annotations -->
         <jakarta-annotation.version>3.0.0</jakarta-annotation.version>
 
         <!-- Tests -->
@@ -90,6 +91,34 @@
             <artifactId>spring-beans</artifactId>
             <version>${spring.version}</version>
         </dependency>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-orm</artifactId>
+            <version>${spring.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-tx</artifactId>
+            <version>${spring.version}</version>
+        </dependency>
+
+        <!-- JPA / Hibernate -->
+        <dependency>
+            <groupId>org.hibernate.orm</groupId>
+            <artifactId>hibernate-core</artifactId>
+            <version>${hibernate.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>jakarta.persistence</groupId>
+            <artifactId>jakarta.persistence-api</artifactId>
+            <version>${jakarta-persistence.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.hibernate.orm</groupId>
+            <artifactId>hibernate-jpamodelgen</artifactId>
+            <version>${hibernate.version}</version>
+            <scope>provided</scope>
+        </dependency>
 
         <!-- DB -->
         <dependency>
@@ -103,7 +132,7 @@
             <version>${liquibase.version}</version>
         </dependency>
 
-        <!-- Mapping -->
+        <!-- Mapping / Boilerplate -->
         <dependency>
             <groupId>org.mapstruct</groupId>
             <artifactId>mapstruct</artifactId>
@@ -157,12 +186,7 @@
             <version>${jbcrypt.version}</version>
         </dependency>
 
-        <!-- AOP / annotations -->
-        <dependency>
-            <groupId>org.aspectj</groupId>
-            <artifactId>aspectjweaver</artifactId>
-            <version>${aspectj.version}</version>
-        </dependency>
+        <!-- Annotations -->
         <dependency>
             <groupId>jakarta.annotation</groupId>
             <artifactId>jakarta.annotation-api</artifactId>
@@ -252,6 +276,11 @@
                             <groupId>org.mapstruct</groupId>
                             <artifactId>mapstruct-processor</artifactId>
                             <version>${mapstruct.version}</version>
+                        </path>
+                        <path>
+                            <groupId>org.hibernate.orm</groupId>
+                            <artifactId>hibernate-jpamodelgen</artifactId>
+                            <version>${hibernate.version}</version>
                         </path>
                     </annotationProcessorPaths>
                 </configuration>
