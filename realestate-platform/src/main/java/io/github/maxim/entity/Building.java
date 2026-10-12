@@ -29,7 +29,6 @@ import java.util.List;
 @AllArgsConstructor
 @Table(name = "buildings")
 public class Building {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "building_id")
@@ -71,8 +70,7 @@ public class Building {
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
-    // ---------- Associations ----------
-
+    //Associations
     @OneToMany(mappedBy = "building", fetch = FetchType.LAZY)
     private List<Listing> listings = new ArrayList<>();
 }

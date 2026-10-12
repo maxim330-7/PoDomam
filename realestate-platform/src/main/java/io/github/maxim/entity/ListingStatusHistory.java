@@ -46,7 +46,7 @@ public class ListingStatusHistory {
     @Column(name = "description")
     private String description;
 
-    // ---------- Associations ----------
+    //Associations
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "updated_by")

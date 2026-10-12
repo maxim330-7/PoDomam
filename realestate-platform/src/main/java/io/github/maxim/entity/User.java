@@ -11,6 +11,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
@@ -78,30 +79,30 @@ public class User {
     @Column(name = "deleted_at")
     private LocalDateTime deletedAt;
 
-    // ---------- Associations ----------
+    //Associations
 
-    /** Один пользователь — один бизнес-профиль. */
-    @OneToOne(mappedBy = "user", fetch = FetchType.LAZY,
+    //Один пользователь — один бизнес-профиль.
+    @OneToOne(mappedBy = "user",
             cascade = CascadeType.ALL, orphanRemoval = true)
     private BusinessProfile businessProfile;
 
-    /** Объявления, которые пользователь продаёт. */
+    //Объявления, которые пользователь продаёт.
     @OneToMany(mappedBy = "seller", fetch = FetchType.LAZY)
     private List<Listing> listings = new ArrayList<>();
 
-    /** Избранные объявления (обратная сторона Favorite). */
+    // Избранные объявления (обратная сторона Favorite).
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
     private List<Favorite> favorites = new ArrayList<>();
 
-    /** Диалоги, где пользователь — покупатель. */
+    // Диалоги, где пользователь — покупатель.
     @OneToMany(mappedBy = "buyer", fetch = FetchType.LAZY)
     private List<Dialog> buyerDialogs = new ArrayList<>();
 
-    /** Сообщения, которые написал пользователь. */
+    // Сообщения, которые написал пользователь.
     @OneToMany(mappedBy = "sender", fetch = FetchType.LAZY)
     private List<Message> messages = new ArrayList<>();
 
-    /** Логи модерации, где этот пользователь — объект. */
+    // Логи модерации, где этот пользователь — объект.
     @OneToMany(mappedBy = "targetUser", fetch = FetchType.LAZY)
     private List<UserModerationLog> moderationLogsAsTarget = new ArrayList<>();
 
@@ -110,13 +111,13 @@ public class User {
      * Сторона-владелец.
      */
     @ManyToMany(fetch = FetchType.LAZY)
-    @jakarta.persistence.JoinTable(
+    @JoinTable(
             name = "blocking_users",
             joinColumns = @JoinColumn(name = "blocked_by_user_id"),
             inverseJoinColumns = @JoinColumn(name = "blocked_user_id"))
     private List<User> blockedUsers = new ArrayList<>();
 
-    /** Кто заблокировал этого пользователя. */
+    //Кто заблокировал этого пользователя.
     @ManyToMany(mappedBy = "blockedUsers", fetch = FetchType.LAZY)
     private List<User> blockedByUsers = new ArrayList<>();
 }

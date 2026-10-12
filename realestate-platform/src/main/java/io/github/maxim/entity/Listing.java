@@ -91,7 +91,7 @@ public class Listing {
     @Column(name = "deleted_at")
     private LocalDateTime deletedAt;
 
-    // ---------- Associations ----------
+    //Associations
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "seller_id", nullable = false)
@@ -109,7 +109,7 @@ public class Listing {
             cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ListingImage> images = new ArrayList<>();
 
-    @OneToOne(mappedBy = "listing", fetch = FetchType.LAZY,
+    @OneToOne(mappedBy = "listing",
             cascade = CascadeType.ALL, orphanRemoval = true)
     private ListingStats stats;
 

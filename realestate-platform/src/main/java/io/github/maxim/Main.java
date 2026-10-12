@@ -2,10 +2,10 @@ package io.github.maxim;
 
 
 import io.github.maxim.config.HibernateConfig;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 
-import javax.persistence.EntityManager;
-import javax.persistence.EntityManagerFactory;
 
 public class Main {
     public static void main(String[] args){

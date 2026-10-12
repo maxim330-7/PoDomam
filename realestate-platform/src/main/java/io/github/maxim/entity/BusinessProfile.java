@@ -12,7 +12,6 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
 import java.time.LocalDateTime;
 
 @Entity
@@ -42,15 +41,15 @@ public class BusinessProfile {
     @Column(name = "verified_at")
     private LocalDateTime verifiedAt;
 
-    // ---------- Associations ----------
+    //Associations
 
-    /** Владелец профиля (OneToOne). */
+    //Владелец профиля (OneToOne).
     @OneToOne(fetch = FetchType.LAZY)
     @MapsId
     @JoinColumn(name = "user_id")
     private User user;
 
-    /** Кто верифицировал профиль (админ). */
+    //Кто верифицировал профиль (админ)
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "verified_by_user_id")
     private User verifiedBy;
