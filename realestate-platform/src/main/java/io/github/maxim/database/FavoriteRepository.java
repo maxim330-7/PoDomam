@@ -1,0 +1,15 @@
+package io.github.maxim.database;
+
+import io.github.maxim.entity.Favorite;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface FavoriteRepository {
+    Favorite save(Favorite entity);
+    Optional<Favorite> findByListingIdAndUserId(Long listingId, Long userId);
+    List<Favorite> findAll();
+    List<Favorite> findByUserId(Long userId);
+    List<Favorite> findByListingId(Long listingId);
+    void deleteByListingIdAndUserId(Long listingId, Long userId);
+}

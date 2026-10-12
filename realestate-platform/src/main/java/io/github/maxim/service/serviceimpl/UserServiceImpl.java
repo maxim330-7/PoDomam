@@ -1,0 +1,61 @@
+package io.github.maxim.service.serviceimpl;
+
+import io.github.maxim.database.UserRepository;
+import io.github.maxim.dto.CreateUserDto;
+import io.github.maxim.dto.UpdateUserDto;
+import io.github.maxim.dto.UserDto;
+import io.github.maxim.dto.mapper.UserMapper;
+import io.github.maxim.entity.User;
+import io.github.maxim.service.UserService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.NoSuchElementException;
+
+@Service
+public class UserServiceImpl implements UserService {
+    private final UserRepository dao;
+    private final UserMapper userMapping;
+
+    @Autowired
+    public UserServiceImpl(UserRepository dao, UserMapper userMapping) {
+        this.dao = dao;
+        this.userMapping = userMapping;
+    }
+
+    @Override
+    public UserDto create(CreateUserDto dto) {
+        User entity = userMapping.toEntity(dto);
+        User saved = dao.save(entity);
+        return userMapping.toDto(saved);
+    }
+
+    @Override
+    public UserDto getUser(Long id) {
+        return dao.findById(id)
+                .map(userMapping::toDto)
+                .orElseThrow(() -> new NoSuchElementException("User not found: id=" + id));
+    }
+
+    @Override
+    public List<UserDto> getAllUsers() {
+        return dao.findAll().stream()
+                .map(userMapping::toDto)
+                .toList();
+    }
+
+    @Override
+    public UserDto update(Long id, UpdateUserDto dto) {
+        User existing = dao.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("User not found: id=" + id));
+        userMapping.updateEntityFromDto(dto, existing);
+        User updated = dao.save(existing);
+        return userMapping.toDto(updated);
+    }
+
+    @Override
+    public void deleteUser(Long id) {
+        dao.deleteById(id);
+    }
+}

@@ -1,0 +1,70 @@
+package io.github.maxim.service.serviceimpl;
+
+import io.github.maxim.database.ListingStatusHistoryRepository;
+import io.github.maxim.dto.CreateListingStatusHistoryDto;
+import io.github.maxim.dto.ListingStatusHistoryDto;
+import io.github.maxim.dto.UpdateListingStatusHistoryDto;
+import io.github.maxim.dto.mapper.ListingStatusHistoryMapper;
+import io.github.maxim.entity.ListingStatusHistory;
+import io.github.maxim.service.ListingStatusHistoryService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.NoSuchElementException;
+
+@Service
+public class ListingStatusHistoryServiceImpl implements ListingStatusHistoryService {
+
+    private final ListingStatusHistoryRepository dao;
+    private final ListingStatusHistoryMapper mapping;
+
+    @Autowired
+    public ListingStatusHistoryServiceImpl(ListingStatusHistoryRepository dao,
+                                           ListingStatusHistoryMapper mapping) {
+        this.dao = dao;
+        this.mapping = mapping;
+    }
+
+    @Override
+    public ListingStatusHistoryDto create(CreateListingStatusHistoryDto dto) {
+        validate(dto);
+        ListingStatusHistory entity = mapping.toEntity(dto);
+        ListingStatusHistory saved = dao.save(entity);
+        return mapping.toDto(saved);
+    }
+
+    @Override
+    public ListingStatusHistoryDto getEntry(Long id) {
+        return dao.findById(id)
+                .map(mapping::toDto)
+                .orElseThrow(() -> new NoSuchElementException("Entry not found: id=" + id));
+    }
+
+    @Override
+    public List<ListingStatusHistoryDto> getAllEntries() {
+        return dao.findAll().stream().map(mapping::toDto).toList();
+    }
+
+    @Override
+    public ListingStatusHistoryDto update(Long id, UpdateListingStatusHistoryDto dto) {
+        ListingStatusHistory existing = dao.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("History entry not found: id=" + id));
+        mapping.updateEntityFromDto(dto, existing);
+        return mapping.toDto(dao.save(existing));
+    }
+
+    @Override
+    public void deleteEntry(Long id) {
+        dao.deleteById(id);
+    }
+
+    private void validate(CreateListingStatusHistoryDto dto) {
+        if (dto.getOldStatus() == null) {
+            throw new IllegalArgumentException("oldStatus is required");
+        }
+        if (dto.getNewStatus() == null) {
+            throw new IllegalArgumentException("newStatus is required");
+        }
+    }
+}

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+   xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+   xmlns:pro="http://www.liquibase.org/xml/ns/pro"
+   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.1.xsd
+      http://www.liquibase.org/xml/ns/pro
+      http://www.liquibase.org/xml/ns/pro/liquibase-pro-4.1.xsd"
+      logicalFilePath="realestate-platform">
+
+    <changeSet id="realestate-platform-1" author="Maxim Shepelev">
+        <sqlFile encoding="utf8" path="./sql/001-init.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="realestate-platform-2" author="Maxim Shepelev">
+        <sqlFile encoding="utf8" path="./sql/002-indexes.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+
+
+</databaseChangeLog>
