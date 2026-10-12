@@ -11,12 +11,12 @@ import java.util.Objects;
 import java.util.Optional;
 
 @Repository
-public class DialogRepositoryImpl implements DialogRepository {
+public class DialogRepositoryInMemoryImpl implements DialogRepository {
 
     private final Map<Long, Dialog> dialogsMap = new HashMap<>();
     private long nextId = 1L;
 
-    public DialogRepositoryImpl() {
+    public DialogRepositoryInMemoryImpl() {
         Dialog dialog1 = new Dialog();
         dialog1.setBuyerId(1L);
         dialog1.setAssignedAdminId(3L);

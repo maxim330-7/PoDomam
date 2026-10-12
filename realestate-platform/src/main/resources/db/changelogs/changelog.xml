@@ -15,6 +15,10 @@
     <changeSet id="realestate-platform-2" author="Maxim Shepelev">
         <sqlFile encoding="utf8" path="./sql/002-indexes.sql" relativeToChangelogFile="true"/>
     </changeSet>
+    <changeSet id="realestate-platform-3" author="Maxim Shepelev">
+        <sqlFile encoding="utf8" path="./sql/003-seed-data.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+
 
 
 </databaseChangeLog>

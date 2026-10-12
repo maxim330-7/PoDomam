@@ -3,9 +3,7 @@ package io.github.maxim.service;
 import io.github.maxim.dto.CreateMessageDto;
 import io.github.maxim.dto.MessageDto;
 import io.github.maxim.dto.UpdateMessageDto;
-
 import java.util.List;
-import java.util.Optional;
 
 public interface MessageService {
     MessageDto create(CreateMessageDto dto);

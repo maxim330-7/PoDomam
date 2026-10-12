@@ -12,11 +12,11 @@ import java.util.Map;
 import java.util.Optional;
 
 @Repository
-public class UserRepositoryImpl implements UserRepository {
+public class UserRepositoryInMemoryImpl implements UserRepository {
     private final Map<Long, User> users = new HashMap<>();
     private long nextId = 1L;
 
-    public UserRepositoryImpl() {
+    public UserRepositoryInMemoryImpl() {
         User user = new User();
         user.setFirstName("Name");
         user.setLastName("Last name");

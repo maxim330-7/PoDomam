@@ -12,12 +12,12 @@ import java.util.Objects;
 import java.util.Optional;
 
 @Repository
-public class MessageRepositoryImpl implements MessageRepository {
+public class MessageRepositoryInMemoryImpl implements MessageRepository {
 
     private final Map<Long, Message> messagesMap = new HashMap<>();
     private long nextId = 1L;
 
-    public MessageRepositoryImpl() {
+    public MessageRepositoryInMemoryImpl() {
         Message msg1 = new Message();
         msg1.setDialogId(1L);
         msg1.setSenderId(2L);

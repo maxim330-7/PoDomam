@@ -11,10 +11,10 @@ import java.util.Map;
 import java.util.Optional;
 
 @Repository
-public class BlockedUserRepositoryImpl implements BlockedUserRepository {
+public class BlockedUserRepositoryInMemoryImpl implements BlockedUserRepository {
     private final Map<String, BlockedUser> blockingMap = new HashMap<>();
 
-    public BlockedUserRepositoryImpl() {
+    public BlockedUserRepositoryInMemoryImpl() {
         BlockedUser blockedUser1 = new BlockedUser();
         blockedUser1.setBlockedByUserId(1L);
         blockedUser1.setBlockedUserId(2L);

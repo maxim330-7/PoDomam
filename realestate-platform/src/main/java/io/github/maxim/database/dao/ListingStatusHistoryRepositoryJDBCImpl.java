@@ -11,12 +11,12 @@ import java.util.Map;
 import java.util.Optional;
 
 @Repository
-public class ListingStatusHistoryRepositoryImpl implements ListingStatusHistoryRepository {
+public class ListingStatusHistoryRepositoryJDBCImpl implements ListingStatusHistoryRepository {
 
     private final Map<Long, ListingStatusHistory> historyMap = new HashMap<>();
     private long nextId = 1L;
 
-    public ListingStatusHistoryRepositoryImpl() {
+    public ListingStatusHistoryRepositoryJDBCImpl() {
         ListingStatusHistory entry1 = new ListingStatusHistory();
         entry1.setUpdatedBy(3L);
         entry1.setListingId(1L);

@@ -8,15 +8,14 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 
 @Repository
-public class BusinessProfileRepositoryImpl implements BusinessProfileRepository {
+public class BusinessProfileRepositoryInMemoryImpl implements BusinessProfileRepository {
 
     private final Map<Long, BusinessProfile> businessProfilesMap = new HashMap<>();
 
-    public BusinessProfileRepositoryImpl() {
+    public BusinessProfileRepositoryInMemoryImpl() {
         BusinessProfile businessUser1 = new BusinessProfile();
         businessUser1.setUserId(1L);
         businessUser1.setCompanyName("Aviasales");

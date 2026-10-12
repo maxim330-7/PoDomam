@@ -46,8 +46,8 @@ public class ListingController {
         return jsonHelper.toJson(service.update(id, dto));
     }
 
-    public String changeStatus(Long id, ListingStatusType status) {
-        return jsonHelper.toJson(service.changeStatus(id, status));
+    public String changeStatus(Long id, ListingStatusType status, Long performedBy) {
+        return jsonHelper.toJson(service.changeStatus(id, status, performedBy));
     }
 
     public String delete(Long id) {
