@@ -1,12 +1,15 @@
 package io.github.maxim.service.serviceimpl;
 
 import io.github.maxim.database.BusinessProfileRepository;
+import io.github.maxim.database.UserRepository;
 import io.github.maxim.dto.BusinessProfileDto;
 import io.github.maxim.dto.CreateBusinessProfileDto;
 import io.github.maxim.dto.UpdateBusinessProfileDto;
 import io.github.maxim.dto.mapper.BusinessProfileMapper;
 import io.github.maxim.entity.BusinessProfile;
+import io.github.maxim.entity.User;
 import io.github.maxim.service.BusinessProfileService;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -19,14 +22,18 @@ public class BusinessProfileServiceImpl implements BusinessProfileService {
 
     private final BusinessProfileRepository dao;
     private final BusinessProfileMapper mapping;
+    private final UserRepository userRepository;
 
     @Autowired
-    public BusinessProfileServiceImpl(BusinessProfileRepository dao, BusinessProfileMapper mapping) {
+    public BusinessProfileServiceImpl(BusinessProfileRepository dao, BusinessProfileMapper mapping,
+                                      UserRepository userRepository) {
         this.dao = dao;
         this.mapping = mapping;
+        this.userRepository = userRepository;
     }
 
     @Override
+    @Transactional
     public BusinessProfileDto create(CreateBusinessProfileDto dto) {
         BusinessProfile entity = mapping.toEntity(dto);
         BusinessProfile saved = dao.save(entity);
@@ -34,6 +41,7 @@ public class BusinessProfileServiceImpl implements BusinessProfileService {
     }
 
     @Override
+    @Transactional
     public BusinessProfileDto getProfile(Long id) {
         return dao.findById(id)
                 .map(mapping::toDto)
@@ -41,11 +49,13 @@ public class BusinessProfileServiceImpl implements BusinessProfileService {
     }
 
     @Override
+    @Transactional
     public List<BusinessProfileDto> getAllProfiles() {
         return dao.findAll().stream().map(mapping::toDto).toList();
     }
 
     @Override
+    @Transactional
     public BusinessProfileDto update(Long id, UpdateBusinessProfileDto dto) {
         BusinessProfile existing = dao.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Profile not found: id=" + id));
@@ -54,17 +64,23 @@ public class BusinessProfileServiceImpl implements BusinessProfileService {
     }
 
     @Override
+    @Transactional
     public void deleteProfile(Long id) {
         dao.deleteById(id);
     }
 
     @Override
+    @Transactional
     public BusinessProfileDto verify(Long id, Long adminId) {
+
+        User admin = userRepository.findById(adminId)
+                .orElseThrow(() -> new NoSuchElementException("User not found: id=" + adminId));
+
         BusinessProfile existing = dao.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Profile not found: id=" + id));
         existing.setIsVerified(true);
         existing.setVerifiedAt(LocalDateTime.now());
-        existing.setVerifiedByUserId(adminId);
+        existing.setVerifiedBy(admin);
         return mapping.toDto(dao.save(existing));
     }
 }

@@ -1,12 +1,15 @@
 package io.github.maxim.service.serviceimpl;
 
 import io.github.maxim.database.DialogRepository;
+import io.github.maxim.database.UserRepository;
 import io.github.maxim.dto.CreateDialogDto;
 import io.github.maxim.dto.DialogDto;
 import io.github.maxim.dto.UpdateDialogDto;
 import io.github.maxim.dto.mapper.DialogMapper;
 import io.github.maxim.entity.Dialog;
+import io.github.maxim.entity.User;
 import io.github.maxim.service.DialogService;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -19,14 +22,18 @@ public class DialogServiceImpl implements DialogService {
 
     private final DialogRepository dao;
     private final DialogMapper mapping;
+    private final UserRepository userRepository;
 
     @Autowired
-    public DialogServiceImpl(DialogRepository dao, DialogMapper mapping) {
+    public DialogServiceImpl(DialogRepository dao, DialogMapper mapping,
+                             UserRepository userRepository) {
         this.dao = dao;
         this.mapping = mapping;
+        this.userRepository = userRepository;
     }
 
     @Override
+    @Transactional
     public DialogDto create(CreateDialogDto dto) {
         validate(dto);
 
@@ -42,6 +49,7 @@ public class DialogServiceImpl implements DialogService {
     }
 
     @Override
+    @Transactional
     public DialogDto getDialog(Long id) {
         return dao.findById(id)
                 .map(mapping::toDto)
@@ -49,19 +57,29 @@ public class DialogServiceImpl implements DialogService {
     }
 
     @Override
+    @Transactional
     public List<DialogDto> getAllDialogs() {
         return dao.findAll().stream().map(mapping::toDto).toList();
     }
 
     @Override
+    @Transactional
     public DialogDto update(Long id, UpdateDialogDto dto) {
         Dialog existing = dao.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Dialog not found: id=" + id));
-        mapping.updateEntityFromDto(dto, existing);
+
+        if (dto.getAssignedAdminId() != null) {
+            User admin = userRepository.findById(dto.getAssignedAdminId())
+                    .orElseThrow(() -> new NoSuchElementException(
+                            "User not found: id=" + dto.getAssignedAdminId()));
+            existing.setAssignedAdmin(admin);
+        }
+
         return mapping.toDto(dao.save(existing));
     }
 
     @Override
+    @Transactional
     public void deleteDialog(Long id) {
         dao.deleteById(id);
     }

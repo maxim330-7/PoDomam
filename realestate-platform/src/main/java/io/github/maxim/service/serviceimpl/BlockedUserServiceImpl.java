@@ -5,6 +5,7 @@ import io.github.maxim.dto.BlockedUserDto;
 import io.github.maxim.dto.mapper.BlockedUserMapper;
 import io.github.maxim.entity.BlockedUser;
 import io.github.maxim.service.BlockedUserService;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.List;
@@ -22,6 +23,7 @@ public class BlockedUserServiceImpl implements BlockedUserService {
     }
 
     @Override
+    @Transactional
     public BlockedUserDto create(BlockedUserDto dto) {
         if (dto.getBlockedByUserId().equals(dto.getBlockedUserId())) {
             throw new IllegalArgumentException("A user cannot block themselves");
@@ -33,6 +35,7 @@ public class BlockedUserServiceImpl implements BlockedUserService {
     }
 
     @Override
+    @Transactional
     public BlockedUserDto getBlock(Long blockedByUserId, Long blockedUserId) {
         return dao.findByBlockedByUserIdAndBlockedUserId(blockedByUserId, blockedUserId)
                 .map(mapping::toDto)
@@ -42,21 +45,25 @@ public class BlockedUserServiceImpl implements BlockedUserService {
     }
 
     @Override
+    @Transactional
     public List<BlockedUserDto> getAllBlocks() {
         return dao.findAll().stream().map(mapping::toDto).toList();
     }
 
     @Override
+    @Transactional
     public List<BlockedUserDto> getBlockedUsersOf(Long blockedByUserId) {
         return dao.findByBlockedByUserId(blockedByUserId).stream().map(mapping::toDto).toList();
     }
 
     @Override
+    @Transactional
     public List<BlockedUserDto> getBlockersOf(Long blockedUserId) {
         return dao.findBlockersOf(blockedUserId).stream().map(mapping::toDto).toList();
     }
 
     @Override
+    @Transactional
     public void deleteBlock(Long blockedByUserId, Long blockedUserId) {
         dao.deleteByBlockedByUserIdAndBlockedUserId(blockedByUserId, blockedUserId);
     }

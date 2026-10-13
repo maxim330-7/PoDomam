@@ -7,6 +7,7 @@ import io.github.maxim.dto.UpdateBuildingDto;
 import io.github.maxim.dto.mapper.BuildingMapper;
 import io.github.maxim.entity.Building;
 import io.github.maxim.service.BuildingService;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.List;
@@ -25,6 +26,7 @@ public class BuildingServiceImpl implements BuildingService {
     }
 
     @Override
+    @Transactional
     public BuildingDto create(CreateBuildingDto dto) {
         Building entity = mapping.toEntity(dto);
         Building saved = dao.save(entity);
@@ -32,6 +34,7 @@ public class BuildingServiceImpl implements BuildingService {
     }
 
     @Override
+    @Transactional
     public BuildingDto getBuilding(Long id) {
         return dao.findById(id)
                 .map(mapping::toDto)
@@ -39,11 +42,13 @@ public class BuildingServiceImpl implements BuildingService {
     }
 
     @Override
+    @Transactional
     public List<BuildingDto> getAllBuildings() {
         return dao.findAll().stream().map(mapping::toDto).toList();
     }
 
     @Override
+    @Transactional
     public BuildingDto update(Long id, UpdateBuildingDto dto) {
         Building existing = dao.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Building not found: id=" + id));
@@ -52,6 +57,7 @@ public class BuildingServiceImpl implements BuildingService {
     }
 
     @Override
+    @Transactional
     public void deleteBuilding(Long id) {
         dao.deleteById(id);
     }

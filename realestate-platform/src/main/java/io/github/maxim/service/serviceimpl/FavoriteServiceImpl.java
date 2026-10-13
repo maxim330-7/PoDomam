@@ -5,6 +5,7 @@ import io.github.maxim.dto.FavoriteDto;
 import io.github.maxim.dto.mapper.FavoriteMapper;
 import io.github.maxim.entity.Favorite;
 import io.github.maxim.service.FavoriteService;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -23,6 +24,7 @@ public class FavoriteServiceImpl implements FavoriteService {
     }
 
     @Override
+    @Transactional
     public FavoriteDto create(FavoriteDto dto) {
         Favorite entity = mapping.toEntity(dto);
         Favorite saved = dao.save(entity);
@@ -30,6 +32,7 @@ public class FavoriteServiceImpl implements FavoriteService {
     }
 
     @Override
+    @Transactional
     public FavoriteDto getFavorite(Long listingId, Long userId) {
         return dao.findByListingIdAndUserId(listingId, userId)
                 .map(mapping::toDto)
@@ -38,21 +41,25 @@ public class FavoriteServiceImpl implements FavoriteService {
     }
 
     @Override
+    @Transactional
     public List<FavoriteDto> getAllFavorites() {
         return dao.findAll().stream().map(mapping::toDto).toList();
     }
 
     @Override
+    @Transactional
     public List<FavoriteDto> getFavoritesByUser(Long userId) {
         return dao.findByUserId(userId).stream().map(mapping::toDto).toList();
     }
 
     @Override
+    @Transactional
     public List<FavoriteDto> getFavoritesByListing(Long listingId) {
         return dao.findByListingId(listingId).stream().map(mapping::toDto).toList();
     }
 
     @Override
+    @Transactional
     public void deleteFavorite(Long listingId, Long userId) {
         dao.deleteByListingIdAndUserId(listingId, userId);
     }
