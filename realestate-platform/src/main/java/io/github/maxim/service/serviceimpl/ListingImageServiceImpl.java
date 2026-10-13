@@ -7,7 +7,7 @@ import io.github.maxim.dto.UpdateListingImageDto;
 import io.github.maxim.dto.mapper.ListingImageMapper;
 import io.github.maxim.entity.ListingImage;
 import io.github.maxim.service.ListingImageService;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

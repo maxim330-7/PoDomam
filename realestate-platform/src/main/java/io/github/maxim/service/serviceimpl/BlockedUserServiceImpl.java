@@ -1,11 +1,13 @@
 package io.github.maxim.service.serviceimpl;
 
 import io.github.maxim.database.BlockedUserRepository;
+import io.github.maxim.database.UserRepository;
 import io.github.maxim.dto.BlockedUserDto;
 import io.github.maxim.dto.mapper.BlockedUserMapper;
 import io.github.maxim.entity.BlockedUser;
+import io.github.maxim.entity.User;
 import io.github.maxim.service.BlockedUserService;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.List;
@@ -15,11 +17,14 @@ import java.util.NoSuchElementException;
 public class BlockedUserServiceImpl implements BlockedUserService {
     private final BlockedUserRepository dao;
     private final BlockedUserMapper mapping;
+    private final UserRepository userRepository;
 
     @Autowired
-    public BlockedUserServiceImpl(BlockedUserRepository dao, BlockedUserMapper mapping) {
+    public BlockedUserServiceImpl(BlockedUserRepository dao, BlockedUserMapper mapping,
+                                  UserRepository userRepository) {
         this.dao = dao;
         this.mapping = mapping;
+        this.userRepository = userRepository;
     }
 
     @Override
@@ -29,7 +34,14 @@ public class BlockedUserServiceImpl implements BlockedUserService {
             throw new IllegalArgumentException("A user cannot block themselves");
         }
 
+        User blockedBy = userRepository.findById(dto.getBlockedByUserId())
+                .orElseThrow(() -> new NoSuchElementException("User not found"));
+        User blocked   = userRepository.findById(dto.getBlockedUserId())
+                .orElseThrow(() -> new NoSuchElementException("User not found"));
         BlockedUser entity = mapping.toEntity(dto);
+        entity.setBlockedBy(blockedBy);
+        entity.setBlocked(blocked);
+
         BlockedUser saved = dao.save(entity);
         return mapping.toDto(saved);
     }

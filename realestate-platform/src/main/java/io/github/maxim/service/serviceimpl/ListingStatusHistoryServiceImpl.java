@@ -7,7 +7,7 @@ import io.github.maxim.dto.UpdateListingStatusHistoryDto;
 import io.github.maxim.dto.mapper.ListingStatusHistoryMapper;
 import io.github.maxim.entity.ListingStatusHistory;
 import io.github.maxim.service.ListingStatusHistoryService;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

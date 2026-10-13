@@ -1,6 +1,7 @@
 package io.github.maxim.service.serviceimpl;
 
 import io.github.maxim.database.ListingRepository;
+import io.github.maxim.database.ListingStatusHistoryRepository;
 import io.github.maxim.database.UserRepository;
 import io.github.maxim.database.dao.ListingStatusHistoryRepositoryJpaImpl;
 import io.github.maxim.dto.CreateListingDto;
@@ -12,7 +13,7 @@ import io.github.maxim.entity.ListingStatusHistory;
 import io.github.maxim.entity.User;
 import io.github.maxim.enums.ListingStatusType;
 import io.github.maxim.service.ListingService;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -26,16 +27,16 @@ public class ListingServiceImpl implements ListingService {
 
     private final ListingRepository dao;
     private final ListingMapper mapping;
-    private final ListingStatusHistoryRepositoryJpaImpl listingStatusHistoryRepositoryJDBCImpl;
+    private final ListingStatusHistoryRepository listingStatusHistoryRepository;
     private final UserRepository userRepository;
 
     @Autowired
     public ListingServiceImpl(ListingRepository dao, ListingMapper mapping,
-                              ListingStatusHistoryRepositoryJpaImpl listingStatusHistoryRepositoryJDBCImpl,
+                              ListingStatusHistoryRepositoryJpaImpl listingStatusHistoryRepository,
                               UserRepository userRepository) {
         this.dao = dao;
         this.mapping = mapping;
-        this.listingStatusHistoryRepositoryJDBCImpl = listingStatusHistoryRepositoryJDBCImpl;
+        this.listingStatusHistoryRepository = listingStatusHistoryRepository;
         this.userRepository = userRepository;
     }
 
@@ -104,7 +105,7 @@ public class ListingServiceImpl implements ListingService {
         history.setUpdatedAt(LocalDateTime.now());
         history.setDescription("Status changed via changeStatus");
 
-        listingStatusHistoryRepositoryJDBCImpl.save(history);
+        listingStatusHistoryRepository.save(history);
 
         return mapping.toDto(saved);
     }

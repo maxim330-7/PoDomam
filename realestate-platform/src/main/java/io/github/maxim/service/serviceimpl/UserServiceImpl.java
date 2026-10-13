@@ -7,7 +7,7 @@ import io.github.maxim.dto.UserDto;
 import io.github.maxim.dto.mapper.UserMapper;
 import io.github.maxim.entity.User;
 import io.github.maxim.service.UserService;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

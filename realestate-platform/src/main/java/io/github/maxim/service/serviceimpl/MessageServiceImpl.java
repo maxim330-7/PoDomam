@@ -7,7 +7,7 @@ import io.github.maxim.dto.UpdateMessageDto;
 import io.github.maxim.dto.mapper.MessageMapper;
 import io.github.maxim.entity.Message;
 import io.github.maxim.service.MessageService;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -50,6 +50,7 @@ public class MessageServiceImpl implements MessageService {
     }
 
     @Override
+    @Transactional
     public List<MessageDto> getMessagesByDialog(Long dialogId) {
         return dao.findByDialogId(dialogId).stream().map(mapping::toDto).toList();
     }

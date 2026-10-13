@@ -9,7 +9,7 @@ import io.github.maxim.dto.mapper.DialogMapper;
 import io.github.maxim.entity.Dialog;
 import io.github.maxim.entity.User;
 import io.github.maxim.service.DialogService;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

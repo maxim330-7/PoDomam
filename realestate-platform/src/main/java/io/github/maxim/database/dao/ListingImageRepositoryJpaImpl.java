@@ -16,7 +16,7 @@ public class ListingImageRepositoryJpaImpl extends AbstractDao<ListingImage, Lon
 
     @Override
     public ListingImage save(ListingImage entity) {
-        if (entity.getListing() == null) {
+        if (entity.getImageId() == null) {
             return super.save(entity);
         }
         return super.update(entity);

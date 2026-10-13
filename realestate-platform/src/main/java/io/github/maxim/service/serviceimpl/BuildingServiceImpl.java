@@ -7,7 +7,7 @@ import io.github.maxim.dto.UpdateBuildingDto;
 import io.github.maxim.dto.mapper.BuildingMapper;
 import io.github.maxim.entity.Building;
 import io.github.maxim.service.BuildingService;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.List;

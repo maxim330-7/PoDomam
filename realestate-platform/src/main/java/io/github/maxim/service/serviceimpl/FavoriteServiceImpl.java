@@ -5,7 +5,7 @@ import io.github.maxim.dto.FavoriteDto;
 import io.github.maxim.dto.mapper.FavoriteMapper;
 import io.github.maxim.entity.Favorite;
 import io.github.maxim.service.FavoriteService;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -32,7 +32,7 @@ public class FavoriteServiceImpl implements FavoriteService {
     }
 
     @Override
-    @Transactional
+    @Transactional(readOnly = true)
     public FavoriteDto getFavorite(Long listingId, Long userId) {
         return dao.findByListingIdAndUserId(listingId, userId)
                 .map(mapping::toDto)

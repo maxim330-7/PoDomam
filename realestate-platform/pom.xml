@@ -21,7 +21,7 @@
         <!-- Persistence (JPA / Hibernate) -->
         <hibernate.version>7.4.12.Final</hibernate.version>
         <jakarta-persistence.version>3.2.0</jakarta-persistence.version>
-        <postgresql.version>42.7.13</postgresql.version>
+        <postgresql.version>42.7.14</postgresql.version>
         <liquibase.version>5.0.4</liquibase.version>
 
         <!-- Mapping / Boilerplate -->
