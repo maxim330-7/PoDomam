@@ -80,29 +80,22 @@ public class User {
     private LocalDateTime deletedAt;
 
     //Associations
-
-    //Один пользователь — один бизнес-профиль.
     @OneToOne(mappedBy = "user",
             cascade = CascadeType.ALL, orphanRemoval = true)
     private BusinessProfile businessProfile;
 
-    //Объявления, которые пользователь продаёт.
     @OneToMany(mappedBy = "seller", fetch = FetchType.LAZY)
     private List<Listing> listings = new ArrayList<>();
 
-    // Избранные объявления (обратная сторона Favorite).
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
     private List<Favorite> favorites = new ArrayList<>();
 
-    // Диалоги, где пользователь — покупатель.
     @OneToMany(mappedBy = "buyer", fetch = FetchType.LAZY)
     private List<Dialog> buyerDialogs = new ArrayList<>();
 
-    // Сообщения, которые написал пользователь.
     @OneToMany(mappedBy = "sender", fetch = FetchType.LAZY)
     private List<Message> messages = new ArrayList<>();
 
-    // Логи модерации, где этот пользователь — объект.
     @OneToMany(mappedBy = "targetUser", fetch = FetchType.LAZY)
     private List<UserModerationLog> moderationLogsAsTarget = new ArrayList<>();
 
