@@ -20,7 +20,7 @@ public abstract class AbstractDao<T, PK extends Serializable> implements Generic
     }
 
     @Override
-    public T save(T entity) {
+    public PK save(T entity) {
         entityManager.persist(entity);
         return entity;
     }
