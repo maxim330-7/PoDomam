@@ -11,11 +11,11 @@ import java.util.Map;
 import java.util.Optional;
 
 @Repository
-public class BusinessProfileRepositoryInMemoryImpl implements BusinessProfileRepository {
+public class BusinessProfileRepositoryJpaImpl implements BusinessProfileRepository {
 
     private final Map<Long, BusinessProfile> businessProfilesMap = new HashMap<>();
 
-    public BusinessProfileRepositoryInMemoryImpl() {
+    public BusinessProfileRepositoryJpaImpl() {
         BusinessProfile businessUser1 = new BusinessProfile();
         businessUser1.setUserId(1L);
         businessUser1.setCompanyName("Aviasales");

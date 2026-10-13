@@ -12,12 +12,12 @@ import java.util.Objects;
 import java.util.Optional;
 
 @Repository
-public class ListingImageRepositoryInMemoryImpl implements ListingImageRepository {
+public class ListingImageRepositoryJpaImpl implements ListingImageRepository {
 
     private final Map<Long, ListingImage> imagesMap = new HashMap<>();
     private long nextId = 1L;
 
-    public ListingImageRepositoryInMemoryImpl() {
+    public ListingImageRepositoryJpaImpl() {
         ListingImage image1 = new ListingImage();
         image1.setListingId(1L);
         image1.setImageUrl("https://cdn.example.com/listings/1/cover.jpg");

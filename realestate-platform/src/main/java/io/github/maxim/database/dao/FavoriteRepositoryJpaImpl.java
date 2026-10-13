@@ -10,10 +10,10 @@ import java.util.Map;
 import java.util.Optional;
 
 @Repository
-public class FavoriteRepositoryInMemoryImpl implements FavoriteRepository {
+public class FavoriteRepositoryJpaImpl implements FavoriteRepository {
     private final Map<String, Favorite> favoritesMap = new HashMap<>();
 
-    public FavoriteRepositoryInMemoryImpl() {
+    public FavoriteRepositoryJpaImpl() {
         Favorite favorite1 = new Favorite();
         favorite1.setListingId(1L);
         favorite1.setUserId(1L);

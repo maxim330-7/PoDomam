@@ -19,7 +19,7 @@ import java.util.NoSuchElementException;
 import java.util.Optional;
 
 @Repository
-public class ListingRepositoryJDBCImpl implements ListingRepository {
+public class ListingRepositoryJpaImpl implements ListingRepository {
     private final ConnectionHolder connectionHolder;
     private static final String SELECT_ALL_LISTINGS = "SELECT * from listings";
     private static final String INSERT_LISTINGS = """
@@ -46,7 +46,7 @@ public class ListingRepositoryJDBCImpl implements ListingRepository {
     private static final String SELECT_LISTING_BY_ID = "SELECT * FROM listings WHERE listing_id = ?";
     private static final String DELETE_LISTING = "DELETE FROM listings WHERE listing_id = ?";
 
-    public ListingRepositoryJDBCImpl(ConnectionHolder connectionHolder) {
+    public ListingRepositoryJpaImpl(ConnectionHolder connectionHolder) {
         this.connectionHolder = connectionHolder;
     }
 

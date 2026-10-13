@@ -13,12 +13,12 @@ import java.util.Map;
 import java.util.Optional;
 
 @Repository
-public class BuildingRepositoryInMemoryImpl implements BuildingRepository {
+public class BuildingRepositoryJpaImpl implements BuildingRepository {
 
     private final Map<Long, Building> buildingsMap = new HashMap<>();
     private long nextId = 1L;
 
-    public BuildingRepositoryInMemoryImpl() {
+    public BuildingRepositoryJpaImpl() {
         Building building1 = new Building();
         building1.setWallMaterial(WallMaterialType.BRICK);
         building1.setFloorsTotal(9);

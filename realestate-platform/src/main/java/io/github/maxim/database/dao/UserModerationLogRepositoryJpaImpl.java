@@ -12,11 +12,11 @@ import java.util.Optional;
 import static io.github.maxim.enums.UserEventType.BLOCKED;
 
 @Repository
-public class UserModerationLogRepositoryInMemoryImpl implements UserModerationLogRepository {
+public class UserModerationLogRepositoryJpaImpl implements UserModerationLogRepository {
     private final Map<Long, UserModerationLog> userLogs = new HashMap<>();
     private long nextId = 1L;
 
-    public UserModerationLogRepositoryInMemoryImpl() {
+    public UserModerationLogRepositoryJpaImpl() {
         UserModerationLog log1 = new UserModerationLog();
         log1.setTargetUser(3L);
         log1.setPerformedBy(1L);

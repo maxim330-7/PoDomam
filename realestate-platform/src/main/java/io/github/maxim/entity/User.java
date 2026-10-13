@@ -106,18 +106,10 @@ public class User {
     @OneToMany(mappedBy = "targetUser", fetch = FetchType.LAZY)
     private List<UserModerationLog> moderationLogsAsTarget = new ArrayList<>();
 
-    /**
-     * Кого пользователь заблокировал (ManyToMany через blocking_users).
-     * Сторона-владелец.
-     */
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
-            name = "blocking_users",
-            joinColumns = @JoinColumn(name = "blocked_by_user_id"),
-            inverseJoinColumns = @JoinColumn(name = "blocked_user_id"))
-    private List<User> blockedUsers = new ArrayList<>();
-
-    //Кто заблокировал этого пользователя.
-    @ManyToMany(mappedBy = "blockedUsers", fetch = FetchType.LAZY)
-    private List<User> blockedByUsers = new ArrayList<>();
+            name = "favorites",
+            joinColumns = @JoinColumn(name = "user_id", insertable = false, updatable = false),
+            inverseJoinColumns = @JoinColumn(name = "listing_id", insertable = false, updatable = false))
+    private List<Listing> favoriteListings = new ArrayList<>();
 }

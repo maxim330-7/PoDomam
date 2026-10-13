@@ -9,10 +9,10 @@ import java.util.Map;
 import java.util.Optional;
 
 @Repository
-public class ListingStatsRepositoryInMemoryImpl implements ListingStatsRepository {
+public class ListingStatsRepositoryJpaImpl implements ListingStatsRepository {
     private final Map<Long, ListingStats> statsMap = new HashMap<>();
 
-    public ListingStatsRepositoryInMemoryImpl() {
+    public ListingStatsRepositoryJpaImpl() {
         ListingStats stats1 = new ListingStats();
         stats1.setListingId(1L);
         stats1.setImpressions(150L);
