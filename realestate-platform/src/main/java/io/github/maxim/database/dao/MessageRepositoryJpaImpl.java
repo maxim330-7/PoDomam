@@ -1,70 +1,47 @@
 package io.github.maxim.database.dao;
 
+import io.github.maxim.AbstractDao;
 import io.github.maxim.database.MessageRepository;
 import io.github.maxim.entity.Message;
 import org.springframework.stereotype.Repository;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 
 @Repository
-public class MessageRepositoryJpaImpl implements MessageRepository {
-
-    private final Map<Long, Message> messagesMap = new HashMap<>();
-    private long nextId = 1L;
+public class MessageRepositoryJpaImpl extends AbstractDao<Message, Long> implements MessageRepository {
 
     public MessageRepositoryJpaImpl() {
-        Message msg1 = new Message();
-        msg1.setDialogId(1L);
-        msg1.setSenderId(2L);
-        msg1.setEncryptedText("Здравствуйте, квартира ещё доступна?");
-        msg1.setIsRead(true);
-
-        Message msg2 = new Message();
-        msg2.setDialogId(1L);
-        msg2.setSenderId(1L);
-        msg2.setEncryptedText("Да, доступна. Когда удобно посмотреть?");
-        msg2.setIsRead(false);
-
-        save(msg1);
-        save(msg2);
+        super(Message.class);
     }
 
     @Override
     public Message save(Message entity) {
         if (entity.getMessageId() == null) {
-            entity.setMessageId(nextId++);
-        } else if (entity.getMessageId() >= nextId) {
-            nextId = entity.getMessageId() + 1;
+            return super.save(entity);
         }
-        messagesMap.put(entity.getMessageId(), entity);
-        return entity;
+        return super.update(entity);
     }
 
     @Override
     public Optional<Message> findById(Long id) {
-        return Optional.ofNullable(messagesMap.get(id));
+        return Optional.ofNullable(find(id));
     }
 
     @Override
     public List<Message> findAll() {
-        return new ArrayList<>(messagesMap.values());
+        return super.findAll();
     }
 
     @Override
     public List<Message> findByDialogId(Long dialogId) {
-        return messagesMap.values().stream()
-                .filter(m -> Objects.equals(m.getDialogId(), dialogId))
-                .sorted(Comparator.comparing(Message::getSentAt))
-                .toList();
+        return entityManager
+                .createQuery("SELECT m FROM Message m WHERE m.dialog.dialogId = :dialogId ORDER BY m.sentAt", Message.class)
+                .setParameter("dialogId", dialogId)
+                .getResultList();
     }
 
     @Override
     public void deleteById(Long id) {
-        messagesMap.remove(id);
+        super.delete(id);
     }
 }

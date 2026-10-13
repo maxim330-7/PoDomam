@@ -1,59 +1,78 @@
 package io.github.maxim.database.dao;
 
+import io.github.maxim.AbstractDao;
 import io.github.maxim.database.BlockedUserRepository;
 import io.github.maxim.entity.BlockedUser;
 import org.springframework.stereotype.Repository;
 
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 @Repository
-public class BlockedUserRepositoryJpaImpl implements BlockedUserRepository {
-    private final Map<String, BlockedUser> blockingMap = new HashMap<>();
+public class BlockedUserRepositoryJpaImpl
+        extends AbstractDao<BlockedUser, BlockedUser.BlockedUserId>
+        implements BlockedUserRepository {
 
     public BlockedUserRepositoryJpaImpl() {
-
-    }
-
-    private String key(Long blockedByUserId, Long blockedUserId) {
-        return blockedByUserId + ":" + blockedUserId;
+        super(BlockedUser.class);
     }
 
     @Override
     public BlockedUser save(BlockedUser entity) {
-        blockingMap.put(key(entity.getBlockedByUserId(), entity.getBlockedUserId()), entity);
-        return entity;
+        return entityManager.merge(entity);
     }
 
     @Override
     public Optional<BlockedUser> findByBlockedByUserIdAndBlockedUserId(Long blockedByUserId, Long blockedUserId) {
-        return Optional.ofNullable(blockingMap.get(key(blockedByUserId, blockedUserId)));
+        return entityManager
+                .createQuery("""
+                        SELECT b FROM BlockedUser b
+                        WHERE b.id.blockedByUserId = :blockedByUserId
+                          AND b.id.blockedUserId = :blockedUserId
+                        """, BlockedUser.class)
+                .setParameter("blockedByUserId", blockedByUserId)
+                .setParameter("blockedUserId", blockedUserId)
+                .getResultStream()
+                .findFirst();
     }
 
     @Override
     public List<BlockedUser> findAll() {
-        return new ArrayList<>(blockingMap.values());
+        return super.findAll();
     }
 
     @Override
     public List<BlockedUser> findByBlockedByUserId(Long blockedByUserId) {
-        return blockingMap.values().stream()
-                .filter(b -> b.getBlockedByUserId().equals(blockedByUserId))
-                .toList();
+        return entityManager
+                .createQuery("""
+                        SELECT b FROM BlockedUser b
+                        WHERE b.id.blockedByUserId = :blockedByUserId
+                        """, BlockedUser.class)
+                .setParameter("blockedByUserId", blockedByUserId)
+                .getResultList();
     }
 
     @Override
     public List<BlockedUser> findBlockersOf(Long blockedUserId) {
-        return blockingMap.values().stream()
-                .filter(b -> b.getBlockedUserId().equals(blockedUserId))
-                .toList();
+        return entityManager
+                .createQuery("""
+                        SELECT b FROM BlockedUser b
+                        WHERE b.id.blockedUserId = :blockedUserId
+                        """, BlockedUser.class)
+                .setParameter("blockedUserId", blockedUserId)
+                .getResultList();
     }
 
     @Override
     public void deleteByBlockedByUserIdAndBlockedUserId(Long blockedByUserId, Long blockedUserId) {
-        blockingMap.remove(key(blockedByUserId, blockedUserId));
+        entityManager
+                .createQuery("""
+                        DELETE FROM BlockedUser b
+                        WHERE b.id.blockedByUserId = :blockedByUserId
+                          AND b.id.blockedUserId = :blockedUserId
+                        """)
+                .setParameter("blockedByUserId", blockedByUserId)
+                .setParameter("blockedUserId", blockedUserId)
+                .executeUpdate();
     }
 }

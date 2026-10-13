@@ -1,66 +1,73 @@
 package io.github.maxim.database.dao;
 
+import io.github.maxim.AbstractDao;
 import io.github.maxim.database.FavoriteRepository;
 import io.github.maxim.entity.Favorite;
 import org.springframework.stereotype.Repository;
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 @Repository
-public class FavoriteRepositoryJpaImpl implements FavoriteRepository {
-    private final Map<String, Favorite> favoritesMap = new HashMap<>();
+public class FavoriteRepositoryJpaImpl
+        extends AbstractDao<Favorite, Favorite.FavoriteId>
+        implements FavoriteRepository {
 
     public FavoriteRepositoryJpaImpl() {
-        Favorite favorite1 = new Favorite();
-        favorite1.setListingId(1L);
-        favorite1.setUserId(1L);
-        save(favorite1);
-
-        Favorite favorite2 = new Favorite();
-        favorite2.setListingId(1L);
-        favorite2.setUserId(2L);
-        save(favorite2);
-    }
-
-    private String key(Long listingId, Long userId) {
-        return listingId + ":" + userId;
+        super(Favorite.class);
     }
 
     @Override
     public Favorite save(Favorite entity) {
-        favoritesMap.put(key(entity.getListingId(), entity.getUserId()), entity);
-        return entity;
+        return entityManager.merge(entity);
     }
 
     @Override
-    public Optional<Favorite> findByListingIdAndUserId(Long listingId, Long userId) {
-        return Optional.ofNullable(favoritesMap.get(key(listingId, userId)));
+    public Optional<Favorite> findById(Favorite.FavoriteId id) {
+        return Optional.ofNullable(find(id));
+    }
+
+    @Override
+    public void deleteById(Favorite.FavoriteId id) {
+        super.delete(id);
     }
 
     @Override
     public List<Favorite> findAll() {
-        return new ArrayList<>(favoritesMap.values());
+        return super.findAll();
+    }
+
+    @Override
+    public Optional<Favorite> findByListingIdAndUserId(Long listingId, Long userId) {
+        return entityManager
+                .createQuery("SELECT f FROM Favorite f WHERE f.listing.listingId = :listingId AND f.user.userId = :userId",
+                        Favorite.class)
+                .setParameter("listingId", listingId)
+                .setParameter("userId", userId)
+                .getResultStream()
+                .findFirst();
     }
 
     @Override
     public List<Favorite> findByUserId(Long userId) {
-        return favoritesMap.values().stream()
-                .filter(f -> f.getUserId().equals(userId))
-                .toList();
+        return entityManager
+                .createQuery("SELECT f FROM Favorite f WHERE f.user.userId = :userId", Favorite.class)
+                .setParameter("userId", userId)
+                .getResultList();
     }
 
     @Override
     public List<Favorite> findByListingId(Long listingId) {
-        return favoritesMap.values().stream()
-                .filter(f -> f.getListingId().equals(listingId))
-                .toList();
+        return entityManager
+                .createQuery("SELECT f FROM Favorite f WHERE f.listing.listingId = :listingId", Favorite.class)
+                .setParameter("listingId", listingId)
+                .getResultList();
     }
 
     @Override
     public void deleteByListingIdAndUserId(Long listingId, Long userId) {
-        favoritesMap.remove(key(listingId, userId));
+        entityManager.createQuery("DELETE FROM Favorite f WHERE f.listing.listingId = :listingId AND f.user.userId = :userId")
+                .setParameter("listingId", listingId)
+                .setParameter("userId", userId)
+                .executeUpdate();
     }
 }

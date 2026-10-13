@@ -4,6 +4,8 @@ import io.github.maxim.AbstractDao;
 import io.github.maxim.database.UserRepository;
 import io.github.maxim.entity.User;
 import org.springframework.stereotype.Repository;
+
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -29,5 +31,10 @@ public class UserRepositoryJpaImpl extends AbstractDao<User, Long> implements Us
             return super.save(entity);
         }
         return super.update(entity);
+    }
+
+    @Override
+    public List<User> findAll() {
+        return super.findAll();
     }
 }
