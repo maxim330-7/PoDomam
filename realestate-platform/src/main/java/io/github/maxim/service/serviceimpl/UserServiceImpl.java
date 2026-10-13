@@ -7,6 +7,7 @@ import io.github.maxim.dto.UserDto;
 import io.github.maxim.dto.mapper.UserMapper;
 import io.github.maxim.entity.User;
 import io.github.maxim.service.UserService;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -25,6 +26,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public UserDto create(CreateUserDto dto) {
         User entity = userMapping.toEntity(dto);
         User saved = dao.save(entity);
@@ -32,6 +34,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public UserDto getUser(Long id) {
         return dao.findById(id)
                 .map(userMapping::toDto)
@@ -39,6 +42,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public List<UserDto> getAllUsers() {
         return dao.findAll().stream()
                 .map(userMapping::toDto)
@@ -46,6 +50,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public UserDto update(Long id, UpdateUserDto dto) {
         User existing = dao.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("User not found: id=" + id));
@@ -55,6 +60,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public void deleteUser(Long id) {
         dao.deleteById(id);
     }

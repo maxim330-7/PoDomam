@@ -7,6 +7,7 @@ import io.github.maxim.dto.UpdateMessageDto;
 import io.github.maxim.dto.mapper.MessageMapper;
 import io.github.maxim.entity.Message;
 import io.github.maxim.service.MessageService;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -26,6 +27,7 @@ public class MessageServiceImpl implements MessageService {
     }
 
     @Override
+    @Transactional
     public MessageDto create(CreateMessageDto dto) {
         validate(dto);
         Message entity = mapping.toEntity(dto);
@@ -34,6 +36,7 @@ public class MessageServiceImpl implements MessageService {
     }
 
     @Override
+    @Transactional
     public MessageDto getMessage(Long id) {
         return dao.findById(id)
                 .map(mapping::toDto)
@@ -41,6 +44,7 @@ public class MessageServiceImpl implements MessageService {
     }
 
     @Override
+    @Transactional
     public List<MessageDto> getAllMessages() {
         return dao.findAll().stream().map(mapping::toDto).toList();
     }
@@ -51,6 +55,7 @@ public class MessageServiceImpl implements MessageService {
     }
 
     @Override
+    @Transactional
     public MessageDto update(Long id, UpdateMessageDto dto) {
         Message existing = dao.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Message not found: id=" + id));
@@ -59,6 +64,7 @@ public class MessageServiceImpl implements MessageService {
     }
 
     @Override
+    @Transactional
     public MessageDto markAsRead(Long id) {
         Message existing = dao.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Message not found: id=" + id));
@@ -67,6 +73,7 @@ public class MessageServiceImpl implements MessageService {
     }
 
     @Override
+    @Transactional
     public void deleteMessage(Long id) {
         dao.deleteById(id);
     }

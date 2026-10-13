@@ -7,6 +7,7 @@ import io.github.maxim.dto.UpdateListingImageDto;
 import io.github.maxim.dto.mapper.ListingImageMapper;
 import io.github.maxim.entity.ListingImage;
 import io.github.maxim.service.ListingImageService;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -27,6 +28,7 @@ public class ListingImageServiceImpl implements ListingImageService {
     }
 
     @Override
+    @Transactional
     public ListingImageDto create(CreateListingImageDto dto) {
         validate(dto);
 
@@ -41,6 +43,7 @@ public class ListingImageServiceImpl implements ListingImageService {
     }
 
     @Override
+    @Transactional
     public ListingImageDto getImage(Long id) {
         return dao.findById(id)
                 .map(mapping::toDto)
@@ -48,25 +51,28 @@ public class ListingImageServiceImpl implements ListingImageService {
     }
 
     @Override
+    @Transactional
     public List<ListingImageDto> getAllImages() {
         return dao.findAll().stream().map(mapping::toDto).toList();
     }
 
     @Override
+    @Transactional
     public List<ListingImageDto> getImagesByListing(Long listingId) {
         return dao.findByListingId(listingId).stream().map(mapping::toDto).toList();
     }
 
     @Override
+    @Transactional
     public ListingImageDto update(Long id, UpdateListingImageDto dto) {
         ListingImage existing = dao.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Image not found: id=" + id));
 
         if (dto.getSortOrder() != null
                 && !Objects.equals(dto.getSortOrder(), existing.getSortOrder())
-                && isSortOrderTaken(existing.getListingId(), dto.getSortOrder(), id)) {
+                && isSortOrderTaken(existing.getListing().getListingId(), dto.getSortOrder(), id)) {
             throw new IllegalArgumentException(
-                    "sortOrder " + dto.getSortOrder() + " already used for listing " + existing.getListingId());
+                    "sortOrder " + dto.getSortOrder() + " already used for listing " + existing.getListing().getListingId());
         }
 
         mapping.updateEntityFromDto(dto, existing);
@@ -74,6 +80,7 @@ public class ListingImageServiceImpl implements ListingImageService {
     }
 
     @Override
+    @Transactional
     public void deleteImage(Long id) {
         dao.deleteById(id);
     }

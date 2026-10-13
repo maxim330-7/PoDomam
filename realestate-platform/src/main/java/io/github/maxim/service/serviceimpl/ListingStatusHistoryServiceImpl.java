@@ -1,6 +1,5 @@
 package io.github.maxim.service.serviceimpl;
 
-import io.github.maxim.Transaction;
 import io.github.maxim.database.ListingStatusHistoryRepository;
 import io.github.maxim.dto.CreateListingStatusHistoryDto;
 import io.github.maxim.dto.ListingStatusHistoryDto;
@@ -8,6 +7,7 @@ import io.github.maxim.dto.UpdateListingStatusHistoryDto;
 import io.github.maxim.dto.mapper.ListingStatusHistoryMapper;
 import io.github.maxim.entity.ListingStatusHistory;
 import io.github.maxim.service.ListingStatusHistoryService;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -28,7 +28,7 @@ public class ListingStatusHistoryServiceImpl implements ListingStatusHistoryServ
     }
 
     @Override
-    @Transaction
+    @Transactional
     public ListingStatusHistoryDto create(CreateListingStatusHistoryDto dto) {
         validate(dto);
         ListingStatusHistory entity = mapping.toEntity(dto);
@@ -37,7 +37,7 @@ public class ListingStatusHistoryServiceImpl implements ListingStatusHistoryServ
     }
 
     @Override
-    @Transaction
+    @Transactional
     public ListingStatusHistoryDto getEntry(Long id) {
         return dao.findById(id)
                 .map(mapping::toDto)
@@ -45,13 +45,13 @@ public class ListingStatusHistoryServiceImpl implements ListingStatusHistoryServ
     }
 
     @Override
-    @Transaction
+    @Transactional
     public List<ListingStatusHistoryDto> getAllEntries() {
         return dao.findAll().stream().map(mapping::toDto).toList();
     }
 
     @Override
-    @Transaction
+    @Transactional
     public ListingStatusHistoryDto update(Long id, UpdateListingStatusHistoryDto dto) {
         ListingStatusHistory existing = dao.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("History entry not found: id=" + id));
@@ -60,7 +60,7 @@ public class ListingStatusHistoryServiceImpl implements ListingStatusHistoryServ
     }
 
     @Override
-    @Transaction
+    @Transactional
     public void deleteEntry(Long id) {
         dao.deleteById(id);
     }

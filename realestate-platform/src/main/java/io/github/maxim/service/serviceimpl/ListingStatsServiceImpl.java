@@ -5,6 +5,7 @@ import io.github.maxim.dto.ListingStatsDto;
 import io.github.maxim.dto.mapper.ListingStatsMapper;
 import io.github.maxim.entity.ListingStats;
 import io.github.maxim.service.ListingStatsService;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -24,6 +25,7 @@ public class ListingStatsServiceImpl implements ListingStatsService {
     }
 
     @Override
+    @Transactional
     public ListingStatsDto create(ListingStatsDto dto) {
         ListingStats entity = mapping.toEntity(dto);
         if (entity.getImpressions() == null) entity.setImpressions(0L);
@@ -34,6 +36,7 @@ public class ListingStatsServiceImpl implements ListingStatsService {
     }
 
     @Override
+    @Transactional
     public ListingStatsDto getStats(Long listingId) {
         return dao.findById(listingId)
                 .map(mapping::toDto)
@@ -41,11 +44,13 @@ public class ListingStatsServiceImpl implements ListingStatsService {
     }
 
     @Override
+    @Transactional
     public List<ListingStatsDto> getAllStats() {
         return dao.findAll().stream().map(mapping::toDto).toList();
     }
 
     @Override
+    @Transactional
     public ListingStatsDto incrementImpressions(Long listingId) {
         ListingStats existing = dao.findById(listingId)
                 .orElseThrow(() -> new NoSuchElementException("Stats not found: listingId=" + listingId));
@@ -55,6 +60,7 @@ public class ListingStatsServiceImpl implements ListingStatsService {
     }
 
     @Override
+    @Transactional
     public ListingStatsDto incrementViews(Long listingId) {
         ListingStats existing = dao.findById(listingId)
                 .orElseThrow(() -> new NoSuchElementException("Stats not found: listingId=" + listingId));
@@ -64,6 +70,7 @@ public class ListingStatsServiceImpl implements ListingStatsService {
     }
 
     @Override
+    @Transactional
     public void deleteStats(Long listingId) {
         dao.deleteById(listingId);
     }
