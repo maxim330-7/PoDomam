@@ -8,5 +8,5 @@ public interface UserRepository {
     Optional<User> findById(Long id);
     void deleteById(Long id);
     User save(User entity);
-    List<User> findAll(); // Этот метод мы унаследуем из AbstractDao
+    List<User> findAll();
 }
