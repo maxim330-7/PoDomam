@@ -2,6 +2,7 @@ package io.github.maxim.dto.mapper;
 
 import io.github.maxim.dto.CreateDialogDto;
 import io.github.maxim.dto.DialogDto;
+import io.github.maxim.dto.UpdateDialogDto;
 import io.github.maxim.entity.Dialog;
 import org.mapstruct.Mapper;
 
