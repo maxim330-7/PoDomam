@@ -110,7 +110,7 @@ public class Listing {
             cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ListingImage> images = new ArrayList<>();
 
-    @OneToOne(mappedBy = "listing",
+    @OneToOne(mappedBy = "listing", fetch = FetchType.LAZY,
             cascade = CascadeType.ALL, orphanRemoval = true)
     private ListingStats stats;
 

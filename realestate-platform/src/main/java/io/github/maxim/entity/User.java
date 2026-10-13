@@ -80,7 +80,7 @@ public class User {
     private LocalDateTime deletedAt;
 
     //Associations
-    @OneToOne(mappedBy = "user",
+    @OneToOne(mappedBy = "user", fetch = FetchType.LAZY,
             cascade = CascadeType.ALL, orphanRemoval = true)
     private BusinessProfile businessProfile;
 
