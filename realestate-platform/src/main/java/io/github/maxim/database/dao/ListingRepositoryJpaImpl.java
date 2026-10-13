@@ -73,29 +73,24 @@ public class ListingRepositoryJpaImpl extends AbstractDao<Listing, Long>  implem
         Root<Listing> root = cq.from(Listing.class);
 
         root.fetch(Listing_.building, JoinType.INNER);
+        cq.select(root).where(cb.equal(root.get(Listing_.listingId), id));
 
-        cq.select(root)
-                .where(cb.equal(root.get(Listing_.listingId), id));
-
-        return entityManager.createQuery(cq)
-                .getResultStream()
-                .findFirst();
+        List<Listing> result = entityManager.createQuery(cq).getResultList();
+        return result.isEmpty() ? Optional.empty() : Optional.of(result.get(0));
     }
 
     @Override
     public Optional<Listing> findByIdWithBuildingJpql(Long id) {
-        return entityManager.createQuery(
-                        """
+        List<Listing> list = entityManager.createQuery("""
                         SELECT l
                         FROM Listing l
                         JOIN FETCH l.building
                         WHERE l.listingId = :id
                         """,
-                        Listing.class
-                )
-                .setParameter("id", id)
-                .getResultStream()
-                .findFirst();
+                Listing.class)
+        .setParameter("id", id)
+                .getResultList();
+        return list.stream().findFirst();
     }
 
     @Override
@@ -103,13 +98,11 @@ public class ListingRepositoryJpaImpl extends AbstractDao<Listing, Long>  implem
         var graph = entityManager.createEntityGraph(Listing.class);
         graph.addAttributeNodes("building");
 
-        return entityManager.createQuery(
-                        "SELECT l FROM Listing l WHERE l.listingId = :id",
-                        Listing.class
-                )
+        List<Listing> list = entityManager.createQuery("SELECT l FROM Listing l WHERE l.listingId = :id",
+                        Listing.class)
                 .setParameter("id", id)
                 .setHint("jakarta.persistence.fetchgraph", graph)
-                .getResultStream()
-                .findFirst();
+                .getResultList();
+        return list.stream().findFirst();
     }
 }

@@ -8,6 +8,8 @@ import io.github.maxim.util.JsonHelper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 
+import java.math.BigDecimal;
+
 @Controller
 public class ListingController {
 
@@ -53,5 +55,13 @@ public class ListingController {
     public String delete(Long id) {
         service.deleteListing(id);
         return "Deleted id = " + id;
+    }
+
+    public String readWithBuilding(Long id) {
+        return jsonHelper.toJson(service.getListingWithBuilding(id));
+    }
+
+    public String readByPriceRange(BigDecimal min, BigDecimal max) {
+        return jsonHelper.toJson(service.getListingsByPriceRange(min, max));
     }
 }

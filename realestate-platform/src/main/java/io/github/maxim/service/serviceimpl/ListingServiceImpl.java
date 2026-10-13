@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -107,6 +108,22 @@ public class ListingServiceImpl implements ListingService {
         listingStatusHistoryRepository.save(history);
 
         return mapping.toDto(saved);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ListingDto getListingWithBuilding(Long id) {
+        return dao.findByIdWithBuilding(id)
+                .map(mapping::toDto)
+                .orElseThrow(() -> new NoSuchElementException("Listing not found: id=" + id));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ListingDto> getListingsByPriceRange(BigDecimal min, BigDecimal max) {
+        return dao.findByPriceBetween(min, max).stream()
+                .map(mapping::toDto)
+                .toList();
     }
 
     private void validate(CreateListingDto dto) {
