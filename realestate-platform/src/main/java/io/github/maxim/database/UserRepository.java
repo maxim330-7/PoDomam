@@ -1,13 +1,12 @@
 package io.github.maxim.database;
 
 import io.github.maxim.entity.User;
-
-import java.util.List;
 import java.util.Optional;
+import java.util.List;
 
 public interface UserRepository {
-    User save(User entity);
     Optional<User> findById(Long id);
-    List<User> findAll();
     void deleteById(Long id);
+    User save(User entity);
+    List<User> findAll(); // Этот метод мы унаследуем из AbstractDao
 }

@@ -18,7 +18,8 @@ public interface BusinessProfileMapper {
         dto.setInn(e.getInn());
         dto.setIsVerified(e.getIsVerified());
         dto.setVerifiedAt(e.getVerifiedAt());
-        dto.setVerifiedByUserId(e.getVerifiedByUserId());
+        dto.setVerifiedByUserId(e.getVerifiedBy() != null
+                ? e.getVerifiedBy().getUserId() : null);
         return dto;
     }
 

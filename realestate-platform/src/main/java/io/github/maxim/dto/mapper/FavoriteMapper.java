@@ -18,9 +18,6 @@ public interface FavoriteMapper {
 
     default Favorite toEntity(FavoriteDto dto) {
         if (dto == null) return null;
-        Favorite favorite = new Favorite();
-        favorite.setListingId(dto.getListingId());
-        favorite.setUserId(dto.getUserId());
-        return favorite;
+        return new Favorite();
     }
 }
