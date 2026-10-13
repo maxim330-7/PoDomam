@@ -14,8 +14,10 @@ public interface ListingMapper {
         if (e == null) return null;
         ListingDto dto = new ListingDto();
         dto.setListingId(e.getListingId());
-        dto.setSellerId(e.getSellerId());
-        dto.setBuildingId(e.getBuildingId());
+        dto.setSellerId(e.getSeller() != null ?
+                e.getSeller().getUserId() : null);
+        dto.setBuildingId(e.getBuilding() != null ?
+                e.getBuilding().getBuildingId() : null);
         dto.setTitle(e.getTitle());
         dto.setDescription(e.getDescription());
         dto.setPrice(e.getPrice());
@@ -32,15 +34,14 @@ public interface ListingMapper {
         dto.setStatus(e.getStatus());
         dto.setCreatedAt(e.getCreatedAt());
         dto.setDeletedAt(e.getDeletedAt());
-        dto.setDeletedBy(e.getDeletedBy());
+        dto.setDeletedBy(e.getDeletedBy() != null ?
+                e.getDeletedBy().getUserId() : null);
         return dto;
     }
 
     default Listing toEntity(CreateListingDto dto) {
         if (dto == null) return null;
         Listing listing = new Listing();
-        listing.setSellerId(dto.getSellerId());
-        listing.setBuildingId(dto.getBuildingId());
         listing.setTitle(dto.getTitle());
         listing.setDescription(dto.getDescription());
         listing.setPrice(dto.getPrice());

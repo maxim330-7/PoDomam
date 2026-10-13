@@ -13,8 +13,10 @@ public interface MessageMapper {
         if (e == null) return null;
         MessageDto dto = new MessageDto();
         dto.setMessageId(e.getMessageId());
-        dto.setDialogId(e.getDialogId());
-        dto.setSenderId(e.getSenderId());
+        dto.setDialogId(e.getDialog() != null ?
+                e.getDialog().getDialogId() : null);
+        dto.setSenderId(e.getSender() != null ?
+                e.getSender().getUserId() : null);
         dto.setEncryptedText(e.getEncryptedText());
         dto.setIsRead(e.getIsRead());
         dto.setSentAt(e.getSentAt());
@@ -24,8 +26,6 @@ public interface MessageMapper {
     default Message toEntity(CreateMessageDto dto) {
         if (dto == null) return null;
         Message message = new Message();
-        message.setDialogId(dto.getDialogId());
-        message.setSenderId(dto.getSenderId());
         message.setEncryptedText(dto.getEncryptedText());
         message.setIsRead(false);
         return message;

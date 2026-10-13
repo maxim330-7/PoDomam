@@ -7,16 +7,15 @@ import org.mapstruct.Mapper;
 @Mapper(componentModel = "spring")
 public interface UserModerationLogMapper {
     UserModerationLogDto toDto(UserModerationLog userModerationLog);
-    default UserModerationLog toEntity(UserModerationLogDto userModerationLogDto){
-        if (userModerationLogDto == null) return null;
+    default UserModerationLog toEntity(UserModerationLogDto e){
+        if (e == null) return null;
         UserModerationLog log = new UserModerationLog();
-        log.setTargetUser(userModerationLogDto.getTargetUser());
-        log.setPerformedBy(userModerationLogDto.getPerformedBy());
-        log.setEventType(userModerationLogDto.getEventType());
-        log.setEventAt(userModerationLogDto.getEventAt());
-        log.setDescription(userModerationLogDto.getDescription());
+        log.setEventType(e.getEventType());
+        log.setEventAt(e.getEventAt());
+        log.setDescription(e.getDescription());
         return log;
     }
+
     default void updateEntityFromDto(UserModerationLogDto dto, UserModerationLog entity) {
         if (dto.getEventType() != null) entity.setEventType(dto.getEventType());
         if (dto.getDescription() != null) entity.setDescription(dto.getDescription());

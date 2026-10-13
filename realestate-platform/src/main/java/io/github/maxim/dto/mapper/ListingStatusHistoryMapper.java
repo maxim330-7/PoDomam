@@ -13,8 +13,10 @@ public interface ListingStatusHistoryMapper {
         if (e == null) return null;
         ListingStatusHistoryDto dto = new ListingStatusHistoryDto();
         dto.setLogId(e.getLogId());
-        dto.setUpdatedBy(e.getUpdatedBy());
-        dto.setListingId(e.getListingId());
+        dto.setUpdatedBy(e.getUpdatedBy() != null ?
+                e.getUpdatedBy().getUserId() : null);
+        dto.setListingId(e.getListing() != null ?
+                e.getListing().getListingId() : null);
         dto.setOldStatus(e.getOldStatus());
         dto.setNewStatus(e.getNewStatus());
         dto.setUpdatedAt(e.getUpdatedAt());
@@ -25,8 +27,6 @@ public interface ListingStatusHistoryMapper {
     default ListingStatusHistory toEntity(CreateListingStatusHistoryDto dto) {
         if (dto == null) return null;
         ListingStatusHistory history = new ListingStatusHistory();
-        history.setUpdatedBy(dto.getUpdatedBy());
-        history.setListingId(dto.getListingId());
         history.setOldStatus(dto.getOldStatus());
         history.setNewStatus(dto.getNewStatus());
         history.setDescription(dto.getDescription());
