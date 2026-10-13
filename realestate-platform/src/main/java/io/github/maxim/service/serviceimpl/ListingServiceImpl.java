@@ -3,7 +3,6 @@ package io.github.maxim.service.serviceimpl;
 import io.github.maxim.database.ListingRepository;
 import io.github.maxim.database.ListingStatusHistoryRepository;
 import io.github.maxim.database.UserRepository;
-import io.github.maxim.database.dao.ListingStatusHistoryRepositoryJpaImpl;
 import io.github.maxim.dto.CreateListingDto;
 import io.github.maxim.dto.ListingDto;
 import io.github.maxim.dto.UpdateListingDto;
@@ -32,7 +31,7 @@ public class ListingServiceImpl implements ListingService {
 
     @Autowired
     public ListingServiceImpl(ListingRepository dao, ListingMapper mapping,
-                              ListingStatusHistoryRepositoryJpaImpl listingStatusHistoryRepository,
+                              ListingStatusHistoryRepository listingStatusHistoryRepository,
                               UserRepository userRepository) {
         this.dao = dao;
         this.mapping = mapping;
