@@ -6,9 +6,6 @@ import io.github.maxim.util.JsonHelper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 
-import java.math.BigDecimal;
-
-
 @Controller
 public class UserModerationLogController {
     private final UserModerationLogService service;
