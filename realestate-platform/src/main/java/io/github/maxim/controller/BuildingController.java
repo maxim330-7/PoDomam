@@ -5,10 +5,17 @@ import io.github.maxim.dto.UpdateBuildingDto;
 import io.github.maxim.service.BuildingService;
 import io.github.maxim.util.JsonHelper;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-
-@Controller
+@RestController
+@RequestMapping("/api/buildings")
 public class BuildingController {
     private final BuildingService service;
     private final JsonHelper jsonHelper;
@@ -19,33 +26,28 @@ public class BuildingController {
         this.jsonHelper = jsonHelper;
     }
 
-    public String create(CreateBuildingDto dto) {
+    @PostMapping
+    public String create(@RequestBody CreateBuildingDto dto) {
         return jsonHelper.toJson(service.create(dto));
     }
 
-    public String create(String json) {
-        CreateBuildingDto dto = jsonHelper.fromJson(json, CreateBuildingDto.class);
-        return jsonHelper.toJson(service.create(dto));
-    }
-
+    @GetMapping
     public String readAll() {
         return jsonHelper.toJson(service.getAllBuildings());
     }
 
-    public String read(Long id) {
+    @GetMapping("/{id}")
+    public String read(@PathVariable Long id) {
         return jsonHelper.toJson(service.getBuilding(id));
     }
 
-    public String update(Long id, UpdateBuildingDto dto) {
+    @PutMapping("/{id}")
+    public String update(@PathVariable Long id, @RequestBody UpdateBuildingDto dto) {
         return jsonHelper.toJson(service.update(id, dto));
     }
 
-    public String update(Long id, String json) {
-        UpdateBuildingDto dto = jsonHelper.fromJson(json, UpdateBuildingDto.class);
-        return jsonHelper.toJson(service.update(id, dto));
-    }
-
-    public String delete(Long id) {
+    @DeleteMapping("/{id}")
+    public String delete(@PathVariable Long id) {
         service.deleteBuilding(id);
         return "Deleted id = " + id;
     }

@@ -5,9 +5,17 @@ import io.github.maxim.dto.UpdateListingImageDto;
 import io.github.maxim.service.ListingImageService;
 import io.github.maxim.util.JsonHelper;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-@Controller
+@RestController
+@RequestMapping("/api/images")
 public class ListingImageController {
 
     private final ListingImageService service;
@@ -19,37 +27,33 @@ public class ListingImageController {
         this.jsonHelper = jsonHelper;
     }
 
-    public String create(CreateListingImageDto dto) {
+    @PostMapping
+    public String create(@RequestBody CreateListingImageDto dto) {
         return jsonHelper.toJson(service.create(dto));
     }
 
-    public String create(String json) {
-        CreateListingImageDto dto = jsonHelper.fromJson(json, CreateListingImageDto.class);
-        return jsonHelper.toJson(service.create(dto));
-    }
-
+    @GetMapping
     public String readAll() {
         return jsonHelper.toJson(service.getAllImages());
     }
 
-    public String read(Long id) {
+    @GetMapping("/{id}")
+    public String read(@PathVariable Long id) {
         return jsonHelper.toJson(service.getImage(id));
     }
 
-    public String readByListing(Long listingId) {
+    @GetMapping("listings/{listingId}")
+    public String readByListing(@PathVariable Long listingId) {
         return jsonHelper.toJson(service.getImagesByListing(listingId));
     }
 
-    public String update(Long id, UpdateListingImageDto dto) {
+    @PutMapping("/{id}")
+    public String update(@PathVariable Long id, @RequestBody UpdateListingImageDto dto) {
         return jsonHelper.toJson(service.update(id, dto));
     }
 
-    public String update(Long id, String json) {
-        UpdateListingImageDto dto = jsonHelper.fromJson(json, UpdateListingImageDto.class);
-        return jsonHelper.toJson(service.update(id, dto));
-    }
-
-    public String delete(Long id) {
+    @DeleteMapping("/{id}")
+    public String delete(@PathVariable Long id) {
         service.deleteImage(id);
         return "Deleted id = " + id;
     }

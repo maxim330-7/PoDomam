@@ -5,10 +5,17 @@ import io.github.maxim.dto.UpdateMessageDto;
 import io.github.maxim.service.MessageService;
 import io.github.maxim.util.JsonHelper;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-
-@Controller
+@RestController
+@RequestMapping("/api/messages")
 public class MessageController {
 
     private final MessageService service;
@@ -20,41 +27,38 @@ public class MessageController {
         this.jsonHelper = jsonHelper;
     }
 
-    public String create(CreateMessageDto dto) {
+    @PostMapping
+    public String create(@RequestBody CreateMessageDto dto) {
         return jsonHelper.toJson(service.create(dto));
     }
 
-    public String create(String json) {
-        CreateMessageDto dto = jsonHelper.fromJson(json, CreateMessageDto.class);
-        return jsonHelper.toJson(service.create(dto));
-    }
-
+    @GetMapping
     public String readAll() {
         return jsonHelper.toJson(service.getAllMessages());
     }
 
-    public String read(Long id) {
+    @GetMapping("/{id}")
+    public String read(@PathVariable Long id) {
         return jsonHelper.toJson(service.getMessage(id));
     }
 
-    public String readByDialog(Long dialogId) {
+    @GetMapping("dialogs/{dialogId}")
+    public String readByDialog(@PathVariable Long dialogId) {
         return jsonHelper.toJson(service.getMessagesByDialog(dialogId));
     }
 
-    public String update(Long id, UpdateMessageDto dto) {
+    @PutMapping("/{id}")
+    public String update(@PathVariable Long id, @RequestBody UpdateMessageDto dto) {
         return jsonHelper.toJson(service.update(id, dto));
     }
 
-    public String update(Long id, String json) {
-        UpdateMessageDto dto = jsonHelper.fromJson(json, UpdateMessageDto.class);
-        return jsonHelper.toJson(service.update(id, dto));
-    }
-
-    public String markAsRead(Long id) {
+    @PutMapping("/{id}/mark-as-read")
+    public String markAsRead(@PathVariable Long id) {
         return jsonHelper.toJson(service.markAsRead(id));
     }
 
-    public String delete(Long id) {
+    @DeleteMapping("/{id}")
+    public String delete(@PathVariable Long id) {
         service.deleteMessage(id);
         return "Deleted id = " + id;
     }
