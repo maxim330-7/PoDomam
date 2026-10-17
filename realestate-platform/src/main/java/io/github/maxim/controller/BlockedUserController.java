@@ -2,7 +2,6 @@ package io.github.maxim.controller;
 
 import io.github.maxim.dto.BlockedUserDto;
 import io.github.maxim.service.BlockedUserService;
-import io.github.maxim.util.JsonHelper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,41 +11,42 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/blocked-users")
 public class BlockedUserController {
+
     private final BlockedUserService service;
-    private final JsonHelper jsonHelper;
 
     @Autowired
-    public BlockedUserController(BlockedUserService service, JsonHelper jsonHelper) {
+    public BlockedUserController(BlockedUserService service) {
         this.service = service;
-        this.jsonHelper = jsonHelper;
     }
 
     @PostMapping
-    public String create(@RequestBody BlockedUserDto dto) {
-        return jsonHelper.toJson(service.create(dto));
+    public BlockedUserDto create(@RequestBody BlockedUserDto dto) {
+        return service.create(dto);
     }
 
     @GetMapping
-    public String readAll() {
-        return jsonHelper.toJson(service.getAllBlocks());
+    public List<BlockedUserDto> readAll() {
+        return service.getAllBlocks();
     }
 
     @GetMapping("/blocked-by/{blockedByUserId}/blocked/{blockedUserId}")
-    public String read(@PathVariable Long blockedByUserId,@PathVariable Long blockedUserId) {
-        return jsonHelper.toJson(service.getBlock(blockedByUserId, blockedUserId));
+    public BlockedUserDto read(@PathVariable Long blockedByUserId, @PathVariable Long blockedUserId) {
+        return service.getBlock(blockedByUserId, blockedUserId);
     }
 
     @GetMapping("/by-user/{blockedByUserId}")
-    public String readBlockedByUser(@PathVariable Long blockedByUserId) {
-        return jsonHelper.toJson(service.getBlockedUsersOf(blockedByUserId));
+    public List<BlockedUserDto> readBlockedByUser(@PathVariable Long blockedByUserId) {
+        return service.getBlockedUsersOf(blockedByUserId);
     }
 
     @GetMapping("/of-user/{blockedUserId}")
-    public String readBlockersOfUser(@PathVariable Long blockedUserId) {
-        return jsonHelper.toJson(service.getBlockersOf(blockedUserId));
+    public List<BlockedUserDto> readBlockersOfUser(@PathVariable Long blockedUserId) {
+        return service.getBlockersOf(blockedUserId);
     }
 
     @DeleteMapping("/blocked-by/{blockedByUserId}/blocked/{blockedUserId}")

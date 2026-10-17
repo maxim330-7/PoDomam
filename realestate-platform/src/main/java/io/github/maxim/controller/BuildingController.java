@@ -1,9 +1,9 @@
 package io.github.maxim.controller;
 
+import io.github.maxim.dto.BuildingDto;
 import io.github.maxim.dto.CreateBuildingDto;
 import io.github.maxim.dto.UpdateBuildingDto;
 import io.github.maxim.service.BuildingService;
-import io.github.maxim.util.JsonHelper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,36 +14,37 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/buildings")
 public class BuildingController {
+
     private final BuildingService service;
-    private final JsonHelper jsonHelper;
 
     @Autowired
-    public BuildingController(BuildingService service, JsonHelper jsonHelper) {
+    public BuildingController(BuildingService service) {
         this.service = service;
-        this.jsonHelper = jsonHelper;
     }
 
     @PostMapping
-    public String create(@RequestBody CreateBuildingDto dto) {
-        return jsonHelper.toJson(service.create(dto));
+    public BuildingDto create(@RequestBody CreateBuildingDto dto) {
+        return service.create(dto);
     }
 
     @GetMapping
-    public String readAll() {
-        return jsonHelper.toJson(service.getAllBuildings());
+    public List<BuildingDto> readAll() {
+        return service.getAllBuildings();
     }
 
     @GetMapping("/{id}")
-    public String read(@PathVariable Long id) {
-        return jsonHelper.toJson(service.getBuilding(id));
+    public BuildingDto read(@PathVariable Long id) {
+        return service.getBuilding(id);
     }
 
     @PutMapping("/{id}")
-    public String update(@PathVariable Long id, @RequestBody UpdateBuildingDto dto) {
-        return jsonHelper.toJson(service.update(id, dto));
+    public BuildingDto update(@PathVariable Long id, @RequestBody UpdateBuildingDto dto) {
+        return service.update(id, dto);
     }
 
     @DeleteMapping("/{id}")

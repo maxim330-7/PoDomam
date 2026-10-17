@@ -10,6 +10,8 @@ import io.github.maxim.service.BuildingService;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.NoSuchElementException;
 
@@ -29,6 +31,7 @@ public class BuildingServiceImpl implements BuildingService {
     @Transactional
     public BuildingDto create(CreateBuildingDto dto) {
         Building entity = mapping.toEntity(dto);
+        entity.setCreatedAt(LocalDateTime.now());
         Building saved = dao.save(entity);
         return mapping.toDto(saved);
     }

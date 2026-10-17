@@ -1,10 +1,12 @@
 package io.github.maxim.service.serviceimpl;
 
 import io.github.maxim.database.ListingImageRepository;
+import io.github.maxim.database.ListingRepository;
 import io.github.maxim.dto.CreateListingImageDto;
 import io.github.maxim.dto.ListingImageDto;
 import io.github.maxim.dto.UpdateListingImageDto;
 import io.github.maxim.dto.mapper.ListingImageMapper;
+import io.github.maxim.entity.Listing;
 import io.github.maxim.entity.ListingImage;
 import io.github.maxim.service.ListingImageService;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,11 +22,15 @@ public class ListingImageServiceImpl implements ListingImageService {
 
     private final ListingImageRepository dao;
     private final ListingImageMapper mapping;
+    private final ListingRepository listingRepository;
 
     @Autowired
-    public ListingImageServiceImpl(ListingImageRepository dao, ListingImageMapper mapping) {
+    public ListingImageServiceImpl(ListingImageRepository dao,
+                                   ListingImageMapper mapping,
+                                   ListingRepository listingRepository) {
         this.dao = dao;
         this.mapping = mapping;
+        this.listingRepository = listingRepository;
     }
 
     @Override
@@ -36,8 +42,11 @@ public class ListingImageServiceImpl implements ListingImageService {
             throw new IllegalArgumentException(
                     "sortOrder " + dto.getSortOrder() + " already used for listing " + dto.getListingId());
         }
+        Listing listing = listingRepository.findById(dto.getListingId())
+                .orElseThrow(() -> new NoSuchElementException("Listing not found"));
 
         ListingImage entity = mapping.toEntity(dto);
+        entity.setListing(listing);
         ListingImage saved = dao.save(entity);
         return mapping.toDto(saved);
     }

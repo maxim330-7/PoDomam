@@ -104,7 +104,7 @@ class ListingRepositoryJpaImplTest {
 
         Optional<Listing> found = listingRepository.findByIdWithBuilding(saved.getListingId());
         assertTrue(found.isPresent());
-        // building уже загружен через fetch — обращение не вызовет LazyInit
+
         assertEquals("S", found.get().getBuilding().getStreet());
     }
 

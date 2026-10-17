@@ -16,10 +16,12 @@ public class BusinessProfileRepositoryJpaImpl extends AbstractDao<BusinessProfil
 
     @Override
     public BusinessProfile save(BusinessProfile entity) {
-        if (entity.getUserId() == null) {
-            return super.save(entity);
+        if (entity.getUserId() != null
+                && entityManager.find(BusinessProfile.class, entity.getUserId()) != null) {
+            return entityManager.merge(entity);
         }
-        return super.update(entity);
+        entityManager.persist(entity);
+        return entity;
     }
 
     @Override

@@ -1,16 +1,21 @@
 package io.github.maxim.service.serviceimpl;
 
+import io.github.maxim.database.ListingRepository;
 import io.github.maxim.database.ListingStatusHistoryRepository;
+import io.github.maxim.database.UserRepository;
 import io.github.maxim.dto.CreateListingStatusHistoryDto;
 import io.github.maxim.dto.ListingStatusHistoryDto;
 import io.github.maxim.dto.UpdateListingStatusHistoryDto;
 import io.github.maxim.dto.mapper.ListingStatusHistoryMapper;
+import io.github.maxim.entity.Listing;
 import io.github.maxim.entity.ListingStatusHistory;
+import io.github.maxim.entity.User;
 import io.github.maxim.service.ListingStatusHistoryService;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.NoSuchElementException;
 
@@ -19,19 +24,33 @@ public class ListingStatusHistoryServiceImpl implements ListingStatusHistoryServ
 
     private final ListingStatusHistoryRepository dao;
     private final ListingStatusHistoryMapper mapping;
+    private final ListingRepository listingRepository;
+    private final UserRepository userRepository;
 
     @Autowired
     public ListingStatusHistoryServiceImpl(ListingStatusHistoryRepository dao,
-                                           ListingStatusHistoryMapper mapping) {
+                                           ListingStatusHistoryMapper mapping,
+                                           ListingRepository listingRepository,
+                                           UserRepository userRepository) {
         this.dao = dao;
         this.mapping = mapping;
+        this.listingRepository = listingRepository;
+        this.userRepository =userRepository;
     }
 
     @Override
     @Transactional
     public ListingStatusHistoryDto create(CreateListingStatusHistoryDto dto) {
         validate(dto);
+        Listing listing = listingRepository.findById(dto.getListingId())
+                .orElseThrow(() -> new NoSuchElementException("Listing not found"));
+        User updatedBy = userRepository.findById(dto.getUpdatedBy())
+                .orElseThrow(() -> new NoSuchElementException("User not found"));
+
         ListingStatusHistory entity = mapping.toEntity(dto);
+        entity.setListing(listing);
+        entity.setUpdatedBy(updatedBy);
+        entity.setUpdatedAt(LocalDateTime.now());
         ListingStatusHistory saved = dao.save(entity);
         return mapping.toDto(saved);
     }

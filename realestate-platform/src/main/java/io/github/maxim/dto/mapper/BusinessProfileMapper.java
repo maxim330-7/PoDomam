@@ -26,7 +26,6 @@ public interface BusinessProfileMapper {
     default BusinessProfile toEntity(CreateBusinessProfileDto dto) {
         if (dto == null) return null;
         BusinessProfile profile = new BusinessProfile();
-        profile.setUserId(dto.getUserId());
         profile.setCompanyName(dto.getCompanyName());
         profile.setAvatarCompanyUrl(dto.getAvatarCompanyUrl());
         profile.setInn(dto.getInn());

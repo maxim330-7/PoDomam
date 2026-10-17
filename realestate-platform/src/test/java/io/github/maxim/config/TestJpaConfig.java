@@ -9,15 +9,22 @@ import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
 import org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
-
 import jakarta.persistence.EntityManagerFactory;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.SerializationFeature;
+import tools.jackson.databind.json.JsonMapper;
+
 import javax.sql.DataSource;
 import java.util.Properties;
 
 @Configuration
 @ComponentScan(basePackages = {
         "io.github.maxim.database.dao",
-        "io.github.maxim.dto.mapper"
+        "io.github.maxim.dto.mapper",
+        "io.github.maxim.service.serviceimpl",
+        "io.github.maxim.controller",
+        "io.github.maxim.exception",
+        "io.github.maxim.util"
 })
 @EnableTransactionManagement
 public class TestJpaConfig {
@@ -52,5 +59,12 @@ public class TestJpaConfig {
     @Bean
     public PlatformTransactionManager transactionManager(EntityManagerFactory emf) {
         return new JpaTransactionManager(emf);
+    }
+
+    @Bean
+    public ObjectMapper objectMapper() {
+        return JsonMapper.builder()
+                .enable(SerializationFeature.INDENT_OUTPUT)
+                .build();
     }
 }

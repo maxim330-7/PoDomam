@@ -2,7 +2,6 @@ package io.github.maxim.controller;
 
 import io.github.maxim.dto.FavoriteDto;
 import io.github.maxim.service.FavoriteService;
-import io.github.maxim.util.JsonHelper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,41 +11,42 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/favorites")
 public class FavoriteController {
+
     private final FavoriteService service;
-    private final JsonHelper jsonHelper;
 
     @Autowired
-    public FavoriteController(FavoriteService service, JsonHelper jsonHelper) {
+    public FavoriteController(FavoriteService service) {
         this.service = service;
-        this.jsonHelper = jsonHelper;
     }
 
     @PostMapping
-    public String create(@RequestBody FavoriteDto dto) {
-        return jsonHelper.toJson(service.create(dto));
+    public FavoriteDto create(@RequestBody FavoriteDto dto) {
+        return service.create(dto);
     }
 
     @GetMapping
-    public String readAll() {
-        return jsonHelper.toJson(service.getAllFavorites());
+    public List<FavoriteDto> readAll() {
+        return service.getAllFavorites();
     }
 
     @GetMapping("/listings/{listingId}/users/{userId}")
-    public String read(@PathVariable Long listingId,@PathVariable Long userId) {
-        return jsonHelper.toJson(service.getFavorite(listingId, userId));
+    public FavoriteDto read(@PathVariable Long listingId, @PathVariable Long userId) {
+        return service.getFavorite(listingId, userId);
     }
 
     @GetMapping("/users/{userId}")
-    public String readByUser(@PathVariable Long userId) {
-        return jsonHelper.toJson(service.getFavoritesByUser(userId));
+    public List<FavoriteDto> readByUser(@PathVariable Long userId) {
+        return service.getFavoritesByUser(userId);
     }
 
     @GetMapping("/listings/{listingId}")
-    public String readByListing(@PathVariable Long listingId) {
-        return jsonHelper.toJson(service.getFavoritesByListing(listingId));
+    public List<FavoriteDto> readByListing(@PathVariable Long listingId) {
+        return service.getFavoritesByListing(listingId);
     }
 
     @DeleteMapping("/listings/{listingId}/users/{userId}")

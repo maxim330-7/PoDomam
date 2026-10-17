@@ -25,7 +25,8 @@ public class BusinessProfileServiceImpl implements BusinessProfileService {
     private final UserRepository userRepository;
 
     @Autowired
-    public BusinessProfileServiceImpl(BusinessProfileRepository dao, BusinessProfileMapper mapping,
+    public BusinessProfileServiceImpl(BusinessProfileRepository dao,
+                                      BusinessProfileMapper mapping,
                                       UserRepository userRepository) {
         this.dao = dao;
         this.mapping = mapping;
@@ -35,7 +36,12 @@ public class BusinessProfileServiceImpl implements BusinessProfileService {
     @Override
     @Transactional
     public BusinessProfileDto create(CreateBusinessProfileDto dto) {
+        User user = userRepository.findById(dto.getUserId())
+                .orElseThrow(() -> new NoSuchElementException("User not found: id=" + dto.getUserId()));
+
         BusinessProfile entity = mapping.toEntity(dto);
+        entity.setUser(user);
+
         BusinessProfile saved = dao.save(entity);
         return mapping.toDto(saved);
     }

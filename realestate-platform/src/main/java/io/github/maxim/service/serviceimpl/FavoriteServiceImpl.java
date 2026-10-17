@@ -1,14 +1,19 @@
 package io.github.maxim.service.serviceimpl;
 
 import io.github.maxim.database.FavoriteRepository;
+import io.github.maxim.database.ListingRepository;
+import io.github.maxim.database.UserRepository;
 import io.github.maxim.dto.FavoriteDto;
 import io.github.maxim.dto.mapper.FavoriteMapper;
 import io.github.maxim.entity.Favorite;
+import io.github.maxim.entity.Listing;
+import io.github.maxim.entity.User;
 import io.github.maxim.service.FavoriteService;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.NoSuchElementException;
 
@@ -16,17 +21,33 @@ import java.util.NoSuchElementException;
 public class FavoriteServiceImpl implements FavoriteService {
     private final FavoriteRepository dao;
     private final FavoriteMapper mapping;
+    private final ListingRepository listingRepository;
+    private final UserRepository userRepository;
 
     @Autowired
-    public FavoriteServiceImpl(FavoriteRepository dao, FavoriteMapper mapping) {
+    public FavoriteServiceImpl(FavoriteRepository dao,
+                               FavoriteMapper mapping,
+                               ListingRepository listingRepository,
+                               UserRepository userRepository) {
         this.dao = dao;
         this.mapping = mapping;
+        this.listingRepository = listingRepository;
+        this.userRepository = userRepository;
     }
 
     @Override
     @Transactional
     public FavoriteDto create(FavoriteDto dto) {
-        Favorite entity = mapping.toEntity(dto);
+        Listing listing = listingRepository.findById(dto.getListingId())
+                .orElseThrow(() -> new NoSuchElementException("Listing not found"));
+        User user = userRepository.findById(dto.getUserId())
+                .orElseThrow(() -> new NoSuchElementException("User not found"));
+
+        Favorite entity = new Favorite();
+        entity.setListing(listing);
+        entity.setUser(user);
+        entity.setCreatedAt(LocalDateTime.now());
+
         Favorite saved = dao.save(entity);
         return mapping.toDto(saved);
     }

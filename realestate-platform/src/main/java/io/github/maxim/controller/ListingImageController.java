@@ -1,9 +1,9 @@
 package io.github.maxim.controller;
 
 import io.github.maxim.dto.CreateListingImageDto;
+import io.github.maxim.dto.ListingImageDto;
 import io.github.maxim.dto.UpdateListingImageDto;
 import io.github.maxim.service.ListingImageService;
-import io.github.maxim.util.JsonHelper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,42 +14,42 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/images")
 public class ListingImageController {
 
     private final ListingImageService service;
-    private final JsonHelper jsonHelper;
 
     @Autowired
-    public ListingImageController(ListingImageService service, JsonHelper jsonHelper) {
+    public ListingImageController(ListingImageService service) {
         this.service = service;
-        this.jsonHelper = jsonHelper;
     }
 
     @PostMapping
-    public String create(@RequestBody CreateListingImageDto dto) {
-        return jsonHelper.toJson(service.create(dto));
+    public ListingImageDto create(@RequestBody CreateListingImageDto dto) {
+        return service.create(dto);
     }
 
     @GetMapping
-    public String readAll() {
-        return jsonHelper.toJson(service.getAllImages());
+    public List<ListingImageDto> readAll() {
+        return service.getAllImages();
     }
 
     @GetMapping("/{id}")
-    public String read(@PathVariable Long id) {
-        return jsonHelper.toJson(service.getImage(id));
+    public ListingImageDto read(@PathVariable Long id) {
+        return service.getImage(id);
     }
 
-    @GetMapping("listings/{listingId}")
-    public String readByListing(@PathVariable Long listingId) {
-        return jsonHelper.toJson(service.getImagesByListing(listingId));
+    @GetMapping("/listings/{listingId}")
+    public List<ListingImageDto> readByListing(@PathVariable Long listingId) {
+        return service.getImagesByListing(listingId);
     }
 
     @PutMapping("/{id}")
-    public String update(@PathVariable Long id, @RequestBody UpdateListingImageDto dto) {
-        return jsonHelper.toJson(service.update(id, dto));
+    public ListingImageDto update(@PathVariable Long id, @RequestBody UpdateListingImageDto dto) {
+        return service.update(id, dto);
     }
 
     @DeleteMapping("/{id}")
