@@ -1,0 +1,121 @@
+package io.github.maxim.controller;
+
+import io.github.maxim.config.TestJpaConfig;
+import io.github.maxim.config.WebConfig;
+import io.github.maxim.database.BuildingRepository;
+import io.github.maxim.database.UserRepository;
+import io.github.maxim.entity.Building;
+import io.github.maxim.entity.User;
+import io.github.maxim.enums.ElevatorType;
+import io.github.maxim.enums.ParkingType;
+import io.github.maxim.enums.RoleType;
+import io.github.maxim.enums.WallMaterialType;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
+import org.springframework.test.context.web.WebAppConfiguration;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.web.context.WebApplicationContext;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@ExtendWith(SpringExtension.class)
+@ContextConfiguration(classes = {WebConfig.class, TestJpaConfig.class})
+@WebAppConfiguration
+class ListingControllerContextTest {
+
+    @Autowired
+    private WebApplicationContext webApplicationContext;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private BuildingRepository buildingRepository;
+
+    private MockMvc mockMvc;
+    private Long sellerId;
+    private Long buildingId;
+
+    @Autowired
+    private PlatformTransactionManager transactionManager;
+
+    @BeforeEach
+    void setUp() {
+        this.mockMvc = MockMvcBuilders.webAppContextSetup(this.webApplicationContext).build();
+
+        TransactionTemplate tx = new TransactionTemplate(transactionManager);
+        tx.execute(status -> {
+            User seller = new User();
+            seller.setLogin("seller_" + UUID.randomUUID());
+            seller.setEmail("seller_" + UUID.randomUUID() + "@test.com");
+            seller.setLastName("Test");
+            seller.setPasswordHash("hash");
+            seller.setCreatedAt(LocalDateTime.now());
+            seller.setRole(RoleType.USER);
+            sellerId = userRepository.save(seller).getUserId();
+
+            Building b = new Building();
+            b.setWallMaterial(WallMaterialType.BRICK);
+            b.setFloorsTotal(9);
+            b.setCountry("RU");
+            b.setRegion("R");
+            b.setLocality("L");
+            b.setStreet("S");
+            b.setHouseNumber("1");
+            b.setElevator(ElevatorType.NONE);
+            b.setParking(ParkingType.NONE);
+            b.setCreatedAt(LocalDateTime.now());
+            buildingId = buildingRepository.save(b).getBuildingId();
+
+            return null;
+        });
+    }
+
+    @Test
+    void readAll_ShouldReturnJsonArrayWithStatus200() throws Exception {
+        mockMvc.perform(get("/api/listings")
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
+                .andExpect(jsonPath("$").isArray());
+    }
+
+    @Test
+    void create_ShouldReturnCreatedListing() throws Exception {
+        String newListingJson = """
+                {
+                    "sellerId": %d,
+                    "buildingId": %d,
+                    "title": "Новая квартира",
+                    "price": 50000,
+                    "totalArea": 50.00,
+                    "renovation": "NONE",
+                    "propertyType": "APARTMENT",
+                    "floor": 3,
+                    "numberOfRooms": 1
+                }
+                """.formatted(sellerId, buildingId);
+
+        mockMvc.perform(post("/api/listings")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(newListingJson))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("Новая квартира"))
+                .andExpect(jsonPath("$.sellerId").value(sellerId));
+    }
+}
