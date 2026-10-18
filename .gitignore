@@ -3,6 +3,7 @@
 *.iml
 *.jar
 target/
+.smarttomcat/
 
 # Postman
 .postman/
