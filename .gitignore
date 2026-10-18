@@ -3,3 +3,7 @@
 *.iml
 *.jar
 target/
+
+# Postman
+.postman/
+postman/
