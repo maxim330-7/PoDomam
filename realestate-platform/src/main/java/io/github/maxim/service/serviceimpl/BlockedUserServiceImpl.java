@@ -40,6 +40,7 @@ public class BlockedUserServiceImpl implements BlockedUserService {
                 .orElseThrow(() -> new NoSuchElementException("User not found"));
         User blocked   = userRepository.findById(dto.getBlockedUserId())
                 .orElseThrow(() -> new NoSuchElementException("User not found"));
+
         BlockedUser entity = mapping.toEntity(dto);
         entity.setBlockedBy(blockedBy);
         entity.setBlocked(blocked);
