@@ -88,7 +88,7 @@ public class ListingRepositoryJpaImpl extends AbstractDao<Listing, Long>  implem
                         WHERE l.listingId = :id
                         """,
                 Listing.class)
-        .setParameter("id", id)
+                .setParameter("id", id)
                 .getResultList();
         return list.stream().findFirst();
     }

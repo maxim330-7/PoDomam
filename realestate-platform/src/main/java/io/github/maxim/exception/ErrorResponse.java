@@ -1,4 +1,4 @@
-package io.github.maxim.dto;
+package io.github.maxim.exception;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

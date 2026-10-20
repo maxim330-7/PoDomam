@@ -37,4 +37,13 @@ public class UserRepositoryJpaImpl extends AbstractDao<User, Long> implements Us
     public List<User> findAll() {
         return super.findAll();
     }
+
+    @Override
+    public Optional<User> findByEmail(String email) {
+        return entityManager.createQuery(
+                        "SELECT u FROM User u WHERE u.email = :email", User.class)
+                .setParameter("email", email)
+                .getResultStream()
+                .findFirst();
+    }
 }

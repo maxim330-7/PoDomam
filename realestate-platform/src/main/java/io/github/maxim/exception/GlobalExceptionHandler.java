@@ -1,6 +1,5 @@
 package io.github.maxim.exception;
 
-import io.github.maxim.dto.ErrorResponse;
 import io.github.maxim.util.JsonHelper;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.http.HttpStatus;
