@@ -19,12 +19,14 @@ import java.util.Properties;
 
 @Configuration
 @ComponentScan(basePackages = {
-        "io.github.maxim.database.dao",
+        "io.github.maxim.repository.dao",
         "io.github.maxim.dto.mapper",
         "io.github.maxim.service.serviceimpl",
+        "io.github.maxim.service",
         "io.github.maxim.controller",
         "io.github.maxim.exception",
-        "io.github.maxim.util"
+        "io.github.maxim.util",
+        "io.github.maxim.security"
 })
 @EnableTransactionManagement
 public class TestJpaConfig {
