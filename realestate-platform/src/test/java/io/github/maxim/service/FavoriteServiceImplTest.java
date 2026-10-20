@@ -1,8 +1,8 @@
 package io.github.maxim.service;
 
-import io.github.maxim.database.FavoriteRepository;
-import io.github.maxim.database.ListingRepository;
-import io.github.maxim.database.UserRepository;
+import io.github.maxim.repository.FavoriteRepository;
+import io.github.maxim.repository.ListingRepository;
+import io.github.maxim.repository.UserRepository;
 import io.github.maxim.dto.FavoriteDto;
 import io.github.maxim.dto.mapper.FavoriteMapper;
 import io.github.maxim.entity.Favorite;

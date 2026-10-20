@@ -2,9 +2,9 @@ package io.github.maxim.controller;
 
 import io.github.maxim.config.TestJpaConfig;
 import io.github.maxim.config.WebConfig;
-import io.github.maxim.database.BuildingRepository;
-import io.github.maxim.database.ListingRepository;
-import io.github.maxim.database.UserRepository;
+import io.github.maxim.repository.BuildingRepository;
+import io.github.maxim.repository.ListingRepository;
+import io.github.maxim.repository.UserRepository;
 import io.github.maxim.entity.Building;
 import io.github.maxim.entity.Listing;
 import io.github.maxim.entity.User;

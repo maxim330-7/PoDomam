@@ -1,4 +1,4 @@
-package io.github.maxim.database;
+package io.github.maxim.repository;
 
 import io.github.maxim.entity.ListingStats;
 

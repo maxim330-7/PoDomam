@@ -1,7 +1,7 @@
 package io.github.maxim.service;
 
-import io.github.maxim.database.BlockedUserRepository;
-import io.github.maxim.database.UserRepository;
+import io.github.maxim.repository.BlockedUserRepository;
+import io.github.maxim.repository.UserRepository;
 import io.github.maxim.dto.BlockedUserDto;
 import io.github.maxim.dto.mapper.BlockedUserMapper;
 import io.github.maxim.entity.BlockedUser;

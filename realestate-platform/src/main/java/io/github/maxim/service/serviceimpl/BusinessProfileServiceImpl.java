@@ -1,7 +1,7 @@
 package io.github.maxim.service.serviceimpl;
 
-import io.github.maxim.database.BusinessProfileRepository;
-import io.github.maxim.database.UserRepository;
+import io.github.maxim.repository.BusinessProfileRepository;
+import io.github.maxim.repository.UserRepository;
 import io.github.maxim.dto.BusinessProfileDto;
 import io.github.maxim.dto.CreateBusinessProfileDto;
 import io.github.maxim.dto.UpdateBusinessProfileDto;

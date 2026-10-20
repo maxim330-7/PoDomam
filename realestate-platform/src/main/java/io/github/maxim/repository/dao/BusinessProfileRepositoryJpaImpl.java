@@ -1,7 +1,7 @@
-package io.github.maxim.database.dao;
+package io.github.maxim.repository.dao;
 
 import io.github.maxim.AbstractDao;
-import io.github.maxim.database.BusinessProfileRepository;
+import io.github.maxim.repository.BusinessProfileRepository;
 import io.github.maxim.entity.BusinessProfile;
 import org.springframework.stereotype.Repository;
 import java.util.List;

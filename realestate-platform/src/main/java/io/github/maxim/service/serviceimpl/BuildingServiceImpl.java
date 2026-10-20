@@ -1,6 +1,6 @@
 package io.github.maxim.service.serviceimpl;
 
-import io.github.maxim.database.BuildingRepository;
+import io.github.maxim.repository.BuildingRepository;
 import io.github.maxim.dto.BuildingDto;
 import io.github.maxim.dto.CreateBuildingDto;
 import io.github.maxim.dto.UpdateBuildingDto;

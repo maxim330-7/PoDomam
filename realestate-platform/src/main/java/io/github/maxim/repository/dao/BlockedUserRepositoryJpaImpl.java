@@ -1,7 +1,7 @@
-package io.github.maxim.database.dao;
+package io.github.maxim.repository.dao;
 
 import io.github.maxim.AbstractDao;
-import io.github.maxim.database.BlockedUserRepository;
+import io.github.maxim.repository.BlockedUserRepository;
 import io.github.maxim.entity.BlockedUser;
 import org.springframework.stereotype.Repository;
 

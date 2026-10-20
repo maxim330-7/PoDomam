@@ -1,7 +1,7 @@
 package io.github.maxim.service;
 
-import io.github.maxim.database.UserModerationLogRepository;
-import io.github.maxim.database.UserRepository;
+import io.github.maxim.repository.UserModerationLogRepository;
+import io.github.maxim.repository.UserRepository;
 import io.github.maxim.dto.UserModerationLogDto;
 import io.github.maxim.dto.mapper.UserModerationLogMapper;
 import io.github.maxim.entity.UserModerationLog;

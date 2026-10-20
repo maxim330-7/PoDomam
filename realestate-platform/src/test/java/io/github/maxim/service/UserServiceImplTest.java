@@ -1,6 +1,6 @@
 package io.github.maxim.service;
 
-import io.github.maxim.database.UserRepository;
+import io.github.maxim.repository.UserRepository;
 import io.github.maxim.dto.CreateUserDto;
 import io.github.maxim.dto.UserDto;
 import io.github.maxim.dto.mapper.UserMapper;

@@ -1,7 +1,7 @@
-package io.github.maxim.database.dao;
+package io.github.maxim.repository.dao;
 
 import io.github.maxim.AbstractDao;
-import io.github.maxim.database.ListingRepository;
+import io.github.maxim.repository.ListingRepository;
 import io.github.maxim.entity.Listing;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;

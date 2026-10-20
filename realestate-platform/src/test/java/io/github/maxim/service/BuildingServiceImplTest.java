@@ -1,6 +1,6 @@
 package io.github.maxim.service;
 
-import io.github.maxim.database.BuildingRepository;
+import io.github.maxim.repository.BuildingRepository;
 import io.github.maxim.dto.BuildingDto;
 import io.github.maxim.dto.mapper.BuildingMapper;
 import io.github.maxim.entity.Building;

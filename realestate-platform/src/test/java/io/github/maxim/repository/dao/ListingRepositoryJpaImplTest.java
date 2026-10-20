@@ -1,7 +1,7 @@
-package io.github.maxim.database.dao;
+package io.github.maxim.repository.dao;
 
 import io.github.maxim.config.TestJpaConfig;
-import io.github.maxim.database.ListingRepository;
+import io.github.maxim.repository.ListingRepository;
 import io.github.maxim.entity.Building;
 import io.github.maxim.entity.Listing;
 import io.github.maxim.entity.User;

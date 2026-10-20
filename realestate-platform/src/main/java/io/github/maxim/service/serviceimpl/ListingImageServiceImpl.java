@@ -1,7 +1,7 @@
 package io.github.maxim.service.serviceimpl;
 
-import io.github.maxim.database.ListingImageRepository;
-import io.github.maxim.database.ListingRepository;
+import io.github.maxim.repository.ListingImageRepository;
+import io.github.maxim.repository.ListingRepository;
 import io.github.maxim.dto.CreateListingImageDto;
 import io.github.maxim.dto.ListingImageDto;
 import io.github.maxim.dto.UpdateListingImageDto;

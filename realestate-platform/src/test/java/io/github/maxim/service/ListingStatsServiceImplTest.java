@@ -1,7 +1,7 @@
 package io.github.maxim.service;
 
-import io.github.maxim.database.ListingRepository;
-import io.github.maxim.database.ListingStatsRepository;
+import io.github.maxim.repository.ListingRepository;
+import io.github.maxim.repository.ListingStatsRepository;
 import io.github.maxim.dto.ListingStatsDto;
 import io.github.maxim.dto.mapper.ListingStatsMapper;
 import io.github.maxim.entity.ListingStats;

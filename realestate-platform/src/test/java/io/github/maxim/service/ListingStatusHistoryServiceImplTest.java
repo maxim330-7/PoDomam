@@ -1,8 +1,8 @@
 package io.github.maxim.service;
 
-import io.github.maxim.database.ListingRepository;
-import io.github.maxim.database.ListingStatusHistoryRepository;
-import io.github.maxim.database.UserRepository;
+import io.github.maxim.repository.ListingRepository;
+import io.github.maxim.repository.ListingStatusHistoryRepository;
+import io.github.maxim.repository.UserRepository;
 import io.github.maxim.dto.ListingStatusHistoryDto;
 import io.github.maxim.dto.mapper.ListingStatusHistoryMapper;
 import io.github.maxim.entity.ListingStatusHistory;

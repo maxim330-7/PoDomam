@@ -1,6 +1,6 @@
 package io.github.maxim.service.serviceimpl;
 
-import io.github.maxim.database.UserRepository;
+import io.github.maxim.repository.UserRepository;
 import io.github.maxim.dto.CreateUserDto;
 import io.github.maxim.dto.UpdateUserDto;
 import io.github.maxim.dto.UserDto;

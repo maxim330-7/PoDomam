@@ -2,8 +2,8 @@ package io.github.maxim.controller;
 
 import io.github.maxim.config.TestJpaConfig;
 import io.github.maxim.config.WebConfig;
-import io.github.maxim.database.DialogRepository;
-import io.github.maxim.database.UserRepository;
+import io.github.maxim.repository.DialogRepository;
+import io.github.maxim.repository.UserRepository;
 import io.github.maxim.entity.Dialog;
 import io.github.maxim.entity.User;
 import io.github.maxim.enums.RoleType;

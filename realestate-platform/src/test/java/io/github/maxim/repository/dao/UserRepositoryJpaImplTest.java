@@ -1,7 +1,7 @@
-package io.github.maxim.database.dao;
+package io.github.maxim.repository.dao;
 
 import io.github.maxim.config.TestJpaConfig;
-import io.github.maxim.database.UserRepository;
+import io.github.maxim.repository.UserRepository;
 import io.github.maxim.entity.User;
 import io.github.maxim.enums.RoleType;
 import org.junit.jupiter.api.Test;

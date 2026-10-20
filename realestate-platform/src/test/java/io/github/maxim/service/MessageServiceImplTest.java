@@ -1,8 +1,8 @@
 package io.github.maxim.service;
 
-import io.github.maxim.database.DialogRepository;
-import io.github.maxim.database.MessageRepository;
-import io.github.maxim.database.UserRepository;
+import io.github.maxim.repository.DialogRepository;
+import io.github.maxim.repository.MessageRepository;
+import io.github.maxim.repository.UserRepository;
 import io.github.maxim.dto.MessageDto;
 import io.github.maxim.dto.mapper.MessageMapper;
 import io.github.maxim.entity.Message;

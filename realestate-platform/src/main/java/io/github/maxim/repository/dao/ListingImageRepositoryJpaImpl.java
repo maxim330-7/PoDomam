@@ -1,7 +1,7 @@
-package io.github.maxim.database.dao;
+package io.github.maxim.repository.dao;
 
 import io.github.maxim.AbstractDao;
-import io.github.maxim.database.ListingImageRepository;
+import io.github.maxim.repository.ListingImageRepository;
 import io.github.maxim.entity.ListingImage;
 import org.springframework.stereotype.Repository;
 import java.util.List;
