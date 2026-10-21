@@ -1,6 +1,7 @@
 package io.github.maxim.service;
 
 import io.github.maxim.repository.DialogRepository;
+import io.github.maxim.repository.ListingRepository;
 import io.github.maxim.repository.UserRepository;
 import io.github.maxim.dto.DialogDto;
 import io.github.maxim.dto.mapper.DialogMapper;
@@ -20,6 +21,7 @@ class DialogServiceImplTest {
     @Mock DialogRepository repository;
     @Mock DialogMapper mapper;
     @Mock UserRepository userRepository;
+    @Mock ListingRepository listingRepository;
     @InjectMocks DialogServiceImpl service;
 
     @Test void getAllDialogs_shouldUseDialogRepositoryAndMapResults() {

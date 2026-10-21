@@ -70,6 +70,12 @@ public class MessageServiceImpl implements MessageService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public List<MessageDto> getMessagesForUser(String email) {
+        return dao.findAccessibleByEmail(email).stream().map(mapping::toDto).toList();
+    }
+
+    @Override
     @Transactional
     public List<MessageDto> getMessagesByDialog(Long dialogId) {
         return dao.findByDialogId(dialogId).stream().map(mapping::toDto).toList();

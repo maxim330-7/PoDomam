@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.util.List;
 
@@ -28,6 +29,7 @@ public class ListingImageController {
     }
 
     @PostMapping
+    @PreAuthorize("@authorization.ownsListing(#p0.listingId, authentication.name)")
     public ListingImageDto create(@RequestBody CreateListingImageDto dto) {
         return service.create(dto);
     }
@@ -48,11 +50,13 @@ public class ListingImageController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN') or @authorization.ownsImage(#p0, authentication.name)")
     public ListingImageDto update(@PathVariable Long id, @RequestBody UpdateListingImageDto dto) {
         return service.update(id, dto);
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN') or @authorization.ownsImage(#p0, authentication.name)")
     public String delete(@PathVariable Long id) {
         service.deleteImage(id);
         return "Deleted id = " + id;

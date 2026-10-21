@@ -9,6 +9,7 @@ public interface DialogService {
     DialogDto create(CreateDialogDto dto);
     DialogDto getDialog(Long id);
     List<DialogDto> getAllDialogs();
+    List<DialogDto> getDialogsForUser(String email);
     DialogDto update(Long id, UpdateDialogDto dto);
     void deleteDialog(Long id);
 }

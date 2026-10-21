@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 
 import java.util.List;
 
@@ -28,26 +30,31 @@ public class DialogController {
     }
 
     @PostMapping
+    @PreAuthorize("@authorization.canCreateDialog(#p0.buyerId, authentication.name)")
     public DialogDto create(@RequestBody CreateDialogDto dto) {
         return service.create(dto);
     }
 
     @GetMapping
-    public List<DialogDto> readAll() {
-        return service.getAllDialogs();
+    @PreAuthorize("isAuthenticated()")
+    public List<DialogDto> readAll(Authentication authentication) {
+        return service.getDialogsForUser(authentication.getName());
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("@authorization.canAccessDialog(#p0, authentication)")
     public DialogDto read(@PathVariable Long id) {
         return service.getDialog(id);
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("@authorization.canAssignSupportAgent(#p0, #p1.assignedAdminId, authentication)")
     public DialogDto update(@PathVariable Long id, @RequestBody UpdateDialogDto dto) {
         return service.update(id, dto);
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN') or @authorization.ownsDialog(#p0, authentication.name)")
     public String delete(@PathVariable Long id) {
         service.deleteDialog(id);
         return "Deleted id = " + id;

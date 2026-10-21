@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.util.List;
 
@@ -29,6 +30,7 @@ public class BusinessProfileController {
     }
 
     @PostMapping
+    @PreAuthorize("@authorization.isCurrentUser(#p0.userId, authentication.name)")
     public BusinessProfileDto create(@RequestBody CreateBusinessProfileDto dto) {
         return service.create(dto);
     }
@@ -44,16 +46,19 @@ public class BusinessProfileController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN') or @authorization.isCurrentUser(#p0, authentication.name)")
     public BusinessProfileDto update(@PathVariable Long id, @RequestBody UpdateBusinessProfileDto dto) {
         return service.update(id, dto);
     }
 
     @PutMapping("/{id}/verify")
+    @PreAuthorize("hasRole('ADMIN') and @authorization.isCurrentUser(#p1, authentication.name)")
     public BusinessProfileDto verify(@PathVariable Long id, @RequestParam Long adminId) {
         return service.verify(id, adminId);
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN') or @authorization.isCurrentUser(#p0, authentication.name)")
     public String delete(@PathVariable Long id) {
         service.deleteProfile(id);
         return "Deleted id = " + id;

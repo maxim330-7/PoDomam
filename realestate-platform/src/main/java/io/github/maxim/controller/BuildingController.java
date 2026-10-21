@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.util.List;
 
@@ -28,6 +29,7 @@ public class BuildingController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public BuildingDto create(@RequestBody CreateBuildingDto dto) {
         return service.create(dto);
     }
@@ -43,11 +45,13 @@ public class BuildingController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public BuildingDto update(@PathVariable Long id, @RequestBody UpdateBuildingDto dto) {
         return service.update(id, dto);
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public String delete(@PathVariable Long id) {
         service.deleteBuilding(id);
         return "Deleted id = " + id;

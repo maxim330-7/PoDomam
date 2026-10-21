@@ -1,6 +1,7 @@
 package io.github.maxim.service.serviceimpl;
 
 import io.github.maxim.repository.DialogRepository;
+import io.github.maxim.repository.ListingRepository;
 import io.github.maxim.repository.UserRepository;
 import io.github.maxim.dto.CreateDialogDto;
 import io.github.maxim.dto.DialogDto;
@@ -24,13 +25,15 @@ public class DialogServiceImpl implements DialogService {
     private final DialogRepository dao;
     private final DialogMapper mapping;
     private final UserRepository userRepository;
+    private final ListingRepository listingRepository;
 
     @Autowired
     public DialogServiceImpl(DialogRepository dao, DialogMapper mapping,
-                             UserRepository userRepository) {
+                             UserRepository userRepository, ListingRepository listingRepository) {
         this.dao = dao;
         this.mapping = mapping;
         this.userRepository = userRepository;
+        this.listingRepository = listingRepository;
     }
 
     @Override
@@ -38,12 +41,11 @@ public class DialogServiceImpl implements DialogService {
     public DialogDto create(CreateDialogDto dto) {
         validate(dto);
 
-        if (dto.getListingId() != null) {
-            Optional<Dialog> existing = dao.findByListingIdAndBuyerId(
-                    dto.getListingId(), dto.getBuyerId());
-            if (existing.isPresent()) {
-                return mapping.toDto(existing.get());
-            }
+        Optional<Dialog> existing = dto.getListingId() == null
+                ? dao.findSupportDialogByBuyerId(dto.getBuyerId())
+                : dao.findByListingIdAndBuyerId(dto.getListingId(), dto.getBuyerId());
+        if (existing.isPresent()) {
+            return mapping.toDto(existing.get());
         }
 
         User buyer = userRepository.findById(dto.getBuyerId())
@@ -52,6 +54,11 @@ public class DialogServiceImpl implements DialogService {
 
         Dialog entity = new Dialog();
         entity.setBuyer(buyer);
+        if (dto.getListingId() != null) {
+            entity.setListing(listingRepository.findById(dto.getListingId())
+                    .orElseThrow(() -> new NoSuchElementException(
+                            "Listing not found: id=" + dto.getListingId())));
+        }
         entity.setCreatedAt(LocalDateTime.now());
 
         Dialog saved = dao.save(entity);
@@ -70,6 +77,12 @@ public class DialogServiceImpl implements DialogService {
     @Transactional
     public List<DialogDto> getAllDialogs() {
         return dao.findAll().stream().map(mapping::toDto).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<DialogDto> getDialogsForUser(String email) {
+        return dao.findAccessibleByEmail(email).stream().map(mapping::toDto).toList();
     }
 
     @Override

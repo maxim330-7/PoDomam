@@ -9,6 +9,7 @@ public interface MessageService {
     MessageDto create(CreateMessageDto dto);
     MessageDto getMessage(Long id);
     List<MessageDto> getAllMessages();
+    List<MessageDto> getMessagesForUser(String email);
     List<MessageDto> getMessagesByDialog(Long dialogId);
     MessageDto update(Long id, UpdateMessageDto dto);
     MessageDto markAsRead(Long id);

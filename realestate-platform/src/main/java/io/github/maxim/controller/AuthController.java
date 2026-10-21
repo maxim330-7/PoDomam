@@ -3,7 +3,6 @@ package io.github.maxim.controller;
 import io.github.maxim.exception.AppError;
 import io.github.maxim.security.JwtRequest;
 import io.github.maxim.security.JwtResponse;
-import io.github.maxim.service.MyUserDetailsService;
 import io.github.maxim.util.JwtTokenUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;

@@ -33,6 +33,16 @@ public class MessageRepositoryJpaImpl extends AbstractDao<Message, Long> impleme
     }
 
     @Override
+    public List<Message> findAccessibleByEmail(String email) {
+        return entityManager.createQuery("SELECT DISTINCT m FROM Message m "
+                        + "JOIN m.dialog d LEFT JOIN d.listing l "
+                        + "WHERE d.buyer.email = :email OR l.seller.email = :email "
+                        + "OR (l IS NULL AND d.assignedAdmin.email = :email) ORDER BY m.sentAt", Message.class)
+                .setParameter("email", email)
+                .getResultList();
+    }
+
+    @Override
     public List<Message> findByDialogId(Long dialogId) {
         return entityManager
                 .createQuery("SELECT m FROM Message m WHERE m.dialog.dialogId = :dialogId ORDER BY m.sentAt", Message.class)
