@@ -8,6 +8,7 @@ import io.github.maxim.dto.mapper.UserMapper;
 import io.github.maxim.entity.User;
 import io.github.maxim.enums.RoleType;
 import io.github.maxim.service.UserService;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -20,17 +21,22 @@ import java.util.NoSuchElementException;
 public class UserServiceImpl implements UserService {
     private final UserRepository dao;
     private final UserMapper userMapping;
+    private final PasswordEncoder passwordEncoder;
 
     @Autowired
-    public UserServiceImpl(UserRepository dao, UserMapper userMapping) {
+    public UserServiceImpl(UserRepository dao,
+                           UserMapper userMapping,
+                           PasswordEncoder passwordEncoder) {
         this.dao = dao;
         this.userMapping = userMapping;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
     @Transactional
     public UserDto create(CreateUserDto dto) {
         User entity = userMapping.toEntity(dto);
+        entity.setPasswordHash(passwordEncoder.encode(dto.getPassword()));
         entity.setCreatedAt(LocalDateTime.now());
         entity.setRole(RoleType.USER);
         entity.setBlocked(false);
@@ -68,5 +74,12 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public void deleteUser(Long id) {
         dao.deleteById(id);
+    }
+
+    @Override
+    @Transactional
+    public User findByEmail(String email){
+        return dao.findByEmail(email)
+                .orElseThrow(() -> new NoSuchElementException("User not found: email=" + email));
     }
 }

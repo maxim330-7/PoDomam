@@ -18,6 +18,7 @@ public class CreateUserDto {
     private String login;
     private String email;
     private String password;
+    private String confirmPassword;
     private LocalDate dateOfBirth;
     private String phoneNumber;
 

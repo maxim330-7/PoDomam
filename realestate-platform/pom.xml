@@ -37,7 +37,6 @@
         <slf4j.version>2.0.18</slf4j.version>
 
         <!-- Security -->
-        <jbcrypt.version>0.4</jbcrypt.version>
         <security.version>7.2.0-M2</security.version>
         <jwt.version>0.13.0</jwt.version>
 
@@ -191,11 +190,6 @@
         </dependency>
 
         <!-- Security -->
-        <dependency>
-            <groupId>org.mindrot</groupId>
-            <artifactId>jbcrypt</artifactId>
-            <version>${jbcrypt.version}</version>
-        </dependency>
         <dependency>
             <groupId>org.springframework.security</groupId>
             <artifactId>spring-security-config</artifactId>

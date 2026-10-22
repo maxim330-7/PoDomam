@@ -4,7 +4,6 @@ import io.github.maxim.dto.CreateUserDto;
 import io.github.maxim.dto.UpdateUserDto;
 import io.github.maxim.dto.UserDto;
 import io.github.maxim.entity.User;
-import org.mindrot.jbcrypt.BCrypt;
 import org.mapstruct.Mapper;
 
 @Mapper(componentModel = "spring")
@@ -18,13 +17,6 @@ public interface UserMapper {
         user.setLastName(dto.getLastName());
         user.setLogin(dto.getLogin());
         user.setEmail(dto.getEmail());
-
-        //Хэшируем пароль
-        String password = dto.getPassword();
-        String salt = BCrypt.gensalt();
-        String hashedPassword = BCrypt.hashpw(password, salt);
-        user.setPasswordHash(hashedPassword);
-
         user.setFirstName(dto.getFirstName());
         user.setMiddleName(dto.getMiddleName());
         user.setPhoneNumber(dto.getPhoneNumber());

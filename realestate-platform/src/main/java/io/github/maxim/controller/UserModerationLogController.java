@@ -28,8 +28,7 @@ public class UserModerationLogController {
     }
 
     @PostMapping
-    @Secured("ROLE_ADMIN")
-    @PreAuthorize("@authorization.isCurrentUser(#p0.performedBy, authentication.name)")
+    @PreAuthorize("hasRole('ADMIN') and @authorization.isCurrentUser(#p0.performedBy, authentication.name)")
     public UserModerationLogDto create(@RequestBody UserModerationLogDto dto) {
         return service.create(dto);
     }

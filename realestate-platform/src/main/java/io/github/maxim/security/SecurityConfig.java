@@ -32,11 +32,16 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        //Логин
                         .requestMatchers("/api/auth/**").permitAll()
+                        //Регистрация
                         .requestMatchers(HttpMethod.POST, "/api/users").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/buildings/**", "/api/business-profiles/**", "/api/images/**").permitAll()
+                        //Публичный просмотр
                         .requestMatchers(HttpMethod.GET, "/api/listings/**").permitAll()
-                        .requestMatchers("/api/users/**").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/buildings/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/images/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/business-profiles/**").permitAll()
+                        //остальное — только с токеном
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(exception -> exception
