@@ -5,6 +5,7 @@ import io.github.maxim.dto.ListingDto;
 import io.github.maxim.dto.UpdateListingDto;
 import io.github.maxim.enums.ListingStatusType;
 import io.github.maxim.service.ListingService;
+import io.github.maxim.security.AuthorizationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -25,10 +27,12 @@ import java.util.List;
 public class ListingController {
 
     private final ListingService service;
+    private final AuthorizationService authorization;
 
     @Autowired
-    public ListingController(ListingService service) {
+    public ListingController(ListingService service, AuthorizationService authorization) {
         this.service = service;
+        this.authorization = authorization;
     }
 
     @PostMapping
@@ -64,9 +68,9 @@ public class ListingController {
     }
 
     @PutMapping("/{id}/status")
-    @PreAuthorize("@authorization.canChangeListingStatus(#p0, #p1, #p2, authentication)")
-    public ListingDto changeStatus(@PathVariable Long id, @RequestParam ListingStatusType status, @RequestParam Long performedBy) {
-        return service.changeStatus(id, status, performedBy);
+    @PreAuthorize("@authorization.canChangeListingStatus(#p0, #p1, authentication)")
+    public ListingDto changeStatus(@PathVariable Long id, @RequestParam ListingStatusType status, Authentication authentication) {
+        return service.changeStatus(id, status, authorization.getCurrentUserId(authentication.getName()));
     }
 
     @DeleteMapping("/{id}")

@@ -50,7 +50,10 @@ public class AuthServiceImpl implements AuthService {
         if (!dto.getPassword().equals(dto.getConfirmPassword())) {
             return new ResponseEntity<>(new AppError(HttpStatus.BAD_REQUEST.value(), "Пароли не совпадают"), HttpStatus.BAD_REQUEST);
         }
-        if (userService.findByEmail(dto.getEmail()) != null) {
+        if (!dto.getEmail().matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$")) {
+            return new ResponseEntity<>(new AppError(400, "Некорректный email"), HttpStatus.BAD_REQUEST);
+        }
+        if (userService.existsByEmail(dto.getEmail())) {
             return new ResponseEntity<>(new AppError(HttpStatus.BAD_REQUEST.value(), "Пользователь с указанной почтой уже существует"), HttpStatus.BAD_REQUEST);
         }
         return ResponseEntity.ok(userService.create(dto));

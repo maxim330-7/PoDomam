@@ -4,6 +4,7 @@ import io.github.maxim.util.JsonHelper;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -33,6 +34,12 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
                 .body(jsonHelper.toJson(error));
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<String> handleForbidden(AccessDeniedException ex) {
+        ErrorResponse error = new ErrorResponse("Недостаточно прав для выполнения операции.");
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(jsonHelper.toJson(error));
     }
 
     @ExceptionHandler(Exception.class)

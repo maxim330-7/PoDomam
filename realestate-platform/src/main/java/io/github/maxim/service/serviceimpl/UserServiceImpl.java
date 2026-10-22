@@ -78,8 +78,23 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public User findByEmail(String email){
-        return dao.findByEmail(email)
+    public UserDto setBlocked(Long id, boolean blocked) {
+        User user = dao.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("User not found: id=" + id));
+        user.setBlocked(blocked);
+        return userMapping.toDto(dao.save(user));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public UserDto findByEmail(String email){
+        User user = dao.findByEmail(email)
                 .orElseThrow(() -> new NoSuchElementException("User not found: email=" + email));
+        return userMapping.toDto(user);
+    }
+
+    @Override
+    public boolean existsByEmail(String email) {
+        return dao.findByEmail(email).isPresent();
     }
 }

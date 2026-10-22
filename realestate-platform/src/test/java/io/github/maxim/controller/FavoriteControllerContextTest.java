@@ -25,6 +25,7 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.context.web.WebAppConfiguration;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.context.WebApplicationContext;
@@ -35,6 +36,7 @@ import java.util.UUID;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -53,15 +55,18 @@ class FavoriteControllerContextTest {
     private MockMvc mockMvc;
     private Long userId;
     private Long listingId;
+    private String buyerEmail;
 
     @BeforeEach
     void setUp() {
-        this.mockMvc = MockMvcBuilders.webAppContextSetup(this.webApplicationContext).build();
+        this.mockMvc = MockMvcBuilders.webAppContextSetup(this.webApplicationContext)
+                .apply(SecurityMockMvcConfigurers.springSecurity()).build();
 
         TransactionTemplate tx = new TransactionTemplate(transactionManager);
         tx.execute(status -> {
             User seller = createUser("seller_" + UUID.randomUUID());
             userId = createUser("buyer_" + UUID.randomUUID()).getUserId();
+            buyerEmail = userRepository.findById(userId).orElseThrow().getEmail();
 
             Building building = new Building();
             building.setWallMaterial(WallMaterialType.BRICK);
@@ -115,7 +120,8 @@ class FavoriteControllerContextTest {
 
         mockMvc.perform(post("/api/favorites")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(json))
+                        .content(json)
+                        .with(user(buyerEmail).roles("USER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.listingId").value(listingId))
                 .andExpect(jsonPath("$.userId").value(userId));
@@ -124,7 +130,8 @@ class FavoriteControllerContextTest {
     @Test
     void readAll_ShouldReturnJsonArrayWithStatus200() throws Exception {
         mockMvc.perform(get("/api/favorites")
-                        .accept(MediaType.APPLICATION_JSON))
+                        .accept(MediaType.APPLICATION_JSON)
+                        .with(user("admin@test.com").roles("ADMIN")))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(jsonPath("$").isArray());

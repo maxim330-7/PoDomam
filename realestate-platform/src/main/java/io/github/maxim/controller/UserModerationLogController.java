@@ -2,6 +2,8 @@ package io.github.maxim.controller;
 
 import io.github.maxim.dto.UserModerationLogDto;
 import io.github.maxim.service.UserModerationLogService;
+import io.github.maxim.security.AuthorizationService;
+import org.springframework.security.core.Authentication;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -21,15 +23,18 @@ import java.util.List;
 public class UserModerationLogController {
 
     private final UserModerationLogService service;
+    private final AuthorizationService authorization;
 
     @Autowired
-    public UserModerationLogController(UserModerationLogService service) {
+    public UserModerationLogController(UserModerationLogService service, AuthorizationService authorization) {
         this.service = service;
+        this.authorization = authorization;
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN') and @authorization.isCurrentUser(#p0.performedBy, authentication.name)")
-    public UserModerationLogDto create(@RequestBody UserModerationLogDto dto) {
+    @PreAuthorize("hasRole('ADMIN')")
+    public UserModerationLogDto create(@RequestBody UserModerationLogDto dto, Authentication authentication) {
+        dto.setPerformedBy(authorization.getCurrentUserId(authentication.getName()));
         return service.create(dto);
     }
 

@@ -3,6 +3,7 @@ package io.github.maxim.security;
 import io.github.maxim.entity.Dialog;
 import io.github.maxim.enums.ListingStatusType;
 import io.github.maxim.repository.DialogRepository;
+import io.github.maxim.repository.BlockedUserRepository;
 import io.github.maxim.repository.ListingImageRepository;
 import io.github.maxim.repository.ListingRepository;
 import io.github.maxim.repository.MessageRepository;
@@ -10,6 +11,7 @@ import io.github.maxim.repository.UserRepository;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.NoSuchElementException;
 
 @Component("authorization")
 @Transactional(readOnly = true)
@@ -19,15 +21,22 @@ public class AuthorizationService {
     private final ListingImageRepository images;
     private final DialogRepository dialogs;
     private final MessageRepository messages;
+    private final BlockedUserRepository blocks;
 
     public AuthorizationService(UserRepository users, ListingRepository listings,
                                 ListingImageRepository images, DialogRepository dialogs,
-                                MessageRepository messages) {
+                                MessageRepository messages, BlockedUserRepository blocks) {
         this.users = users;
         this.listings = listings;
         this.images = images;
         this.dialogs = dialogs;
         this.messages = messages;
+        this.blocks = blocks;
+    }
+
+    public Long getCurrentUserId(String email) {
+        return users.findByEmail(email).map(user -> user.getUserId())
+                .orElseThrow(() -> new NoSuchElementException("Authenticated user not found"));
     }
 
     //является ли пользователь с email (email) тем же, у кого userId
@@ -48,18 +57,11 @@ public class AuthorizationService {
                 .orElse(false);
     }
 
-    //может ли пользователь сменить статус объявления
+    //может ли пользователь с текущей ролью выполнить переход статуса объявления
     public boolean canChangeListingStatus(Long listingId,
                                           ListingStatusType requestedStatus,
-                                          Long performedById,
                                           Authentication authentication) {
-        /**
-         * performedById из запроса должен совпадать с текущим пользователем (защита от подмены id)
-         * Если ADMIN — разрешено всё (любой статус)
-         * Если не MODERATOR — отказ
-         * Модератор может ставить только MODERATION или ACTIVE (не BLOCKED, не HIDDEN)
-         */
-        if (!isCurrentUser(performedById, authentication.getName())) return false;
+        // Admins can block and unblock. Moderators can only process unblocked listings.
         if (hasRole(authentication, "ROLE_ADMIN")) return true;
         if (!hasRole(authentication, "ROLE_MODERATOR")) return false;
         if (requestedStatus != ListingStatusType.MODERATION && requestedStatus != ListingStatusType.ACTIVE) return false;
@@ -106,8 +108,16 @@ public class AuthorizationService {
     }
 
     //можешь ли ты создать диалог от имени buyerId
-    public boolean canCreateDialog(Long buyerId, String email) {
-        return isCurrentUser(buyerId, email);
+    public boolean canCreateDialog(Long buyerId, Long listingId, String email) {
+        if (!isCurrentUser(buyerId, email)) return false;
+        if (listingId == null) return true;
+        return listings.findById(listingId).map(listing -> {
+            Long sellerId = listing.getSeller() == null ? null : listing.getSeller().getUserId();
+            if (sellerId == null) return false;
+            Long currentUserId = getCurrentUserId(email);
+            return blocks.findByBlockedByUserIdAndBlockedUserId(sellerId, currentUserId).isEmpty()
+                    && blocks.findByBlockedByUserIdAndBlockedUserId(currentUserId, sellerId).isEmpty();
+        }).orElse(false);
     }
 
     //может ли текущий пользователь назначить adminId ответственным за диалог поддержки dialogId
@@ -170,11 +180,6 @@ public class AuthorizationService {
     //можешь ли ты управлять избранным (userId) для объявления listingId
     public boolean canManageFavorite(Long listingId, Long userId, String email) {
         return isCurrentUser(userId, email);
-    }
-
-    //можешь ли ты управлять блокировками от имени blockedById.
-    public boolean canManageBlocks(Long blockedById, String email) {
-        return isCurrentUser(blockedById, email);
     }
 
     //можешь ли ты прочитать информацию о блокировке.

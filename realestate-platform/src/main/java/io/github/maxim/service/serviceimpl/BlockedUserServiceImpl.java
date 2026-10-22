@@ -31,17 +31,18 @@ public class BlockedUserServiceImpl implements BlockedUserService {
 
     @Override
     @Transactional
-    public BlockedUserDto create(BlockedUserDto dto) {
-        if (dto.getBlockedByUserId().equals(dto.getBlockedUserId())) {
+    public BlockedUserDto create(Long blockedByUserId, Long blockedUserId) {
+        if (blockedByUserId.equals(blockedUserId)) {
             throw new IllegalArgumentException("A user cannot block themselves");
         }
 
-        User blockedBy = userRepository.findById(dto.getBlockedByUserId())
+        User blockedBy = userRepository.findById(blockedByUserId)
                 .orElseThrow(() -> new NoSuchElementException("User not found"));
-        User blocked   = userRepository.findById(dto.getBlockedUserId())
+        User blocked   = userRepository.findById(blockedUserId)
                 .orElseThrow(() -> new NoSuchElementException("User not found"));
 
-        BlockedUser entity = mapping.toEntity(dto);
+        BlockedUser entity = new BlockedUser();
+        entity.setId(new BlockedUser.BlockedUserId(blockedByUserId, blockedUserId));
         entity.setBlockedBy(blockedBy);
         entity.setBlocked(blocked);
         entity.setBlockingAt(LocalDateTime.now());

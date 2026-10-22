@@ -30,7 +30,7 @@ public class DialogController {
     }
 
     @PostMapping
-    @PreAuthorize("@authorization.canCreateDialog(#p0.buyerId, authentication.name)")
+    @PreAuthorize("@authorization.canCreateDialog(#p0.buyerId, #p0.listingId, authentication.name)")
     public DialogDto create(@RequestBody CreateDialogDto dto) {
         return service.create(dto);
     }

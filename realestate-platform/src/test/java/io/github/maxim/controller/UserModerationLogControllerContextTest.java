@@ -15,6 +15,7 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.context.web.WebAppConfiguration;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.context.WebApplicationContext;
@@ -24,6 +25,7 @@ import java.util.UUID;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -40,15 +42,21 @@ class UserModerationLogControllerContextTest {
     private MockMvc mockMvc;
     private Long targetUserId;
     private Long performedById;
+    private String adminEmail;
 
     @BeforeEach
     void setUp() {
-        this.mockMvc = MockMvcBuilders.webAppContextSetup(this.webApplicationContext).build();
+        this.mockMvc = MockMvcBuilders.webAppContextSetup(this.webApplicationContext)
+                .apply(SecurityMockMvcConfigurers.springSecurity()).build();
 
         TransactionTemplate tx = new TransactionTemplate(transactionManager);
         tx.execute(status -> {
             targetUserId = createUser("target_" + UUID.randomUUID()).getUserId();
-            performedById = createUser("admin_" + UUID.randomUUID()).getUserId();
+            User admin = createUser("admin_" + UUID.randomUUID());
+            admin.setRole(RoleType.ADMIN);
+            admin = userRepository.save(admin);
+            performedById = admin.getUserId();
+            adminEmail = admin.getEmail();
             return null;
         });
     }
@@ -73,11 +81,12 @@ class UserModerationLogControllerContextTest {
                     "eventType": "BLOCKED",
                     "description": "Blocked by admin"
                 }
-                """.formatted(targetUserId, performedById);
+                """.formatted(targetUserId, targetUserId);
 
         mockMvc.perform(post("/api/user-moderation-logs")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(json))
+                        .content(json)
+                        .with(user(adminEmail).roles("ADMIN")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.targetUser").value(targetUserId))
                 .andExpect(jsonPath("$.performedBy").value(performedById))
@@ -88,7 +97,8 @@ class UserModerationLogControllerContextTest {
     @Test
     void readAll_ShouldReturnJsonArrayWithStatus200() throws Exception {
         mockMvc.perform(get("/api/user-moderation-logs")
-                        .accept(MediaType.APPLICATION_JSON))
+                        .accept(MediaType.APPLICATION_JSON)
+                        .with(user(adminEmail).roles("ADMIN")))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(jsonPath("$").isArray());

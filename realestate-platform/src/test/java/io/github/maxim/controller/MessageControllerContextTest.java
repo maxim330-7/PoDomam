@@ -17,6 +17,7 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.context.web.WebAppConfiguration;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.context.WebApplicationContext;
@@ -26,6 +27,7 @@ import java.util.UUID;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -43,16 +45,18 @@ class MessageControllerContextTest {
     private MockMvc mockMvc;
     private Long dialogId;
     private Long senderId;
+    private String senderEmail;
 
     @BeforeEach
     void setUp() {
-        this.mockMvc = MockMvcBuilders.webAppContextSetup(this.webApplicationContext).build();
+        this.mockMvc = MockMvcBuilders.webAppContextSetup(this.webApplicationContext)
+                .apply(SecurityMockMvcConfigurers.springSecurity()).build();
 
         TransactionTemplate tx = new TransactionTemplate(transactionManager);
         tx.execute(status -> {
-            User sender = createUser("sender_" + UUID.randomUUID());
             User buyer = createUser("buyer_" + UUID.randomUUID());
-            senderId = sender.getUserId();
+            senderId = buyer.getUserId();
+            senderEmail = buyer.getEmail();
 
             Dialog dialog = new Dialog();
             dialog.setBuyer(buyer);
@@ -86,7 +90,8 @@ class MessageControllerContextTest {
 
         mockMvc.perform(post("/api/messages")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(json))
+                        .content(json)
+                        .with(user(senderEmail).roles("USER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.dialogId").value(dialogId))
                 .andExpect(jsonPath("$.senderId").value(senderId))
@@ -96,7 +101,8 @@ class MessageControllerContextTest {
     @Test
     void readAll_ShouldReturnJsonArrayWithStatus200() throws Exception {
         mockMvc.perform(get("/api/messages")
-                        .accept(MediaType.APPLICATION_JSON))
+                        .accept(MediaType.APPLICATION_JSON)
+                        .with(user(senderEmail).roles("USER")))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(jsonPath("$").isArray());

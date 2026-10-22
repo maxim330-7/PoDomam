@@ -2,6 +2,7 @@ package io.github.maxim.controller;
 
 import io.github.maxim.dto.BlockedUserDto;
 import io.github.maxim.service.BlockedUserService;
+import io.github.maxim.security.AuthorizationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 
 import java.util.List;
 
@@ -19,16 +21,19 @@ import java.util.List;
 public class BlockedUserController {
 
     private final BlockedUserService service;
+    private final AuthorizationService authorization;
 
     @Autowired
-    public BlockedUserController(BlockedUserService service) {
+    public BlockedUserController(BlockedUserService service, AuthorizationService authorization) {
         this.service = service;
+        this.authorization = authorization;
     }
 
     @PostMapping
-    @PreAuthorize("@authorization.canManageBlocks(#p0.blockedByUserId, authentication.name)")
-    public BlockedUserDto create(@RequestBody BlockedUserDto dto) {
-        return service.create(dto);
+    @PreAuthorize("isAuthenticated()")
+    public BlockedUserDto create(@RequestBody BlockedUserDto dto, Authentication authentication) {
+        Long currentUserId = authorization.getCurrentUserId(authentication.getName());
+        return service.create(currentUserId, dto.getBlockedUserId());
     }
 
     @GetMapping
@@ -38,25 +43,25 @@ public class BlockedUserController {
     }
 
     @GetMapping("/blocked-by/{blockedByUserId}/blocked/{blockedUserId}")
-    @PreAuthorize("hasRole('ADMIN') or @authorization.canReadBlock(#p0, #p1, authentication.name)")
+    @PreAuthorize("@authorization.isCurrentUser(#p0, authentication.name)")
     public BlockedUserDto read(@PathVariable Long blockedByUserId, @PathVariable Long blockedUserId) {
         return service.getBlock(blockedByUserId, blockedUserId);
     }
 
     @GetMapping("/by-user/{blockedByUserId}")
-    @PreAuthorize("hasRole('ADMIN') or @authorization.canManageBlocks(#p0, authentication.name)")
+    @PreAuthorize("@authorization.isCurrentUser(#p0, authentication.name)")
     public List<BlockedUserDto> readBlockedByUser(@PathVariable Long blockedByUserId) {
         return service.getBlockedUsersOf(blockedByUserId);
     }
 
     @GetMapping("/of-user/{blockedUserId}")
-    @PreAuthorize("hasRole('ADMIN') or @authorization.isCurrentUser(#p0, authentication.name)")
+    @PreAuthorize("@authorization.isCurrentUser(#p0, authentication.name)")
     public List<BlockedUserDto> readBlockersOfUser(@PathVariable Long blockedUserId) {
         return service.getBlockersOf(blockedUserId);
     }
 
     @DeleteMapping("/blocked-by/{blockedByUserId}/blocked/{blockedUserId}")
-    @PreAuthorize("hasRole('ADMIN') or @authorization.canManageBlocks(#p0, authentication.name)")
+    @PreAuthorize("@authorization.isCurrentUser(#p0, authentication.name)")
     public String delete(@PathVariable Long blockedByUserId, @PathVariable Long blockedUserId) {
         service.deleteBlock(blockedByUserId, blockedUserId);
         return "Deleted block: blockedByUserId=" + blockedByUserId + ", blockedUserId=" + blockedUserId;

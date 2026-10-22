@@ -46,7 +46,6 @@ class BlockedUserServiceImplTest {
         Long blockedId = 2L;
 
         BlockedUserDto dto = new BlockedUserDto();
-        dto.setBlockedByUserId(blockedById);
         dto.setBlockedUserId(blockedId);
 
         User blockedByUser = new User();
@@ -58,17 +57,15 @@ class BlockedUserServiceImplTest {
         blockedUser.setLogin("blocked");
 
         BlockedUserDto expectedDto = new BlockedUserDto();
-        expectedDto.setBlockedByUserId(blockedById);
         expectedDto.setBlockedUserId(blockedId);
 
         when(userRepository.findById(blockedById)).thenReturn(Optional.of(blockedByUser));
         when(userRepository.findById(blockedId)).thenReturn(Optional.of(blockedUser));
 
-        when(blockedUserMapper.toEntity(any(BlockedUserDto.class))).thenReturn(new BlockedUser());
         when(blockedUserRepository.save(any(BlockedUser.class))).thenAnswer(inv -> inv.getArgument(0));
         when(blockedUserMapper.toDto(any(BlockedUser.class))).thenReturn(expectedDto);
 
-        BlockedUserDto result = blockedUserService.create(dto);
+        BlockedUserDto result = blockedUserService.create(blockedById, dto.getBlockedUserId());
 
         assertSame(expectedDto, result, "Должен вернуться DTO от маппера");
 
@@ -86,13 +83,9 @@ class BlockedUserServiceImplTest {
     @Test
     void create_shouldThrowException_whenUserBlocksHimself() {
         Long userId = 1L;
-        BlockedUserDto dto = new BlockedUserDto();
-        dto.setBlockedByUserId(userId);
-        dto.setBlockedUserId(userId);
-
         IllegalArgumentException exception = assertThrows(
                 IllegalArgumentException.class,
-                () -> blockedUserService.create(dto)
+                () -> blockedUserService.create(userId, userId)
         );
 
         assertEquals("A user cannot block themselves", exception.getMessage());

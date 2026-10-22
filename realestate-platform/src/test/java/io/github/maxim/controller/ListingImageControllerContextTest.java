@@ -25,6 +25,7 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.context.web.WebAppConfiguration;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.context.WebApplicationContext;
@@ -35,6 +36,7 @@ import java.util.UUID;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -52,14 +54,17 @@ class ListingImageControllerContextTest {
 
     private MockMvc mockMvc;
     private Long listingId;
+    private String sellerEmail;
 
     @BeforeEach
     void setUp() {
-        this.mockMvc = MockMvcBuilders.webAppContextSetup(this.webApplicationContext).build();
+        this.mockMvc = MockMvcBuilders.webAppContextSetup(this.webApplicationContext)
+                .apply(SecurityMockMvcConfigurers.springSecurity()).build();
 
         TransactionTemplate tx = new TransactionTemplate(transactionManager);
         tx.execute(status -> {
             User seller = createUser("seller_" + UUID.randomUUID());
+            sellerEmail = seller.getEmail();
 
             Building building = new Building();
             building.setWallMaterial(WallMaterialType.BRICK);
@@ -114,7 +119,8 @@ class ListingImageControllerContextTest {
 
         mockMvc.perform(post("/api/images")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(json))
+                        .content(json)
+                        .with(user(sellerEmail).roles("USER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.imageUrl").value("https://example.com/img.jpg"))
                 .andExpect(jsonPath("$.listingId").value(listingId));

@@ -1,6 +1,5 @@
 package io.github.maxim.controller;
 
-import io.github.maxim.dto.CreateUserDto;
 import io.github.maxim.dto.UpdateUserDto;
 import io.github.maxim.dto.UserDto;
 import io.github.maxim.service.UserService;
@@ -10,7 +9,6 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -29,11 +27,6 @@ public class UserController {
         this.service = service;
     }
 
-    @PostMapping
-    public UserDto create(@RequestBody CreateUserDto dto) {
-        return service.create(dto);
-    }
-
     @GetMapping
     @Secured("ROLE_ADMIN")
     public List<UserDto> readAll() {
@@ -46,7 +39,7 @@ public class UserController {
         return service.getUser(id);
     }
 
-    @PreAuthorize("hasRole('ADMIN') or @authorization.isCurrentUser(#p0, authentication.name)")
+    @PreAuthorize("@authorization.isCurrentUser(#p0, authentication.name)")
     @PutMapping("/{id}")
     public UserDto update(@PathVariable Long id, @RequestBody UpdateUserDto dto) {
         return service.update(id, dto);
@@ -57,5 +50,17 @@ public class UserController {
     public String delete(@PathVariable Long id) {
         service.deleteUser(id);
         return "Deleted id = " + id;
+    }
+
+    @Secured("ROLE_ADMIN")
+    @PutMapping("/{id}/block")
+    public UserDto block(@PathVariable Long id) {
+        return service.setBlocked(id, true);
+    }
+
+    @Secured("ROLE_ADMIN")
+    @PutMapping("/{id}/unblock")
+    public UserDto unblock(@PathVariable Long id) {
+        return service.setBlocked(id, false);
     }
 }

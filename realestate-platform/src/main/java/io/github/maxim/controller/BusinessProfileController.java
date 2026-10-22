@@ -4,6 +4,7 @@ import io.github.maxim.dto.BusinessProfileDto;
 import io.github.maxim.dto.CreateBusinessProfileDto;
 import io.github.maxim.dto.UpdateBusinessProfileDto;
 import io.github.maxim.service.BusinessProfileService;
+import io.github.maxim.security.AuthorizationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,9 +13,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 
 import java.util.List;
 
@@ -23,10 +24,12 @@ import java.util.List;
 public class BusinessProfileController {
 
     private final BusinessProfileService service;
+    private final AuthorizationService authorization;
 
     @Autowired
-    public BusinessProfileController(BusinessProfileService service) {
+    public BusinessProfileController(BusinessProfileService service, AuthorizationService authorization) {
         this.service = service;
+        this.authorization = authorization;
     }
 
     @PostMapping
@@ -52,9 +55,9 @@ public class BusinessProfileController {
     }
 
     @PutMapping("/{id}/verify")
-    @PreAuthorize("hasRole('ADMIN') and @authorization.isCurrentUser(#p1, authentication.name)")
-    public BusinessProfileDto verify(@PathVariable Long id, @RequestParam Long adminId) {
-        return service.verify(id, adminId);
+    @PreAuthorize("hasRole('ADMIN')")
+    public BusinessProfileDto verify(@PathVariable Long id, Authentication authentication) {
+        return service.verify(id, authorization.getCurrentUserId(authentication.getName()));
     }
 
     @DeleteMapping("/{id}")
