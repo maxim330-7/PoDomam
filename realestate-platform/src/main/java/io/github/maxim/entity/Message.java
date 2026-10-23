@@ -1,6 +1,8 @@
 package io.github.maxim.entity;
 
+import io.github.maxim.converter.MessageTextEncryptor;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -30,6 +32,7 @@ public class Message {
     private Long messageId;
 
     @Column(name = "encrypted_text", nullable = false)
+    @Convert(converter = MessageTextEncryptor.class)
     private String encryptedText;
 
     @Column(name = "is_read", nullable = false)
