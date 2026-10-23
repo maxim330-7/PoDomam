@@ -2,6 +2,7 @@ package io.github.maxim.service.serviceimpl;
 
 import io.github.maxim.repository.UserRepository;
 import io.github.maxim.security.MyUser;
+import org.slf4j.Logger;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -13,17 +14,24 @@ import org.springframework.transaction.annotation.Transactional;
 public class MyUserDetailsService implements UserDetailsService {
 
     private final UserRepository userRepository;
+    private final Logger logger;
 
-    public MyUserDetailsService(UserRepository userRepository) {
+    public MyUserDetailsService(UserRepository userRepository, Logger logger) {
         this.userRepository = userRepository;
+        this.logger = logger;
     }
 
     @Override
     @Transactional(readOnly = true)
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        io.github.maxim.entity.User databaseUser = userRepository.findByEmail(email)
-                .orElseThrow(() -> new UsernameNotFoundException("User not found with email: " + email));
-
-        return new MyUser(databaseUser.getEmail(), databaseUser.getPasswordHash(), databaseUser.getRole());
+        return userRepository.findByEmail(email)
+                .map(user -> {
+                    logger.debug("User loaded by email: {}", email);
+                    return new MyUser(user.getEmail(), user.getPasswordHash(), user.getRole());
+                })
+                .orElseThrow(() -> {
+                    logger.warn("Authentication failed: user not found with email={}", email);
+                    return new UsernameNotFoundException("User not found with email: " + email);
+                });
     }
 }

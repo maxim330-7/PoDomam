@@ -1,11 +1,15 @@
 package io.github.maxim.config;
 
 import liquibase.integration.spring.SpringLiquibase;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.InjectionPoint;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.PropertySource;
+import org.springframework.context.annotation.Scope;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.orm.jpa.JpaTransactionManager;
 import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
@@ -100,5 +104,15 @@ public class HibernateConfig {
         liquibase.setChangeLogParameters(params);
 
         return liquibase;
+    }
+
+    @Bean
+    @Scope("prototype")
+    public Logger logger(InjectionPoint injectionPoint) {
+        return LoggerFactory.getLogger(
+                injectionPoint.getMethodParameter() != null
+                        ? injectionPoint.getMethodParameter().getContainingClass()
+                        : injectionPoint.getMember().getDeclaringClass()
+        );
     }
 }

@@ -15,7 +15,6 @@ public interface UserMapper {
         if (dto == null) return null;
         User user = new User();
         user.setLastName(dto.getLastName());
-        user.setLogin(dto.getLogin());
         user.setEmail(dto.getEmail());
         user.setFirstName(dto.getFirstName());
         user.setMiddleName(dto.getMiddleName());
