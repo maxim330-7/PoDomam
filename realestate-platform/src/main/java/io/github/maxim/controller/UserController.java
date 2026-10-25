@@ -3,6 +3,7 @@ package io.github.maxim.controller;
 import io.github.maxim.dto.UpdateUserDto;
 import io.github.maxim.dto.UserDto;
 import io.github.maxim.dto.PublicUserDto;
+import io.github.maxim.service.SoftDeleteService;
 import io.github.maxim.service.UserService;
 import io.github.maxim.security.AuthorizationService;
 import jakarta.validation.Valid;
@@ -13,6 +14,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -26,11 +28,13 @@ public class UserController {
 
     private final UserService service;
     private final AuthorizationService authorization;
+    private final SoftDeleteService softDeleteService;
 
     @Autowired
-    public UserController(UserService service, AuthorizationService authorization) {
+    public UserController(UserService service, AuthorizationService authorization, SoftDeleteService softDeleteService) {
         this.service = service;
         this.authorization = authorization;
+        this.softDeleteService = softDeleteService;
     }
 
     @GetMapping
@@ -73,5 +77,11 @@ public class UserController {
     @PutMapping("/{id}/unblock")
     public UserDto unblock(@PathVariable Long id, Authentication authentication) {
         return service.setBlocked(id, false, authorization.getCurrentUserId(authentication.getName()));
+    }
+
+    @PostMapping("/{id}/restore")
+    @PreAuthorize("hasRole('ADMIN')")
+    public void restore(@PathVariable Long id) {
+        softDeleteService.restoreUser(id);
     }
 }

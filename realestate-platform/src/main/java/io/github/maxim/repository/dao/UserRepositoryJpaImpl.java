@@ -21,11 +21,6 @@ public class UserRepositoryJpaImpl extends AbstractDao<User, Long> implements Us
     }
 
     @Override
-    public void deleteById(Long id) {
-        super.delete(id);
-    }
-
-    @Override
     public User save(User entity) {
         if (entity.getUserId() == null) {
             return super.save(entity);

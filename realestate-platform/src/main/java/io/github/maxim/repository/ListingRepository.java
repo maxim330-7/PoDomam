@@ -14,8 +14,6 @@ public interface ListingRepository {
 
     List<Listing> findAll();
 
-    void deleteById(Long id);
-
     List<Listing> findByPriceBetween(
             BigDecimal minPrice,
             BigDecimal maxPrice

@@ -19,6 +19,7 @@ import io.github.maxim.repository.ListingStatusHistoryRepository;
 import io.github.maxim.repository.UserRepository;
 import io.github.maxim.service.ListingService;
 import io.github.maxim.service.ListingStatusPolicy;
+import io.github.maxim.service.SoftDeleteService;
 import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.AccessDeniedException;
@@ -43,6 +44,7 @@ public class ListingServiceImpl implements ListingService {
     private final BuildingRepository buildingRepository;
     private final Logger logger;
     private final FavoriteRepository favoriteRepository;
+    private final SoftDeleteService softDeleteService;
 
     @Autowired
     public ListingServiceImpl(ListingRepository dao,
@@ -53,7 +55,8 @@ public class ListingServiceImpl implements ListingService {
                               UserRepository userRepository,
                               BuildingRepository buildingRepository,
                               Logger logger,
-                              FavoriteRepository favoriteRepository) {
+                              FavoriteRepository favoriteRepository,
+                              SoftDeleteService softDeleteService) {
         this.dao = dao;
         this.mapping = mapping;
         this.listingStatsRepository = listingStatsRepository;
@@ -63,6 +66,7 @@ public class ListingServiceImpl implements ListingService {
         this.buildingRepository = buildingRepository;
         this.logger = logger;
         this.favoriteRepository = favoriteRepository;
+        this.softDeleteService = softDeleteService;
     }
 
     @Override
@@ -127,7 +131,7 @@ public class ListingServiceImpl implements ListingService {
     @Transactional
     public void deleteListing(Long id) {
         getOrThrow(id);
-        dao.deleteById(id);
+        softDeleteService.deleteListing(id);
         logger.info("Listing deleted: id={}", id);
     }
 

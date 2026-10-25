@@ -8,6 +8,7 @@ import io.github.maxim.dto.PublicUserDto;
 import io.github.maxim.dto.mapper.UserMapper;
 import io.github.maxim.entity.User;
 import io.github.maxim.enums.RoleType;
+import io.github.maxim.service.SoftDeleteService;
 import io.github.maxim.service.UserService;
 import io.github.maxim.service.UserModerationLogService;
 import io.github.maxim.dto.UserModerationLogDto;
@@ -30,18 +31,21 @@ public class UserServiceImpl implements UserService {
     private final PasswordEncoder passwordEncoder;
     private final Logger logger;
     private final UserModerationLogService moderationLogService;
+    private final SoftDeleteService softDeleteService;
 
     @Autowired
     public UserServiceImpl(UserRepository dao,
                            UserMapper userMapping,
                            PasswordEncoder passwordEncoder,
                            Logger logger,
-                           UserModerationLogService moderationLogService) {
+                           UserModerationLogService moderationLogService,
+                           SoftDeleteService softDeleteService) {
         this.dao = dao;
         this.userMapping = userMapping;
         this.passwordEncoder = passwordEncoder;
         this.logger = logger;
         this.moderationLogService = moderationLogService;
+        this.softDeleteService = softDeleteService;
     }
 
     @Override
@@ -111,7 +115,7 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public void deleteUser(Long id) {
-        dao.deleteById(id);
+        softDeleteService.deleteUser(id);
         logger.info("User deleted: id={}", id);
     }
 
@@ -129,6 +133,7 @@ public class UserServiceImpl implements UserService {
         }
         user.setBlocked(blocked);
         UserDto result = userMapping.toDto(dao.save(user));
+
         UserModerationLogDto log = new UserModerationLogDto();
         log.setTargetUser(id);
         log.setPerformedBy(performedById);
@@ -136,6 +141,7 @@ public class UserServiceImpl implements UserService {
         log.setDescription(blocked ? "User blocked by administrator" : "User unblocked by administrator");
         moderationLogService.create(log);
         logger.info("User {}: id={}", blocked ? "blocked" : "unblocked", id);
+
         return result;
     }
 

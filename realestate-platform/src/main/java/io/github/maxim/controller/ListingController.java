@@ -6,6 +6,7 @@ import io.github.maxim.dto.ListingDto;
 import io.github.maxim.dto.UpdateListingDto;
 import io.github.maxim.service.ListingService;
 import io.github.maxim.security.AuthorizationService;
+import io.github.maxim.service.SoftDeleteService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -29,11 +30,13 @@ public class ListingController {
 
     private final ListingService service;
     private final AuthorizationService authorization;
+    private final SoftDeleteService softDeleteService;
 
     @Autowired
-    public ListingController(ListingService service, AuthorizationService authorization) {
+    public ListingController(ListingService service, AuthorizationService authorization, SoftDeleteService softDeleteService) {
         this.service = service;
         this.authorization = authorization;
+        this.softDeleteService = softDeleteService;
     }
 
     @PostMapping
@@ -82,5 +85,11 @@ public class ListingController {
     public String delete(@PathVariable Long id) {
         service.deleteListing(id);
         return "Deleted id = " + id;
+    }
+
+    @PostMapping("/{id}/restore")
+    @PreAuthorize("isAuthenticated()")
+    public void restore(@PathVariable Long id, Authentication authentication) {
+        softDeleteService.restoreListing(id, authentication.getName());
     }
 }

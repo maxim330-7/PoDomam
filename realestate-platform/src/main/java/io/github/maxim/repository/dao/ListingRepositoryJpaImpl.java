@@ -41,11 +41,6 @@ public class ListingRepositoryJpaImpl extends AbstractDao<Listing, Long>  implem
     }
 
     @Override
-    public void deleteById(Long id) {
-        super.delete(id);
-    }
-
-    @Override
     public List<Listing> findByPriceBetween(
             BigDecimal minPrice,
             BigDecimal maxPrice
