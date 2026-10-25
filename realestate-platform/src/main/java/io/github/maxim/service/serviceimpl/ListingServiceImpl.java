@@ -1,8 +1,10 @@
 package io.github.maxim.service.serviceimpl;
 
+import io.github.maxim.entity.ListingStats;
 import io.github.maxim.enums.RoleType;
 import io.github.maxim.repository.BuildingRepository;
 import io.github.maxim.repository.ListingRepository;
+import io.github.maxim.repository.ListingStatsRepository;
 import io.github.maxim.repository.ListingStatusHistoryRepository;
 import io.github.maxim.repository.UserRepository;
 import io.github.maxim.dto.CreateListingDto;
@@ -33,6 +35,7 @@ public class ListingServiceImpl implements ListingService {
     private final ListingRepository dao;
     private final ListingMapper mapping;
     private final ListingStatusHistoryRepository listingStatusHistoryRepository;
+    private final ListingStatsRepository listingStatsRepository;
     private final UserRepository userRepository;
     private final BuildingRepository buildingRepository;
     private final Logger logger;
@@ -40,12 +43,14 @@ public class ListingServiceImpl implements ListingService {
     @Autowired
     public ListingServiceImpl(ListingRepository dao, ListingMapper mapping,
                               ListingStatusHistoryRepository listingStatusHistoryRepository,
+                              ListingStatsRepository listingStatsRepository,
                               UserRepository userRepository,
                               BuildingRepository buildingRepository,
                               Logger logger) {
         this.dao = dao;
         this.mapping = mapping;
         this.listingStatusHistoryRepository = listingStatusHistoryRepository;
+        this.listingStatsRepository = listingStatsRepository;
         this.userRepository = userRepository;
         this.buildingRepository = buildingRepository;
         this.logger = logger;
@@ -75,24 +80,36 @@ public class ListingServiceImpl implements ListingService {
         Listing saved = dao.save(entity);
         logger.info("Listing created: listingId={}, sellerId={}, buildingId={}",
                 saved.getListingId(), seller.getUserId(), building.getBuildingId());
+
+        ListingStats entityStats = new ListingStats();
+        entityStats.setListing(entity);
+        entityStats.setImpressions(0L);
+        entityStats.setViews(0L);
+        entityStats.setUpdatedAt(LocalDateTime.now());
+
+        listingStatsRepository.save(entityStats);
+
         return mapping.toDto(saved);
     }
 
     @Override
     @Transactional
     public ListingDto getListing(Long id) {
-        return dao.findById(id)
-                .map(mapping::toDto)
+        Listing listing = dao.findById(id)
                 .orElseThrow(() -> {
                     logger.warn("Listing not found: id={}", id);
                     return new NoSuchElementException("Listing not found: id=" + id);
                 });
+        listingStatsRepository.incrementViews(id);
+        return mapping.toDto(listing);
     }
 
     @Override
     @Transactional
     public List<ListingDto> getAllListings() {
         List<ListingDto> listings = dao.findAll().stream().map(mapping::toDto).toList();
+        listingStatsRepository.incrementImpressions(
+                listings.stream().map(ListingDto::getListingId).toList());
         logger.debug("Fetched {} listings", listings.size());
         return listings;
     }

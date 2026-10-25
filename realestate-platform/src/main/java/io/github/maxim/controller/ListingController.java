@@ -6,6 +6,7 @@ import io.github.maxim.dto.UpdateListingDto;
 import io.github.maxim.enums.ListingStatusType;
 import io.github.maxim.service.ListingService;
 import io.github.maxim.security.AuthorizationService;
+import io.github.maxim.service.ListingStatsService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
