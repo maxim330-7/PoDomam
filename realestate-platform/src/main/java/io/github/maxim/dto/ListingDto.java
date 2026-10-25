@@ -17,6 +17,7 @@ import lombok.Setter;
 public class ListingDto {
     private Long listingId;
     private Long sellerId;
+    private PublicUserDto seller;
     private Long buildingId;
     private String title;
     private String description;

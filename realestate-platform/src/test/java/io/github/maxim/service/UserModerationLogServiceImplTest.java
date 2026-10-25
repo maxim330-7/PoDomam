@@ -11,6 +11,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.slf4j.Logger;
 import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;
@@ -20,6 +21,7 @@ class UserModerationLogServiceImplTest {
     @Mock UserModerationLogRepository repository;
     @Mock UserModerationLogMapper mapper;
     @Mock UserRepository userRepository;
+    @Mock Logger logger;
     @InjectMocks UserModerationLogServiceImpl service;
 
     @Test void getAllLogs_shouldUseModerationLogRepositoryAndMapResults() {

@@ -2,6 +2,7 @@ package io.github.maxim.controller;
 
 import io.github.maxim.dto.ListingStatsDto;
 import io.github.maxim.service.ListingStatsService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -28,7 +29,7 @@ public class ListingStatsController {
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN') or @authorization.ownsListing(#p0.listingId, authentication.name)")
-    public ListingStatsDto create(@RequestBody ListingStatsDto dto) {
+    public ListingStatsDto create(@Valid @RequestBody ListingStatsDto dto) {
         return service.create(dto);
     }
 

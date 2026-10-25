@@ -4,6 +4,7 @@ import io.github.maxim.dto.CreateListingStatusHistoryDto;
 import io.github.maxim.dto.ListingStatusHistoryDto;
 import io.github.maxim.dto.UpdateListingStatusHistoryDto;
 import io.github.maxim.service.ListingStatusHistoryService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -30,7 +31,7 @@ public class ListingStatusHistoryController {
 
     @PostMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'MODERATOR') and @authorization.isCurrentUser(#p0.updatedBy, authentication.name)")
-    public ListingStatusHistoryDto create(@RequestBody CreateListingStatusHistoryDto dto) {
+    public ListingStatusHistoryDto create(@Valid @RequestBody CreateListingStatusHistoryDto dto) {
         return service.create(dto);
     }
 
@@ -48,7 +49,7 @@ public class ListingStatusHistoryController {
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'MODERATOR')")
-    public ListingStatusHistoryDto update(@PathVariable Long id, @RequestBody UpdateListingStatusHistoryDto dto) {
+    public ListingStatusHistoryDto update(@PathVariable Long id, @Valid @RequestBody UpdateListingStatusHistoryDto dto) {
         return service.update(id, dto);
     }
 

@@ -4,7 +4,6 @@ import io.github.maxim.dto.CreateListingDto;
 import io.github.maxim.dto.ListingDto;
 import io.github.maxim.dto.UpdateListingDto;
 import io.github.maxim.entity.Listing;
-import io.github.maxim.enums.ListingStatusType;
 import org.mapstruct.Mapper;
 
 @Mapper(componentModel = "spring")
@@ -55,7 +54,6 @@ public interface ListingMapper {
         listing.setPropertyType(dto.getPropertyType());
         listing.setFloor(dto.getFloor());
         listing.setNumberOfRooms(dto.getNumberOfRooms());
-        listing.setStatus(ListingStatusType.DRAFT);
         return listing;
     }
 

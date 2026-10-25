@@ -3,6 +3,7 @@ package io.github.maxim.controller;
 import io.github.maxim.dto.BlockedUserDto;
 import io.github.maxim.service.BlockedUserService;
 import io.github.maxim.security.AuthorizationService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -31,7 +32,7 @@ public class BlockedUserController {
 
     @PostMapping
     @PreAuthorize("isAuthenticated()")
-    public BlockedUserDto create(@RequestBody BlockedUserDto dto, Authentication authentication) {
+    public BlockedUserDto create(@Valid  @RequestBody BlockedUserDto dto, Authentication authentication) {
         Long currentUserId = authorization.getCurrentUserId(authentication.getName());
         return service.create(currentUserId, dto.getBlockedUserId());
     }

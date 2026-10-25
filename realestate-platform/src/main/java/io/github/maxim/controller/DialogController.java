@@ -4,6 +4,7 @@ import io.github.maxim.dto.CreateDialogDto;
 import io.github.maxim.dto.DialogDto;
 import io.github.maxim.dto.UpdateDialogDto;
 import io.github.maxim.service.DialogService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -31,7 +32,7 @@ public class DialogController {
 
     @PostMapping
     @PreAuthorize("@authorization.canCreateDialog(#p0.buyerId, #p0.listingId, authentication.name)")
-    public DialogDto create(@RequestBody CreateDialogDto dto) {
+    public DialogDto create(@Valid  @RequestBody CreateDialogDto dto) {
         return service.create(dto);
     }
 

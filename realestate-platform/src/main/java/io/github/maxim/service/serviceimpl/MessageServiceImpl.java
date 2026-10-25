@@ -61,7 +61,6 @@ public class MessageServiceImpl implements MessageService {
         entity.setSender(sender);
         entity.setSentAt(LocalDateTime.now());
         Message saved = dao.save(entity);
-        // Логируем факт отправки, но НЕ текст сообщения (он чувствительный)
         logger.info("Message sent: messageId={}, dialogId={}, senderId={}",
                 saved.getMessageId(), dialog.getDialogId(), sender.getUserId());
         return mapping.toDto(saved);

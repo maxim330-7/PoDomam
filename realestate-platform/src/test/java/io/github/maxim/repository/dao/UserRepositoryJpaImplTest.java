@@ -1,9 +1,9 @@
 package io.github.maxim.repository.dao;
 
 import io.github.maxim.config.TestJpaConfig;
-import io.github.maxim.repository.UserRepository;
 import io.github.maxim.entity.User;
 import io.github.maxim.enums.RoleType;
+import io.github.maxim.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
@@ -12,7 +12,10 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringJUnitConfig(TestJpaConfig.class)
 @Transactional

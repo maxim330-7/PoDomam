@@ -4,6 +4,7 @@ import io.github.maxim.dto.CreateMessageDto;
 import io.github.maxim.dto.MessageDto;
 import io.github.maxim.dto.UpdateMessageDto;
 import io.github.maxim.service.MessageService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -30,7 +31,7 @@ public class MessageController {
 
     @PostMapping
     @PreAuthorize("@authorization.canCreateMessage(#p0.dialogId, #p0.senderId, authentication)")
-    public MessageDto create(@RequestBody CreateMessageDto dto) {
+    public MessageDto create(@Valid @RequestBody CreateMessageDto dto) {
         return service.create(dto);
     }
 
@@ -54,7 +55,7 @@ public class MessageController {
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN') or @authorization.canModifyMessage(#p0, authentication)")
-    public MessageDto update(@PathVariable Long id, @RequestBody UpdateMessageDto dto) {
+    public MessageDto update(@PathVariable Long id, @Valid @RequestBody UpdateMessageDto dto) {
         return service.update(id, dto);
     }
 

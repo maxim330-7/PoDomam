@@ -69,6 +69,8 @@ class MessageControllerContextTest {
 
     private User createUser(String login) {
         User user = new User();
+        user.setFirstName("MessageAuthor");
+        user.setAvatarUrl("https://example.test/message-author.png");
         user.setLogin(login);
         user.setEmail(login + "@test.com");
         user.setLastName("Test");
@@ -95,6 +97,10 @@ class MessageControllerContextTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.dialogId").value(dialogId))
                 .andExpect(jsonPath("$.senderId").value(senderId))
+                .andExpect(jsonPath("$.sender.userId").value(senderId))
+                .andExpect(jsonPath("$.sender.firstName").value("MessageAuthor"))
+                .andExpect(jsonPath("$.sender.avatarUrl").value("https://example.test/message-author.png"))
+                .andExpect(jsonPath("$.sender.email").doesNotExist())
                 .andExpect(jsonPath("$.encryptedText").value("Hello"));
     }
 

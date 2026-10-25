@@ -4,6 +4,7 @@ import io.github.maxim.dto.CreateListingImageDto;
 import io.github.maxim.dto.ListingImageDto;
 import io.github.maxim.dto.UpdateListingImageDto;
 import io.github.maxim.service.ListingImageService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -30,7 +31,7 @@ public class ListingImageController {
 
     @PostMapping
     @PreAuthorize("@authorization.ownsListing(#p0.listingId, authentication.name)")
-    public ListingImageDto create(@RequestBody CreateListingImageDto dto) {
+    public ListingImageDto create(@Valid @RequestBody CreateListingImageDto dto) {
         return service.create(dto);
     }
 

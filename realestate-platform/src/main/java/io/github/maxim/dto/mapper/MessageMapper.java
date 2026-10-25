@@ -17,6 +17,7 @@ public interface MessageMapper {
                 e.getDialog().getDialogId() : null);
         dto.setSenderId(e.getSender() != null ?
                 e.getSender().getUserId() : null);
+        dto.setSender(PublicUserMapper.toDto(e.getSender()));
         dto.setEncryptedText(e.getEncryptedText());
         dto.setIsRead(e.getIsRead());
         dto.setSentAt(e.getSentAt());

@@ -6,6 +6,7 @@ import io.github.maxim.dto.UpdateListingDto;
 import io.github.maxim.enums.ListingStatusType;
 import io.github.maxim.service.ListingService;
 import io.github.maxim.security.AuthorizationService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -37,7 +38,7 @@ public class ListingController {
 
     @PostMapping
     @PreAuthorize("@authorization.canCreateListing(#p0.sellerId, authentication.name)")
-    public ListingDto create(@RequestBody CreateListingDto dto) {
+    public ListingDto create(@Valid @RequestBody CreateListingDto dto) {
         return service.create(dto);
     }
 
@@ -63,7 +64,7 @@ public class ListingController {
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN') or @authorization.ownsListing(#p0, authentication.name)")
-    public ListingDto update(@PathVariable Long id, @RequestBody UpdateListingDto dto) {
+    public ListingDto update(@PathVariable Long id, @Valid @RequestBody UpdateListingDto dto) {
         return service.update(id, dto);
     }
 

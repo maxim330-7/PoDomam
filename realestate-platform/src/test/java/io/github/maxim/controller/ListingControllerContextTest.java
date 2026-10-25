@@ -68,6 +68,8 @@ class ListingControllerContextTest {
             seller.setLogin("seller_" + UUID.randomUUID());
             seller.setEmail("seller_" + UUID.randomUUID() + "@test.com");
             seller.setLastName("Test");
+            seller.setFirstName("Seller");
+            seller.setAvatarUrl("https://example.test/seller.png");
             seller.setPasswordHash("hash");
             seller.setCreatedAt(LocalDateTime.now());
             seller.setRole(RoleType.USER);
@@ -122,6 +124,11 @@ class ListingControllerContextTest {
                         .with(user(sellerEmail).roles("USER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("Новая квартира"))
-                .andExpect(jsonPath("$.sellerId").value(sellerId));
+                .andExpect(jsonPath("$.sellerId").value(sellerId))
+                .andExpect(jsonPath("$.seller.userId").value(sellerId))
+                .andExpect(jsonPath("$.seller.firstName").value("Seller"))
+                .andExpect(jsonPath("$.seller.avatarUrl").value("https://example.test/seller.png"))
+                .andExpect(jsonPath("$.seller.email").doesNotExist())
+                .andExpect(jsonPath("$.seller.phoneNumber").doesNotExist());
     }
 }

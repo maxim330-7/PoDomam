@@ -2,6 +2,7 @@ package io.github.maxim.controller;
 
 import io.github.maxim.dto.FavoriteDto;
 import io.github.maxim.service.FavoriteService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -27,7 +28,7 @@ public class FavoriteController {
 
     @PostMapping
     @PreAuthorize("@authorization.canCreateFavorite(#p0.userId, authentication.name)")
-    public FavoriteDto create(@RequestBody FavoriteDto dto) {
+    public FavoriteDto create(@Valid  @RequestBody FavoriteDto dto) {
         return service.create(dto);
     }
 

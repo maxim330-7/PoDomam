@@ -15,5 +15,8 @@ public class DialogDto {
     private Long listingId;
     private Long buyerId;
     private Long assignedAdminId;
+    private PublicUserDto buyer;
+    private PublicUserDto seller;
+    private PublicUserDto assignedAgent;
     private LocalDateTime createdAt;
 }

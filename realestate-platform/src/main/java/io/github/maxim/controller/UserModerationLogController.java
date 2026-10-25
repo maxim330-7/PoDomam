@@ -3,6 +3,7 @@ package io.github.maxim.controller;
 import io.github.maxim.dto.UserModerationLogDto;
 import io.github.maxim.service.UserModerationLogService;
 import io.github.maxim.security.AuthorizationService;
+import jakarta.validation.Valid;
 import org.springframework.security.core.Authentication;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.annotation.Secured;
@@ -33,7 +34,7 @@ public class UserModerationLogController {
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public UserModerationLogDto create(@RequestBody UserModerationLogDto dto, Authentication authentication) {
+    public UserModerationLogDto create(@Valid @RequestBody UserModerationLogDto dto, Authentication authentication) {
         dto.setPerformedBy(authorization.getCurrentUserId(authentication.getName()));
         return service.create(dto);
     }
@@ -52,7 +53,7 @@ public class UserModerationLogController {
 
     @PutMapping("/{id}")
     @Secured("ROLE_ADMIN")
-    public UserModerationLogDto update(@PathVariable Long id, @RequestBody UserModerationLogDto dto) {
+    public UserModerationLogDto update(@PathVariable Long id, @Valid @RequestBody UserModerationLogDto dto) {
         return service.update(id, dto);
     }
 

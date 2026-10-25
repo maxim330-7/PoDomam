@@ -4,6 +4,7 @@ import io.github.maxim.dto.BuildingDto;
 import io.github.maxim.dto.CreateBuildingDto;
 import io.github.maxim.dto.UpdateBuildingDto;
 import io.github.maxim.service.BuildingService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -30,7 +31,7 @@ public class BuildingController {
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public BuildingDto create(@RequestBody CreateBuildingDto dto) {
+    public BuildingDto create(@Valid  @RequestBody CreateBuildingDto dto) {
         return service.create(dto);
     }
 

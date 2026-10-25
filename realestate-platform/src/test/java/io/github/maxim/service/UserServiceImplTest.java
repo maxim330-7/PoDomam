@@ -7,6 +7,7 @@ import io.github.maxim.dto.mapper.UserMapper;
 import io.github.maxim.entity.User;
 import io.github.maxim.enums.RoleType;
 import io.github.maxim.service.serviceimpl.UserServiceImpl;
+import io.github.maxim.service.UserModerationLogService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -38,6 +39,7 @@ class UserServiceImplTest {
     private UserServiceImpl userService;
 
     @Mock private Logger logger;
+    @Mock private UserModerationLogService moderationLogService;
 
     @Test
     void create_shouldSaveUserWithRoleAndCreatedAt() {
@@ -77,13 +79,19 @@ class UserServiceImplTest {
         expected.setBlocked(true);
         when(userMapper.toDto(existing)).thenReturn(expected);
 
-        UserDto result = userService.setBlocked(7L, true);
+        UserDto result = userService.setBlocked(7L, true, 99L);
 
         assertEquals(true, existing.isBlocked());
         assertEquals(true, result.isBlocked());
         verify(userRepository).findById(7L);
         verify(userRepository).save(existing);
         verify(userMapper).toDto(existing);
+        org.mockito.ArgumentCaptor<io.github.maxim.dto.UserModerationLogDto> logCaptor =
+                org.mockito.ArgumentCaptor.forClass(io.github.maxim.dto.UserModerationLogDto.class);
+        verify(moderationLogService).create(logCaptor.capture());
+        assertEquals(7L, logCaptor.getValue().getTargetUser());
+        assertEquals(99L, logCaptor.getValue().getPerformedBy());
+        assertEquals(io.github.maxim.enums.UserEventType.BLOCKED, logCaptor.getValue().getEventType());
         verifyNoInteractions(passwordEncoder);
     }
 }

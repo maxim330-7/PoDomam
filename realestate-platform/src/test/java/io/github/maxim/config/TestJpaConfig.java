@@ -9,6 +9,12 @@ import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
 import org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
+import org.springframework.beans.factory.InjectionPoint;
+import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
+import org.springframework.context.annotation.PropertySource;
+import org.springframework.orm.jpa.hibernate.SpringBeanContainer;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import jakarta.persistence.EntityManagerFactory;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.SerializationFeature;
@@ -29,7 +35,13 @@ import java.util.Properties;
         "io.github.maxim.security"
 })
 @EnableTransactionManagement
+@PropertySource(value = "classpath:application.properties", encoding = "UTF-8")
 public class TestJpaConfig {
+
+    @Bean
+    public Logger logger(InjectionPoint injectionPoint) {
+        return LoggerFactory.getLogger(injectionPoint.getMember().getDeclaringClass());
+    }
 
     @Bean
     public DataSource dataSource() {
@@ -42,7 +54,8 @@ public class TestJpaConfig {
     }
 
     @Bean
-    public LocalContainerEntityManagerFactoryBean entityManagerFactory(DataSource ds) {
+    public LocalContainerEntityManagerFactoryBean entityManagerFactory(
+            DataSource ds, ConfigurableListableBeanFactory beanFactory) {
         LocalContainerEntityManagerFactoryBean emf = new LocalContainerEntityManagerFactoryBean();
         emf.setDataSource(ds);
         emf.setPackagesToScan("io.github.maxim.entity");
@@ -54,6 +67,7 @@ public class TestJpaConfig {
         props.setProperty("hibernate.show_sql", "true");
         props.setProperty("hibernate.format_sql", "true");
         props.setProperty("jakarta.persistence.schema-generation.database.action", "drop-and-create");
+        props.put("hibernate.resource.beans.container", new SpringBeanContainer(beanFactory));
         emf.setJpaProperties(props);
         return emf;
     }

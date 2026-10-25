@@ -17,8 +17,12 @@ public interface DialogMapper {
                 e.getListing().getListingId():null);
         dto.setBuyerId(e.getBuyer() != null ?
                 e.getBuyer().getUserId() : null);
+        dto.setBuyer(PublicUserMapper.toDto(e.getBuyer()));
+        dto.setSeller(e.getListing() != null && e.getListing().getSeller() != null
+                ? PublicUserMapper.toDto(e.getListing().getSeller()) : null);
         dto.setAssignedAdminId(e.getAssignedAdmin() != null ?
                 e.getAssignedAdmin().getUserId() : null);
+        dto.setAssignedAgent(PublicUserMapper.toDto(e.getAssignedAdmin()));
         dto.setCreatedAt(e.getCreatedAt());
         return dto;
     }

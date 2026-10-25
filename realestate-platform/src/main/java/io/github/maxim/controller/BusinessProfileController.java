@@ -5,6 +5,7 @@ import io.github.maxim.dto.CreateBusinessProfileDto;
 import io.github.maxim.dto.UpdateBusinessProfileDto;
 import io.github.maxim.service.BusinessProfileService;
 import io.github.maxim.security.AuthorizationService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -34,7 +35,7 @@ public class BusinessProfileController {
 
     @PostMapping
     @PreAuthorize("@authorization.isCurrentUser(#p0.userId, authentication.name)")
-    public BusinessProfileDto create(@RequestBody CreateBusinessProfileDto dto) {
+    public BusinessProfileDto create(@Valid  @RequestBody CreateBusinessProfileDto dto) {
         return service.create(dto);
     }
 

@@ -14,6 +14,7 @@ public class MessageDto {
     private Long messageId;
     private Long dialogId;
     private Long senderId;
+    private PublicUserDto sender;
     private String encryptedText;
     private Boolean isRead;
     private LocalDateTime sentAt;

@@ -7,6 +7,7 @@ import io.github.maxim.dto.mapper.BlockedUserMapper;
 import io.github.maxim.entity.BlockedUser;
 import io.github.maxim.entity.User;
 import io.github.maxim.service.BlockedUserService;
+import org.slf4j.Logger;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -20,26 +21,35 @@ public class BlockedUserServiceImpl implements BlockedUserService {
     private final BlockedUserRepository dao;
     private final BlockedUserMapper mapping;
     private final UserRepository userRepository;
+    private final Logger logger;
 
     @Autowired
     public BlockedUserServiceImpl(BlockedUserRepository dao, BlockedUserMapper mapping,
-                                  UserRepository userRepository) {
+                                  UserRepository userRepository, Logger logger) {
         this.dao = dao;
         this.mapping = mapping;
         this.userRepository = userRepository;
+        this.logger = logger;
     }
 
     @Override
     @Transactional
     public BlockedUserDto create(Long blockedByUserId, Long blockedUserId) {
         if (blockedByUserId.equals(blockedUserId)) {
+            logger.warn("User tried to block themselves: userId={}", blockedByUserId);
             throw new IllegalArgumentException("A user cannot block themselves");
         }
 
         User blockedBy = userRepository.findById(blockedByUserId)
-                .orElseThrow(() -> new NoSuchElementException("User not found"));
-        User blocked   = userRepository.findById(blockedUserId)
-                .orElseThrow(() -> new NoSuchElementException("User not found"));
+                .orElseThrow(() -> {
+                    logger.warn("User not found for blocking (initiator): userId={}", blockedByUserId);
+                    return new NoSuchElementException("User not found");
+                });
+        User blocked = userRepository.findById(blockedUserId)
+                .orElseThrow(() -> {
+                    logger.warn("User not found for blocking (target): userId={}", blockedUserId);
+                    return new NoSuchElementException("User not found");
+                });
 
         BlockedUser entity = new BlockedUser();
         entity.setId(new BlockedUser.BlockedUserId(blockedByUserId, blockedUserId));
@@ -48,6 +58,8 @@ public class BlockedUserServiceImpl implements BlockedUserService {
         entity.setBlockingAt(LocalDateTime.now());
 
         BlockedUser saved = dao.save(entity);
+        logger.info("User blocked: blockedBy={}, blockedUser={}",
+                blockedByUserId, blockedUserId);
         return mapping.toDto(saved);
     }
 
@@ -56,32 +68,44 @@ public class BlockedUserServiceImpl implements BlockedUserService {
     public BlockedUserDto getBlock(Long blockedByUserId, Long blockedUserId) {
         return dao.findByBlockedByUserIdAndBlockedUserId(blockedByUserId, blockedUserId)
                 .map(mapping::toDto)
-                .orElseThrow(() -> new NoSuchElementException(
-                        "Block not found: blockedByUserId=" + blockedByUserId
-                                + ", blockedUserId=" + blockedUserId));
+                .orElseThrow(() -> {
+                    logger.warn("Block not found: blockedByUserId={}, blockedUserId={}",
+                            blockedByUserId, blockedUserId);
+                    return new NoSuchElementException(
+                            "Block not found: blockedByUserId=" + blockedByUserId
+                                    + ", blockedUserId=" + blockedUserId);
+                });
     }
 
     @Override
     @Transactional
     public List<BlockedUserDto> getAllBlocks() {
-        return dao.findAll().stream().map(mapping::toDto).toList();
+        List<BlockedUserDto> blocks = dao.findAll().stream().map(mapping::toDto).toList();
+        logger.debug("Fetched {} blocks (all)", blocks.size());
+        return blocks;
     }
 
     @Override
     @Transactional
     public List<BlockedUserDto> getBlockedUsersOf(Long blockedByUserId) {
-        return dao.findByBlockedByUserId(blockedByUserId).stream().map(mapping::toDto).toList();
+        List<BlockedUserDto> users = dao.findByBlockedByUserId(blockedByUserId).stream().map(mapping::toDto).toList();
+        logger.debug("Fetched {} blocked users by user: blockedByUserId={}", users.size(), blockedByUserId);
+        return users;
     }
 
     @Override
     @Transactional
     public List<BlockedUserDto> getBlockersOf(Long blockedUserId) {
-        return dao.findBlockersOf(blockedUserId).stream().map(mapping::toDto).toList();
+        List<BlockedUserDto> users = dao.findBlockersOf(blockedUserId).stream().map(mapping::toDto).toList();
+        logger.debug("Fetched {} blockers for user: blockedUserId={}", users.size(), blockedUserId);
+        return users;
     }
 
     @Override
     @Transactional
     public void deleteBlock(Long blockedByUserId, Long blockedUserId) {
         dao.deleteByBlockedByUserIdAndBlockedUserId(blockedByUserId, blockedUserId);
+        logger.info("User unblocked: blockedBy={}, blockedUser={}",
+                blockedByUserId, blockedUserId);
     }
 }

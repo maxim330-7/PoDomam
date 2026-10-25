@@ -2,10 +2,14 @@ package io.github.maxim.controller;
 
 import io.github.maxim.dto.UpdateUserDto;
 import io.github.maxim.dto.UserDto;
+import io.github.maxim.dto.PublicUserDto;
 import io.github.maxim.service.UserService;
+import io.github.maxim.security.AuthorizationService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -21,10 +25,12 @@ import java.util.List;
 public class UserController {
 
     private final UserService service;
+    private final AuthorizationService authorization;
 
     @Autowired
-    public UserController(UserService service) {
+    public UserController(UserService service, AuthorizationService authorization) {
         this.service = service;
+        this.authorization = authorization;
     }
 
     @GetMapping
@@ -39,9 +45,14 @@ public class UserController {
         return service.getUser(id);
     }
 
+    @GetMapping("/{id}/public")
+    public PublicUserDto readPublic(@PathVariable Long id) {
+        return service.getPublicUser(id);
+    }
+
     @PreAuthorize("@authorization.isCurrentUser(#p0, authentication.name)")
     @PutMapping("/{id}")
-    public UserDto update(@PathVariable Long id, @RequestBody UpdateUserDto dto) {
+    public UserDto update(@PathVariable Long id, @Valid @RequestBody UpdateUserDto dto) {
         return service.update(id, dto);
     }
 
@@ -54,13 +65,13 @@ public class UserController {
 
     @Secured("ROLE_ADMIN")
     @PutMapping("/{id}/block")
-    public UserDto block(@PathVariable Long id) {
-        return service.setBlocked(id, true);
+    public UserDto block(@PathVariable Long id, Authentication authentication) {
+        return service.setBlocked(id, true, authorization.getCurrentUserId(authentication.getName()));
     }
 
     @Secured("ROLE_ADMIN")
     @PutMapping("/{id}/unblock")
-    public UserDto unblock(@PathVariable Long id) {
-        return service.setBlocked(id, false);
+    public UserDto unblock(@PathVariable Long id, Authentication authentication) {
+        return service.setBlocked(id, false, authorization.getCurrentUserId(authentication.getName()));
     }
 }

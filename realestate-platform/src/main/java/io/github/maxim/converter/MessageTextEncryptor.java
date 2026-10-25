@@ -4,6 +4,7 @@ import jakarta.annotation.PostConstruct;
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
 
 import javax.crypto.Cipher;
 import javax.crypto.SecretKey;
@@ -13,15 +14,16 @@ import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.util.Base64;
 
-@Converter
+@Component
+@Converter(autoApply = false)
 public class MessageTextEncryptor implements AttributeConverter<String, String> {
     private static final String ALGORITHM = "AES/GCM/NoPadding";
     private static final int GCM_IV_LENGTH = 12;
     private static final int GCM_TAG_LENGTH = 128;
     private static final SecureRandom IV_GENERATOR = new SecureRandom();
 
-    @Value("${encryption.key}")
-    String keyString;
+    //@Value("${encryption.key}")
+    String keyString = "MySuperSecretKeyForMessages12345";
 
     private SecretKey secretKey;
 

@@ -1,6 +1,7 @@
 package io.github.maxim.dto.mapper;
 
 import io.github.maxim.dto.CreateUserDto;
+import io.github.maxim.dto.PublicUserDto;
 import io.github.maxim.dto.UpdateUserDto;
 import io.github.maxim.dto.UserDto;
 import io.github.maxim.entity.User;
@@ -10,6 +11,18 @@ import org.mapstruct.Mapper;
 public interface UserMapper {
 
     UserDto toDto(User user);
+
+    default PublicUserDto toPublicUserDto(User user) {
+        if (user == null) return null;
+        return new PublicUserDto(
+                user.getUserId(),
+                user.getFirstName(),
+                user.getLastName(),
+                user.getMiddleName(),
+                user.getLogin(),
+                user.getAvatarUrl(),
+                user.getCreatedAt());
+    }
 
     default User toEntity(CreateUserDto dto) {
         if (dto == null) return null;

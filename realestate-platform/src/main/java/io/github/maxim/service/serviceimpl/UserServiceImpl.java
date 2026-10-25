@@ -4,10 +4,14 @@ import io.github.maxim.repository.UserRepository;
 import io.github.maxim.dto.CreateUserDto;
 import io.github.maxim.dto.UpdateUserDto;
 import io.github.maxim.dto.UserDto;
+import io.github.maxim.dto.PublicUserDto;
 import io.github.maxim.dto.mapper.UserMapper;
 import io.github.maxim.entity.User;
 import io.github.maxim.enums.RoleType;
 import io.github.maxim.service.UserService;
+import io.github.maxim.service.UserModerationLogService;
+import io.github.maxim.dto.UserModerationLogDto;
+import io.github.maxim.enums.UserEventType;
 import org.slf4j.Logger;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,16 +29,19 @@ public class UserServiceImpl implements UserService {
     private final UserMapper userMapping;
     private final PasswordEncoder passwordEncoder;
     private final Logger logger;
+    private final UserModerationLogService moderationLogService;
 
     @Autowired
     public UserServiceImpl(UserRepository dao,
                            UserMapper userMapping,
                            PasswordEncoder passwordEncoder,
-                           Logger logger) {
+                           Logger logger,
+                           UserModerationLogService moderationLogService) {
         this.dao = dao;
         this.userMapping = userMapping;
         this.passwordEncoder = passwordEncoder;
         this.logger = logger;
+        this.moderationLogService = moderationLogService;
     }
 
     @Override
@@ -62,6 +69,17 @@ public class UserServiceImpl implements UserService {
                 .map(userMapping::toDto)
                 .orElseThrow(() -> {
                     logger.warn("User not found: id={}", id);
+                    return new NoSuchElementException("User not found: id=" + id);
+                });
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PublicUserDto getPublicUser(Long id) {
+        return dao.findById(id)
+                .map(userMapping::toPublicUserDto)
+                .orElseThrow(() -> {
+                    logger.warn("Public user profile not found: id={}", id);
                     return new NoSuchElementException("User not found: id=" + id);
                 });
     }
@@ -99,14 +117,24 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public UserDto setBlocked(Long id, boolean blocked) {
+    public UserDto setBlocked(Long id, boolean blocked, Long performedById) {
         User user = dao.findById(id)
                 .orElseThrow(() -> {
                     logger.warn("User not found for block operation: id={}", id);
                     return new NoSuchElementException("User not found: id=" + id);
                 });
+        if (user.isBlocked() == blocked) {
+            logger.info("User block state unchanged: id={}, blocked={}", id, blocked);
+            return userMapping.toDto(user);
+        }
         user.setBlocked(blocked);
         UserDto result = userMapping.toDto(dao.save(user));
+        UserModerationLogDto log = new UserModerationLogDto();
+        log.setTargetUser(id);
+        log.setPerformedBy(performedById);
+        log.setEventType(blocked ? UserEventType.BLOCKED : UserEventType.UNBLOCKED);
+        log.setDescription(blocked ? "User blocked by administrator" : "User unblocked by administrator");
+        moderationLogService.create(log);
         logger.info("User {}: id={}", blocked ? "blocked" : "unblocked", id);
         return result;
     }

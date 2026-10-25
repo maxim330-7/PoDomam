@@ -4,6 +4,7 @@ import io.github.maxim.enums.RoleType;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
+
 import java.util.Collection;
 import java.util.List;
 
@@ -11,15 +12,19 @@ public class MyUser implements UserDetails {
     private final String email;
     private final String password;
     private final RoleType role;
+    private final boolean blocked;
+    private final boolean deleted;
 
-    public MyUser(String email, String password, RoleType role) {
+    public MyUser(String email, String password, RoleType role, boolean blocked, boolean deleted) {
         this.email = email;
         this.password = password;
         this.role = role;
+        this.blocked = blocked;
+        this.deleted = deleted;
     }
 
-    @Override public String getUsername() { return this.email; }
-    @Override public String getPassword() { return this.password; }
+    @Override public String getUsername() { return email; }
+    @Override public String getPassword() { return password; }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
@@ -27,7 +32,7 @@ public class MyUser implements UserDetails {
     }
 
     @Override public boolean isAccountNonExpired() { return true; }
-    @Override public boolean isAccountNonLocked() { return true; }
+    @Override public boolean isAccountNonLocked() { return !blocked; }
     @Override public boolean isCredentialsNonExpired() { return true; }
-    @Override public boolean isEnabled() { return true; }
+    @Override public boolean isEnabled() { return !deleted; }
 }

@@ -60,6 +60,7 @@ class DialogControllerContextTest {
 
     private User createUser(String login) {
         User user = new User();
+        user.setFirstName("ChatUser");
         user.setLogin(login);
         user.setEmail(login + "@test.com");
         user.setLastName("Test");
@@ -82,7 +83,10 @@ class DialogControllerContextTest {
                         .content(json)
                         .with(user(buyerEmail).roles("USER")))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.buyerId").value(buyerId));
+                .andExpect(jsonPath("$.buyerId").value(buyerId))
+                .andExpect(jsonPath("$.buyer.userId").value(buyerId))
+                .andExpect(jsonPath("$.buyer.firstName").value("ChatUser"))
+                .andExpect(jsonPath("$.buyer.email").doesNotExist());
     }
 
     @Test
