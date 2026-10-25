@@ -10,7 +10,6 @@ import java.util.Optional;
 @Repository
 public class DialogRepositoryJpaImpl extends AbstractDao<Dialog, Long> implements DialogRepository {
 
-
     public DialogRepositoryJpaImpl() {
         super(Dialog.class);
     }
@@ -29,17 +28,19 @@ public class DialogRepositoryJpaImpl extends AbstractDao<Dialog, Long> implement
     }
 
     @Override
-    public List<Dialog> findAll() {
-        return super.findAll();
+    public List<Dialog> findAccessibleByUserId(Long id) {
+        return entityManager.createQuery("SELECT d FROM Dialog d WHERE d.buyer.userId = :buyerId", Dialog.class)
+                .setParameter("buyerId", id)
+                .getResultList();
     }
 
     @Override
-    public List<Dialog> findAccessibleByEmail(String email) {
-        return entityManager.createQuery("SELECT DISTINCT d FROM Dialog d "
-                        + "LEFT JOIN d.listing l "
-                        + "WHERE d.buyer.email = :email OR l.seller.email = :email "
-                        + "OR (l IS NULL AND d.assignedAdmin.email = :email)", Dialog.class)
-                .setParameter("email", email)
+    public List<Dialog> findAllSupportDialogs() {
+        return entityManager.createQuery("""
+            SELECT d FROM Dialog d
+             WHERE d.listing IS NULL
+             ORDER BY d.createdAt DESC
+            """, Dialog.class)
                 .getResultList();
     }
 

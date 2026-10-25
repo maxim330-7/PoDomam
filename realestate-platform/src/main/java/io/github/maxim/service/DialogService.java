@@ -8,8 +8,8 @@ import java.util.List;
 public interface DialogService {
     DialogDto create(CreateDialogDto dto);
     DialogDto getDialog(Long id);
-    List<DialogDto> getAllDialogs();
-    List<DialogDto> getDialogsForUser(String email);
+    List<DialogDto> getDialogsForUser(Long id);
     DialogDto update(Long id, UpdateDialogDto dto);
     void deleteDialog(Long id);
+    List<DialogDto> getAllSupportDialogs();
 }

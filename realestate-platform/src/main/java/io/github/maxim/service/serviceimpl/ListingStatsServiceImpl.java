@@ -29,7 +29,7 @@ public class ListingStatsServiceImpl implements ListingStatsService {
     }
 
     @Override
-    @Transactional
+    @Transactional(readOnly = true)
     public ListingStatsDto getStats(Long listingId) {
         return dao.findById(listingId)
                 .map(mapping::toDto)
@@ -40,10 +40,19 @@ public class ListingStatsServiceImpl implements ListingStatsService {
     }
 
     @Override
-    @Transactional
+    @Transactional(readOnly = true)
     public List<ListingStatsDto> getAllStats() {
         List<ListingStatsDto> stats = dao.findAll().stream().map(mapping::toDto).toList();
         logger.debug("Fetched {} stats records", stats.size());
         return stats;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public double getCTR(Long listingId){
+        ListingStatsDto dto = getStats(listingId);
+        long views = dto.getViews();
+        if (views == 0) return 0.0;
+        return ((double) views / dto.getImpressions()) * 100.0;
     }
 }

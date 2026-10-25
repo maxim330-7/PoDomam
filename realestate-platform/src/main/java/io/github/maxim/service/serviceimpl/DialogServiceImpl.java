@@ -89,18 +89,20 @@ public class DialogServiceImpl implements DialogService {
     }
 
     @Override
-    @Transactional
-    public List<DialogDto> getAllDialogs() {
-        List<DialogDto> dialogs = dao.findAll().stream().map(mapping::toDto).toList();
-        logger.debug("Fetched {} dialogs (all)", dialogs.size());
+    @Transactional(readOnly = true)
+    public List<DialogDto> getAllSupportDialogs() {
+        List<DialogDto> dialogs = dao.findAllSupportDialogs().stream()
+                .map(mapping::toDto)
+                .toList();
+        logger.debug("Fetched {} support dialogs", dialogs.size());
         return dialogs;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<DialogDto> getDialogsForUser(String email) {
-        List<DialogDto> dialogs = dao.findAccessibleByEmail(email).stream().map(mapping::toDto).toList();
-        logger.debug("Fetched {} dialogs for user: email={}", dialogs.size(), email);
+    public List<DialogDto> getDialogsForUser(Long id) {
+        List<DialogDto> dialogs = dao.findAccessibleByUserId(id).stream().map(mapping::toDto).toList();
+        logger.debug("Fetched {} dialogs for user: id={}", dialogs.size(), id);
         return dialogs;
     }
 

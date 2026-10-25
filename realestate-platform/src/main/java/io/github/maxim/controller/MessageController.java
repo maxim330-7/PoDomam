@@ -35,12 +35,6 @@ public class MessageController {
         return service.create(dto);
     }
 
-    @GetMapping
-    @PreAuthorize("isAuthenticated()")
-    public List<MessageDto> readAll(org.springframework.security.core.Authentication authentication) {
-        return service.getMessagesForUser(authentication.getName());
-    }
-
     @GetMapping("/{id}")
     @PreAuthorize("@authorization.canReadMessage(#p0, authentication)")
     public MessageDto read(@PathVariable Long id) {
@@ -57,12 +51,6 @@ public class MessageController {
     @PreAuthorize("hasRole('ADMIN') or @authorization.canModifyMessage(#p0, authentication)")
     public MessageDto update(@PathVariable Long id, @Valid @RequestBody UpdateMessageDto dto) {
         return service.update(id, dto);
-    }
-
-    @PutMapping("/{id}/mark-as-read")
-    @PreAuthorize("@authorization.canMarkMessageRead(#p0, authentication)")
-    public MessageDto markAsRead(@PathVariable Long id) {
-        return service.markAsRead(id);
     }
 
     @DeleteMapping("/{id}")

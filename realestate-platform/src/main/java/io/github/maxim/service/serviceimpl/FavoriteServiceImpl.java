@@ -64,18 +64,6 @@ public class FavoriteServiceImpl implements FavoriteService {
     }
 
     @Override
-    @Transactional(readOnly = true)
-    public FavoriteDto getFavorite(Long listingId, Long userId) {
-        return dao.findByListingIdAndUserId(listingId, userId)
-                .map(mapping::toDto)
-                .orElseThrow(() -> {
-                    logger.warn("Favorite not found: listingId={}, userId={}", listingId, userId);
-                    return new NoSuchElementException(
-                            "Favorite not found: listingId=" + listingId + ", userId=" + userId);
-                });
-    }
-
-    @Override
     @Transactional
     public List<FavoriteDto> getAllFavorites() {
         List<FavoriteDto> favorites = dao.findAll().stream().map(mapping::toDto).toList();
@@ -104,5 +92,13 @@ public class FavoriteServiceImpl implements FavoriteService {
     public void deleteFavorite(Long listingId, Long userId) {
         dao.deleteByListingIdAndUserId(listingId, userId);
         logger.info("Favorite deleted: listingId={}, userId={}", listingId, userId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public long getFavoriteCount(Long listingId) {
+        long count = dao.countByListingId(listingId);
+        logger.debug("Favorite count for listing: listingId={}, count={}", listingId, count);
+        return count;
     }
 }

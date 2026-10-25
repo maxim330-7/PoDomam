@@ -1,12 +1,11 @@
 package io.github.maxim.controller;
 
+import io.github.maxim.dto.ChangeListingStatusDto;
 import io.github.maxim.dto.CreateListingDto;
 import io.github.maxim.dto.ListingDto;
 import io.github.maxim.dto.UpdateListingDto;
-import io.github.maxim.enums.ListingStatusType;
 import io.github.maxim.service.ListingService;
 import io.github.maxim.security.AuthorizationService;
-import io.github.maxim.service.ListingStatsService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -49,8 +48,17 @@ public class ListingController {
     }
 
     @GetMapping("/{id}")
-    public ListingDto read(@PathVariable Long id) {
-        return service.getListing(id);
+    public ListingDto read(@PathVariable Long id, Authentication authentication) {
+        String viewer = authentication == null ? null : authentication.getName();
+        return service.getListing(id, viewer);
+    }
+
+    @PutMapping("/{id}/status")
+    @PreAuthorize("isAuthenticated()")
+    public ListingDto changeStatus(@PathVariable Long id,
+                                   @Valid @RequestBody ChangeListingStatusDto dto,
+                                   Authentication authentication) {
+        return service.changeStatus(id, dto, authentication.getName());
     }
 
     @GetMapping("/{id}/with-building")
@@ -67,12 +75,6 @@ public class ListingController {
     @PreAuthorize("hasRole('ADMIN') or @authorization.ownsListing(#p0, authentication.name)")
     public ListingDto update(@PathVariable Long id, @Valid @RequestBody UpdateListingDto dto) {
         return service.update(id, dto);
-    }
-
-    @PutMapping("/{id}/status")
-    @PreAuthorize("@authorization.canChangeListingStatus(#p0, #p1, authentication)")
-    public ListingDto changeStatus(@PathVariable Long id, @RequestParam ListingStatusType status, Authentication authentication) {
-        return service.changeStatus(id, status, authorization.getCurrentUserId(authentication.getName()));
     }
 
     @DeleteMapping("/{id}")

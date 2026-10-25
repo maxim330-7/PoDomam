@@ -8,9 +8,9 @@ import java.util.Optional;
 public interface DialogRepository {
     Dialog save(Dialog entity);
     Optional<Dialog> findById(Long id);
-    List<Dialog> findAll();
-    List<Dialog> findAccessibleByEmail(String email);
+    List<Dialog> findAccessibleByUserId(Long id);
     Optional<Dialog> findByListingIdAndBuyerId(Long listingId, Long buyerId);
     Optional<Dialog> findSupportDialogByBuyerId(Long buyerId);
     void deleteById(Long id);
+    List<Dialog> findAllSupportDialogs();
 }

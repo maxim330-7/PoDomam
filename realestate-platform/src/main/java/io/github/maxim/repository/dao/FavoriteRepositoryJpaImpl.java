@@ -22,8 +22,18 @@ public class FavoriteRepositoryJpaImpl
     }
 
     @Override
-    public Optional<Favorite> findById(Favorite.FavoriteId id) {
-        return Optional.ofNullable(find(id));
+    public boolean existsById(Long listingId, String viewerEmail) {
+        if (viewerEmail == null) return false;
+        Long count = entityManager.createQuery("""
+            SELECT COUNT(f)
+              FROM Favorite f
+             WHERE f.listing.listingId = :listingId
+               AND f.user.email = :email
+            """, Long.class)
+                .setParameter("listingId", listingId)
+                .setParameter("email", viewerEmail)
+                .getSingleResult();
+        return count > 0;
     }
 
     @Override
@@ -69,5 +79,16 @@ public class FavoriteRepositoryJpaImpl
                 .setParameter("listingId", listingId)
                 .setParameter("userId", userId)
                 .executeUpdate();
+    }
+
+    @Override
+    public long countByListingId(Long listingId) {
+        return entityManager.createQuery("""
+            SELECT COUNT(f)
+              FROM Favorite f
+             WHERE f.listing.listingId = :listingId
+            """, Long.class)
+                .setParameter("listingId", listingId)
+                .getSingleResult();
     }
 }

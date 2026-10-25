@@ -22,8 +22,8 @@ public class MessageTextEncryptor implements AttributeConverter<String, String> 
     private static final int GCM_TAG_LENGTH = 128;
     private static final SecureRandom IV_GENERATOR = new SecureRandom();
 
-    //@Value("${encryption.key}")
-    String keyString = "MySuperSecretKeyForMessages12345";
+    @Value("${encryption.key}")
+    String keyString;
 
     private SecretKey secretKey;
 

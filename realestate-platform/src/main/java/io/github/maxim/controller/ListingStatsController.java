@@ -2,14 +2,9 @@ package io.github.maxim.controller;
 
 import io.github.maxim.dto.ListingStatsDto;
 import io.github.maxim.service.ListingStatsService;
-import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -37,5 +32,10 @@ public class ListingStatsController {
     @PreAuthorize("hasRole('ADMIN') or @authorization.ownsListing(#p0, authentication.name)")
     public ListingStatsDto read(@PathVariable Long listingId) {
         return service.getStats(listingId);
+    }
+
+    @GetMapping("/{listingId}/ctr")
+    public double getCTR(@PathVariable Long listingId){
+        return service.getCTR(listingId);
     }
 }

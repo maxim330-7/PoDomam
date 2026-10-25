@@ -36,4 +36,5 @@ public class ListingDto {
     private LocalDateTime createdAt;
     private LocalDateTime deletedAt;
     private Long deletedBy;
+    private boolean favorite;
 }

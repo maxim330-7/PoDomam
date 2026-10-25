@@ -12,6 +12,7 @@ public interface FavoriteRepository {
     List<Favorite> findByUserId(Long userId);
     List<Favorite> findByListingId(Long listingId);
     void deleteByListingIdAndUserId(Long listingId, Long userId);
+    boolean existsById(Long listingId, String viewerEmail);
     void deleteById(Favorite.FavoriteId id);
-    Optional<Favorite> findById(Favorite.FavoriteId id);
+    long countByListingId(Long listingId);
 }

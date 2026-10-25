@@ -69,28 +69,13 @@ public class MessageServiceImpl implements MessageService {
     @Override
     @Transactional
     public MessageDto getMessage(Long id) {
+        markAsRead(id);
         return dao.findById(id)
                 .map(mapping::toDto)
                 .orElseThrow(() -> {
                     logger.warn("Message not found: id={}", id);
                     return new NoSuchElementException("Message not found: id=" + id);
                 });
-    }
-
-    @Override
-    @Transactional
-    public List<MessageDto> getAllMessages() {
-        List<MessageDto> messages = dao.findAll().stream().map(mapping::toDto).toList();
-        logger.debug("Fetched {} messages (all)", messages.size());
-        return messages;
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<MessageDto> getMessagesForUser(String email) {
-        List<MessageDto> messages = dao.findAccessibleByEmail(email).stream().map(mapping::toDto).toList();
-        logger.debug("Fetched {} messages for user: email={}", messages.size(), email);
-        return messages;
     }
 
     @Override
@@ -115,18 +100,15 @@ public class MessageServiceImpl implements MessageService {
         return result;
     }
 
-    @Override
-    @Transactional
-    public MessageDto markAsRead(Long id) {
+    private void markAsRead(Long id) {
         Message existing = dao.findById(id)
                 .orElseThrow(() -> {
                     logger.warn("Message not found for mark-as-read: id={}", id);
                     return new NoSuchElementException("Message not found: id=" + id);
                 });
         existing.setIsRead(true);
-        MessageDto result = mapping.toDto(dao.save(existing));
+        mapping.toDto(dao.save(existing));
         logger.info("Message marked as read: id={}", id);
-        return result;
     }
 
     @Override

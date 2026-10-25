@@ -9,5 +9,5 @@ public interface ListingStatusHistoryRepository {
     ListingStatusHistory save(ListingStatusHistory entity);
     Optional<ListingStatusHistory> findById(Long id);
     List<ListingStatusHistory> findAll();
-    void deleteById(Long id);
+    List<ListingStatusHistory> findByListingId(Long listingId);
 }

@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.Authentication;
 
 import java.util.List;
 
@@ -36,10 +35,16 @@ public class DialogController {
         return service.create(dto);
     }
 
-    @GetMapping
-    @PreAuthorize("isAuthenticated()")
-    public List<DialogDto> readAll(Authentication authentication) {
-        return service.getDialogsForUser(authentication.getName());
+    @GetMapping("/user/{id}")
+    @PreAuthorize("@authorization.ownsUser(#id, authentication.name)")
+    public List<DialogDto> getDialogsForUser(Long id){
+        return service.getDialogsForUser(id);
+    }
+
+    @GetMapping("/support")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MODERATOR')")
+    public List<DialogDto> getSupportDialogs() {
+        return service.getAllSupportDialogs();
     }
 
     @GetMapping("/{id}")

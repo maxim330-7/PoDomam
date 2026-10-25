@@ -1,14 +1,17 @@
 package io.github.maxim.repository.dao;
 
 import io.github.maxim.AbstractDao;
-import io.github.maxim.repository.ListingStatusHistoryRepository;
 import io.github.maxim.entity.ListingStatusHistory;
+import io.github.maxim.repository.ListingStatusHistoryRepository;
 import org.springframework.stereotype.Repository;
+
 import java.util.List;
 import java.util.Optional;
 
 @Repository
-public class ListingStatusHistoryRepositoryJpaImpl extends AbstractDao<ListingStatusHistory, Long>  implements ListingStatusHistoryRepository {
+public class ListingStatusHistoryRepositoryJpaImpl
+        extends AbstractDao<ListingStatusHistory, Long>
+        implements ListingStatusHistoryRepository {
 
     public ListingStatusHistoryRepositoryJpaImpl() {
         super(ListingStatusHistory.class);
@@ -33,7 +36,13 @@ public class ListingStatusHistoryRepositoryJpaImpl extends AbstractDao<ListingSt
     }
 
     @Override
-    public void deleteById(Long id) {
-        super.delete(id);
+    public List<ListingStatusHistory> findByListingId(Long listingId) {
+        return entityManager.createQuery("""
+                        SELECT h FROM ListingStatusHistory h
+                         WHERE h.listing.listingId = :listingId
+                         ORDER BY h.updatedAt DESC, h.logId DESC
+                        """, ListingStatusHistory.class)
+                .setParameter("listingId", listingId)
+                .getResultList();
     }
 }
