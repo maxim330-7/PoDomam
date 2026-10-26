@@ -34,7 +34,6 @@ public class BusinessProfileController {
     }
 
     @PostMapping
-    @PreAuthorize("@authorization.isCurrentUser(#p0.userId, authentication.name)")
     public BusinessProfileDto create(@Valid  @RequestBody CreateBusinessProfileDto dto) {
         return service.create(dto);
     }
@@ -50,19 +49,16 @@ public class BusinessProfileController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN') or @authorization.isCurrentUser(#p0, authentication.name)")
     public BusinessProfileDto update(@PathVariable Long id, @RequestBody UpdateBusinessProfileDto dto) {
         return service.update(id, dto);
     }
 
     @PutMapping("/{id}/verify")
-    @PreAuthorize("hasRole('ADMIN')")
     public BusinessProfileDto verify(@PathVariable Long id, Authentication authentication) {
         return service.verify(id, authorization.getCurrentUserId(authentication.getName()));
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN') or @authorization.isCurrentUser(#p0, authentication.name)")
     public String delete(@PathVariable Long id) {
         service.deleteProfile(id);
         return "Deleted id = " + id;

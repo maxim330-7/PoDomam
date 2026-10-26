@@ -85,20 +85,6 @@ public class UserModerationLogServiceImpl implements UserModerationLogService {
 
     @Override
     @Transactional
-    public UserModerationLogDto update(Long id, UserModerationLogDto dto) {
-        UserModerationLog existing = dao.findById(id)
-                .orElseThrow(() -> {
-                    logger.warn("Moderation log not found for update: id={}", id);
-                    return new NoSuchElementException("Log not found: id=" + id);
-                });
-        mapping.updateEntityFromDto(dto, existing);
-        UserModerationLogDto result = mapping.toDto(dao.save(existing));
-        logger.info("Moderation log updated: id={}", id);
-        return result;
-    }
-
-    @Override
-    @Transactional
     public void deleteLog(Long id) {
         dao.deleteById(id);
         logger.info("Moderation log deleted: id={}", id);

@@ -30,31 +30,26 @@ public class MessageController {
     }
 
     @PostMapping
-    @PreAuthorize("@authorization.canCreateMessage(#p0.dialogId, #p0.senderId, authentication)")
     public MessageDto create(@Valid @RequestBody CreateMessageDto dto) {
         return service.create(dto);
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("@authorization.canReadMessage(#p0, authentication)")
     public MessageDto read(@PathVariable Long id) {
         return service.getMessage(id);
     }
 
     @GetMapping("/dialogs/{dialogId}")
-    @PreAuthorize("@authorization.canAccessDialog(#p0, authentication)")
     public List<MessageDto> readByDialog(@PathVariable Long dialogId) {
         return service.getMessagesByDialog(dialogId);
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN') or @authorization.canModifyMessage(#p0, authentication)")
     public MessageDto update(@PathVariable Long id, @Valid @RequestBody UpdateMessageDto dto) {
         return service.update(id, dto);
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN') or @authorization.canModifyMessage(#p0, authentication)")
     public String delete(@PathVariable Long id) {
         service.deleteMessage(id);
         return "Deleted id = " + id;

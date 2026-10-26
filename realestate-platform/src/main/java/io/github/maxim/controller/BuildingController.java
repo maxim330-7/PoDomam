@@ -30,7 +30,6 @@ public class BuildingController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
     public BuildingDto create(@Valid  @RequestBody CreateBuildingDto dto) {
         return service.create(dto);
     }
@@ -46,13 +45,11 @@ public class BuildingController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
     public BuildingDto update(@PathVariable Long id, @RequestBody UpdateBuildingDto dto) {
         return service.update(id, dto);
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
     public String delete(@PathVariable Long id) {
         service.deleteBuilding(id);
         return "Deleted id = " + id;

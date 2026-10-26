@@ -7,4 +7,5 @@ public interface ListingStatsService {
     ListingStatsDto getStats(Long listingId);
     List<ListingStatsDto> getAllStats();
     double getCTR(Long listingId);
+    Long getViews(Long listingId);
 }

@@ -18,7 +18,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 
 import java.math.BigDecimal;
@@ -40,7 +39,6 @@ public class ListingController {
     }
 
     @PostMapping
-    @PreAuthorize("@authorization.canCreateListing(#p0.sellerId, authentication.name)")
     public ListingDto create(@Valid @RequestBody CreateListingDto dto) {
         return service.create(dto);
     }
@@ -57,7 +55,6 @@ public class ListingController {
     }
 
     @PutMapping("/{id}/status")
-    @PreAuthorize("isAuthenticated()")
     public ListingDto changeStatus(@PathVariable Long id,
                                    @Valid @RequestBody ChangeListingStatusDto dto,
                                    Authentication authentication) {
@@ -75,20 +72,17 @@ public class ListingController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN') or @authorization.ownsListing(#p0, authentication.name)")
     public ListingDto update(@PathVariable Long id, @Valid @RequestBody UpdateListingDto dto) {
         return service.update(id, dto);
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN') or @authorization.ownsListing(#p0, authentication.name)")
     public String delete(@PathVariable Long id) {
         service.deleteListing(id);
         return "Deleted id = " + id;
     }
 
     @PostMapping("/{id}/restore")
-    @PreAuthorize("isAuthenticated()")
     public void restore(@PathVariable Long id, Authentication authentication) {
         softDeleteService.restoreListing(id, authentication.getName());
     }

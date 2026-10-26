@@ -38,13 +38,11 @@ public class UserController {
     }
 
     @GetMapping
-    @Secured("ROLE_ADMIN")
     public List<UserDto> readAll() {
         return service.getAllUsers();
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN') or @authorization.isCurrentUser(#p0, authentication.name)")
     public UserDto read(@PathVariable Long id) {
         return service.getUser(id);
     }
@@ -54,34 +52,29 @@ public class UserController {
         return service.getPublicUser(id);
     }
 
-    @PreAuthorize("@authorization.isCurrentUser(#p0, authentication.name)")
     @PutMapping("/{id}")
     public UserDto update(@PathVariable Long id, @Valid @RequestBody UpdateUserDto dto) {
         return service.update(id, dto);
     }
 
-    @PreAuthorize("hasRole('ADMIN') or @authorization.isCurrentUser(#p0, authentication.name)")
     @DeleteMapping("/{id}")
-    public String delete(@PathVariable Long id) {
-        service.deleteUser(id);
+    public String delete(@PathVariable Long id, Authentication authentication) {
+        service.deleteUser(id, authorization.getCurrentUserId(authentication.getName()));
         return "Deleted id = " + id;
     }
 
-    @Secured("ROLE_ADMIN")
     @PutMapping("/{id}/block")
     public UserDto block(@PathVariable Long id, Authentication authentication) {
         return service.setBlocked(id, true, authorization.getCurrentUserId(authentication.getName()));
     }
 
-    @Secured("ROLE_ADMIN")
     @PutMapping("/{id}/unblock")
     public UserDto unblock(@PathVariable Long id, Authentication authentication) {
         return service.setBlocked(id, false, authorization.getCurrentUserId(authentication.getName()));
     }
 
     @PostMapping("/{id}/restore")
-    @PreAuthorize("hasRole('ADMIN')")
-    public void restore(@PathVariable Long id) {
-        softDeleteService.restoreUser(id);
+    public void restore(@PathVariable Long id, Authentication authentication) {
+        softDeleteService.restoreUser(id, authorization.getCurrentUserId(authentication.getName()));
     }
 }

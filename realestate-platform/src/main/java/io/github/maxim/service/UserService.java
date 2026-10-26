@@ -13,7 +13,7 @@ public interface UserService {
     PublicUserDto getPublicUser(Long id);
     List<UserDto> getAllUsers();
     UserDto update(Long id, UpdateUserDto dto);
-    void deleteUser(Long id);
+    void deleteUser(Long id, Long performedById);
     UserDto setBlocked(Long id, boolean blocked, Long performedById);
     UserDto findByEmail(String email);
     boolean existsByEmail(String email);

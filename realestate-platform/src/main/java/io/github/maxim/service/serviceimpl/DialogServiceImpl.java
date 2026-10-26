@@ -1,5 +1,6 @@
 package io.github.maxim.service.serviceimpl;
 
+import io.github.maxim.entity.Listing;
 import io.github.maxim.repository.DialogRepository;
 import io.github.maxim.repository.ListingRepository;
 import io.github.maxim.repository.UserRepository;
@@ -45,7 +46,27 @@ public class DialogServiceImpl implements DialogService {
     public DialogDto create(CreateDialogDto dto) {
         validate(dto);
 
-        Optional<Dialog> existing = dto.getListingId() == null
+        User buyer = userRepository.findById(dto.getBuyerId())
+                .orElseThrow(() -> {
+                    logger.warn("Buyer not found for dialog creation: buyerId={}", dto.getBuyerId());
+                    return new NoSuchElementException("Buyer not found: id=" + dto.getBuyerId());
+                });
+
+        Listing listing = null;
+        if (dto.getListingId() != null) {
+            listing = listingRepository.findById(dto.getListingId())
+                    .orElseThrow(() -> {
+                        logger.warn("Listing not found for dialog creation: listingId={}", dto.getListingId());
+                        return new NoSuchElementException("Listing not found: id=" + dto.getListingId());
+                    });
+            if (buyer.getUserId().equals(listing.getSeller().getUserId())) {
+                logger.warn("Buyer cannot be seller: userId={}, listingId={}",
+                        buyer.getUserId(), listing.getListingId());
+                throw new IllegalArgumentException("Buyer cannot be the seller of the listing");
+            }
+        }
+
+        Optional<Dialog> existing = listing == null
                 ? dao.findSupportDialogByBuyerId(dto.getBuyerId())
                 : dao.findByListingIdAndBuyerId(dto.getListingId(), dto.getBuyerId());
         if (existing.isPresent()) {
@@ -54,21 +75,9 @@ public class DialogServiceImpl implements DialogService {
             return mapping.toDto(existing.get());
         }
 
-        User buyer = userRepository.findById(dto.getBuyerId())
-                .orElseThrow(() -> {
-                    logger.warn("Buyer not found for dialog creation: buyerId={}", dto.getBuyerId());
-                    return new NoSuchElementException("Buyer not found: id=" + dto.getBuyerId());
-                });
-
         Dialog entity = new Dialog();
         entity.setBuyer(buyer);
-        if (dto.getListingId() != null) {
-            entity.setListing(listingRepository.findById(dto.getListingId())
-                    .orElseThrow(() -> {
-                        logger.warn("Listing not found for dialog creation: listingId={}", dto.getListingId());
-                        return new NoSuchElementException("Listing not found: id=" + dto.getListingId());
-                    }));
-        }
+        entity.setListing(listing);
         entity.setCreatedAt(LocalDateTime.now());
 
         Dialog saved = dao.save(entity);

@@ -1,10 +1,13 @@
 package io.github.maxim.service.serviceimpl;
 
+import io.github.maxim.dto.UserModerationLogDto;
 import io.github.maxim.entity.User;
 import io.github.maxim.enums.RoleType;
+import io.github.maxim.enums.UserEventType;
 import io.github.maxim.repository.SoftDeleteRepository;
 import io.github.maxim.repository.UserRepository;
 import io.github.maxim.service.SoftDeleteService;
+import io.github.maxim.service.UserModerationLogService;
 import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -23,26 +26,36 @@ public class SoftDeleteServiceImpl implements SoftDeleteService {
     private final UserRepository userRepository;
     private final Logger logger;
     private final int retentionDays;
+    private final UserModerationLogService moderationLogService;
 
     @Autowired
     public SoftDeleteServiceImpl(SoftDeleteRepository repo,
                                  UserRepository userRepository,
                                  Logger logger,
+                                 UserModerationLogService moderationLogService,
                                  @Value("${retention.days:30}") int retentionDays) {
         this.repo = repo;
         this.userRepository = userRepository;
         this.logger = logger;
         this.retentionDays = retentionDays;
+        this.moderationLogService = moderationLogService;
     }
 
     @Override
     @Transactional
-    public void deleteUser(Long userId) {
+    public void deleteUser(Long userId, Long performedById) {
         LocalDateTime at = now();
         if (repo.softDeleteUser(userId, at) == 0) {
             throw new NoSuchElementException("User not found: id=" + userId);
         }
-        // тот же timestamp у объявлений: по нему при восстановлении найдём, что вернуть
+
+        UserModerationLogDto logDto = new UserModerationLogDto();
+        logDto.setTargetUser(userId);
+        logDto.setPerformedBy(performedById);
+        logDto.setEventType(UserEventType.DELETED);
+        logDto.setDescription("User deleted by administrator");
+        moderationLogService.create(logDto);
+
         int listings = repo.softDeleteListingsBySeller(userId, at);
         logger.info("User soft-deleted: id={}, listings={}", userId, listings);
     }
@@ -58,10 +71,17 @@ public class SoftDeleteServiceImpl implements SoftDeleteService {
 
     @Override
     @Transactional
-    public void restoreUser(Long userId) {
+    public void restoreUser(Long userId, Long performedById) {
         LocalDateTime deletedAt = repo.findUserDeletedAt(userId)
                 .orElseThrow(() -> new NoSuchElementException("Deleted user not found: id=" + userId));
         ensureRestorable(deletedAt);
+
+        UserModerationLogDto logDto = new UserModerationLogDto();
+        logDto.setTargetUser(userId);
+        logDto.setPerformedBy(performedById);
+        logDto.setEventType(UserEventType.DELETED);
+        logDto.setDescription("User deleted by administrator");
+        moderationLogService.create(logDto);
 
         repo.restoreUser(userId, deletedAt);
         int listings = repo.restoreListingsBySeller(userId, deletedAt);

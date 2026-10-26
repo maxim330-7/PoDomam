@@ -30,7 +30,6 @@ public class ListingImageController {
     }
 
     @PostMapping
-    @PreAuthorize("@authorization.ownsListing(#p0.listingId, authentication.name)")
     public ListingImageDto create(@Valid @RequestBody CreateListingImageDto dto) {
         return service.create(dto);
     }
@@ -51,13 +50,11 @@ public class ListingImageController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN') or @authorization.ownsImage(#p0, authentication.name)")
     public ListingImageDto update(@PathVariable Long id, @RequestBody UpdateListingImageDto dto) {
         return service.update(id, dto);
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN') or @authorization.ownsImage(#p0, authentication.name)")
     public String delete(@PathVariable Long id) {
         service.deleteImage(id);
         return "Deleted id = " + id;

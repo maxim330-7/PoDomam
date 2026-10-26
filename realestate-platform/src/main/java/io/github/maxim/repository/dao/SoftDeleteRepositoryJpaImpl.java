@@ -17,7 +17,6 @@ public class SoftDeleteRepositoryJpaImpl implements SoftDeleteRepository {
     private EntityManager em;
 
     //мягкое удаление
-
     @Override
     public int softDeleteUser(Long userId, LocalDateTime at) {
         return em.createNativeQuery(
@@ -40,7 +39,6 @@ public class SoftDeleteRepositoryJpaImpl implements SoftDeleteRepository {
     }
 
     //чтение удалённых
-
     @Override
     public Optional<LocalDateTime> findUserDeletedAt(Long userId) {
         List<?> rows = em.createNativeQuery(
@@ -60,7 +58,6 @@ public class SoftDeleteRepositoryJpaImpl implements SoftDeleteRepository {
     }
 
     //восстановление
-
     @Override
     public int restoreUser(Long userId, LocalDateTime deletedAt) {
         return em.createNativeQuery(
@@ -88,7 +85,6 @@ public class SoftDeleteRepositoryJpaImpl implements SoftDeleteRepository {
     }
 
     //окончательное удаление
-
     @Override
     public int purgeUsersDeletedBefore(LocalDateTime cutoff) {
         String expired = "SELECT user_id FROM users WHERE deleted_at < :cutoff";

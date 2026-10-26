@@ -114,8 +114,8 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public void deleteUser(Long id) {
-        softDeleteService.deleteUser(id);
+    public void deleteUser(Long id, Long performedById) {
+        softDeleteService.deleteUser(id, performedById);
         logger.info("User deleted: id={}", id);
     }
 

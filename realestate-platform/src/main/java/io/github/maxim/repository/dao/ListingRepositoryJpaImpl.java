@@ -17,7 +17,6 @@ import java.util.Optional;
 @Repository
 public class ListingRepositoryJpaImpl extends AbstractDao<Listing, Long>  implements ListingRepository {
 
-
     public ListingRepositoryJpaImpl() {
         super(Listing.class);
     }

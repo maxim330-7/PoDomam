@@ -40,6 +40,13 @@ public class ListingStatsServiceImpl implements ListingStatsService {
     }
 
     @Override
+    @Transactional
+    public Long getViews(Long listingId){
+        ListingStatsDto dto = getStats(listingId);
+        return dto.getViews();
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public List<ListingStatsDto> getAllStats() {
         List<ListingStatsDto> stats = dao.findAll().stream().map(mapping::toDto).toList();
