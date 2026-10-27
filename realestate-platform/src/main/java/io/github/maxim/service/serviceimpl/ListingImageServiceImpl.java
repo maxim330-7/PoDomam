@@ -75,14 +75,6 @@ public class ListingImageServiceImpl implements ListingImageService {
 
     @Override
     @Transactional
-    public List<ListingImageDto> getAllImages() {
-        List<ListingImageDto> images = dao.findAll().stream().map(mapping::toDto).toList();
-        logger.debug("Fetched {} images (all)", images.size());
-        return images;
-    }
-
-    @Override
-    @Transactional
     public List<ListingImageDto> getImagesByListing(Long listingId) {
         List<ListingImageDto> images = dao.findByListingId(listingId).stream().map(mapping::toDto).toList();
         logger.debug("Fetched {} images for listing: listingId={}", images.size(), listingId);

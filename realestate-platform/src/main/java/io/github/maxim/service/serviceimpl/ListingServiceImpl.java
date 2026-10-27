@@ -111,11 +111,18 @@ public class ListingServiceImpl implements ListingService {
 
     @Override
     @Transactional
-    public List<ListingDto> getAllListings() {
-        List<ListingDto> listings = dao.findAll().stream().map(mapping::toDto).toList();
-        listingStatsRepository.incrementImpressions(
-                listings.stream().map(ListingDto::getListingId).toList());
-        return listings;
+    public List<ListingDto> getAllListings(String viewerEmail) {
+        boolean staff = viewerEmail != null && userRepository.findByEmail(viewerEmail)
+                .map(user -> user.getRole() == io.github.maxim.enums.RoleType.ADMIN
+                        || user.getRole() == io.github.maxim.enums.RoleType.MODERATOR)
+                .orElse(false);
+        List<Listing> found = staff ? dao.findAll() : dao.findPublicListings();
+        List<ListingDto> result = found.stream().map(mapping::toDto).toList();
+        if (!staff) {
+            listingStatsRepository.incrementImpressions(
+                    found.stream().map(Listing::getListingId).toList());
+        }
+        return result;
     }
 
     @Override
@@ -141,6 +148,9 @@ public class ListingServiceImpl implements ListingService {
         Objects.requireNonNull(dto.getStatus(), "status must not be null");
 
         Listing listing = getOrThrow(id);
+        if (listing.getDeletedAt() != null) {
+            throw new IllegalArgumentException("Deleted listing must be restored before changing its status");
+        }
         User actor = userRepository.findByEmail(actorEmail)
                 .orElseThrow(() -> new NoSuchElementException("User not found"));
 
@@ -172,16 +182,34 @@ public class ListingServiceImpl implements ListingService {
 
     @Override
     @Transactional(readOnly = true)
-    public ListingDto getListingWithBuilding(Long id) {
-        return dao.findByIdWithBuilding(id)
-                .map(mapping::toDto)
+    public ListingDto getListingWithBuilding(Long id, String viewerEmail) {
+        Listing listing = dao.findByIdWithBuilding(id)
                 .orElseThrow(() -> new NoSuchElementException("Listing not found: id=" + id));
+        boolean staff = viewerEmail != null && userRepository.findByEmail(viewerEmail)
+                .map(user -> user.getRole() == io.github.maxim.enums.RoleType.ADMIN
+                        || user.getRole() == io.github.maxim.enums.RoleType.MODERATOR)
+                .orElse(false);
+        if (!staff && (listing.getStatus() != ListingStatusType.ACTIVE || listing.getDeletedAt() != null
+                || listing.getSeller().isBlocked() || listing.getSeller().getDeletedAt() != null)) {
+            throw new org.springframework.security.access.AccessDeniedException("Listing is not public");
+        }
+        if (viewerEmail == null || !viewerEmail.equals(listing.getSeller().getEmail())) {
+            listingStatsRepository.incrementViews(id);
+        }
+        ListingDto result = mapping.toDto(listing);
+        result.setFavorite(favoriteRepository.existsById(id, viewerEmail));
+        return result;
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<ListingDto> getListingsByPriceRange(BigDecimal min, BigDecimal max) {
-        return dao.findByPriceBetween(min, max).stream().map(mapping::toDto).toList();
+        if (min == null || max == null || min.compareTo(max) > 0) {
+            throw new IllegalArgumentException("Invalid price range");
+        }
+        List<Listing> found = dao.findPublicByPriceBetween(min, max);
+        listingStatsRepository.incrementImpressions(found.stream().map(Listing::getListingId).toList());
+        return found.stream().map(mapping::toDto).toList();
     }
 
     private Listing getOrThrow(Long id) {

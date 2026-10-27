@@ -7,5 +7,4 @@ public interface UserModerationLogService {
     UserModerationLogDto create(UserModerationLogDto dto);
     UserModerationLogDto getUserModerationLog(Long id);
     List<UserModerationLogDto> getAllLogs();
-    void deleteLog(Long id);
 }

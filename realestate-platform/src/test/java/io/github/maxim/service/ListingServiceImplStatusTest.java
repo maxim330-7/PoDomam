@@ -101,15 +101,15 @@ class ListingServiceImplStatusTest {
     }
 
     @Test
-    void moderatorBlockWithoutComment_rejected() {
+    void moderatorCannotBlockListingEvenWhenProvidingReason() {
         User owner = user(1L, "o@t.com", RoleType.USER);
         User moderator = user(3L, "m@t.com", RoleType.MODERATOR);
         Listing l = listing(ListingStatusType.ACTIVE, owner);
         when(dao.findById(10L)).thenReturn(Optional.of(l));
         when(users.findByEmail("m@t.com")).thenReturn(Optional.of(moderator));
 
-        assertThrows(IllegalArgumentException.class, () ->
-                service.changeStatus(10L, request(ListingStatusType.BLOCKED, "  "), "m@t.com"));
+        assertThrows(AccessDeniedException.class, () ->
+                service.changeStatus(10L, request(ListingStatusType.BLOCKED, "reason"), "m@t.com"));
 
         assertEquals(ListingStatusType.ACTIVE, l.getStatus());
         verify(history, never()).save(any());

@@ -81,14 +81,6 @@ public class FavoriteServiceImpl implements FavoriteService {
 
     @Override
     @Transactional
-    public List<FavoriteDto> getFavoritesByListing(Long listingId) {
-        List<FavoriteDto> favorites = dao.findByListingId(listingId).stream().map(mapping::toDto).toList();
-        logger.debug("Fetched {} favorites for listing: listingId={}", favorites.size(), listingId);
-        return favorites;
-    }
-
-    @Override
-    @Transactional
     public void deleteFavorite(Long listingId, Long userId) {
         dao.deleteByListingIdAndUserId(listingId, userId);
         logger.info("Favorite deleted: listingId={}, userId={}", listingId, userId);

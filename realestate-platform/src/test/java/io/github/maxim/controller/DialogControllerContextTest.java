@@ -90,8 +90,8 @@ class DialogControllerContextTest {
     }
 
     @Test
-    void readAll_ShouldReturnJsonArrayWithStatus200() throws Exception {
-        mockMvc.perform(get("/api/dialogs")
+    void readOwnDialogs_ShouldReturnJsonArrayWithStatus200() throws Exception {
+        mockMvc.perform(get("/api/dialogs/user/{id}", buyerId)
                         .accept(MediaType.APPLICATION_JSON)
                         .with(user(buyerEmail).roles("USER")))
                 .andExpect(status().isOk())

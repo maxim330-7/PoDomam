@@ -13,6 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -47,6 +48,10 @@ public class AuthServiceImpl implements AuthService {
         } catch (BadCredentialsException e) {
             logger.warn("Failed login attempt for email={}", authRequest.getName());
             return new ResponseEntity<>(new AppError(HttpStatus.UNAUTHORIZED.value(), "Неверный логин или пароль"),
+                    HttpStatus.UNAUTHORIZED);
+        } catch (DisabledException e) {
+            logger.warn("Login rejected for disabled account: email={}", authRequest.getName());
+            return new ResponseEntity<>(new AppError(HttpStatus.UNAUTHORIZED.value(), "Аккаунт удалён"),
                     HttpStatus.UNAUTHORIZED);
         }
         UserDetails userDetails = userDetailsService.loadUserByUsername(authRequest.getName());

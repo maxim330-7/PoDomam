@@ -3,11 +3,16 @@ package io.github.maxim.controller;
 import io.github.maxim.config.TestJpaConfig;
 import io.github.maxim.config.WebConfig;
 import io.github.maxim.repository.BuildingRepository;
+import io.github.maxim.repository.ListingRepository;
 import io.github.maxim.repository.UserRepository;
 import io.github.maxim.entity.Building;
+import io.github.maxim.entity.Listing;
 import io.github.maxim.entity.User;
 import io.github.maxim.enums.ElevatorType;
+import io.github.maxim.enums.ListingStatusType;
 import io.github.maxim.enums.ParkingType;
+import io.github.maxim.enums.PropertyType;
+import io.github.maxim.enums.RenovationType;
 import io.github.maxim.enums.RoleType;
 import io.github.maxim.enums.WallMaterialType;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,6 +31,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.context.WebApplicationContext;
 
 import java.time.LocalDateTime;
+import java.math.BigDecimal;
 import java.util.UUID;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -48,10 +54,12 @@ class ListingControllerContextTest {
 
     @Autowired
     private BuildingRepository buildingRepository;
+    @Autowired private ListingRepository listingRepository;
 
     private MockMvc mockMvc;
     private Long sellerId;
     private Long buildingId;
+    private Long ownListingId;
     private String sellerEmail;
 
     @Autowired
@@ -89,6 +97,20 @@ class ListingControllerContextTest {
             b.setCreatedAt(LocalDateTime.now());
             buildingId = buildingRepository.save(b).getBuildingId();
 
+            Listing ownListing = new Listing();
+            ownListing.setSeller(userRepository.findById(sellerId).orElseThrow());
+            ownListing.setBuilding(buildingRepository.findById(buildingId).orElseThrow());
+            ownListing.setTitle("Owner draft");
+            ownListing.setPrice(new BigDecimal("10000"));
+            ownListing.setTotalArea(new BigDecimal("40"));
+            ownListing.setIsPrimaryMarket(false);
+            ownListing.setIsRent(false);
+            ownListing.setRenovation(RenovationType.NONE);
+            ownListing.setPropertyType(PropertyType.APARTMENT);
+            ownListing.setStatus(ListingStatusType.DRAFT);
+            ownListing.setCreatedAt(LocalDateTime.now());
+            ownListingId = listingRepository.save(ownListing).getListingId();
+
             return null;
         });
     }
@@ -100,6 +122,35 @@ class ListingControllerContextTest {
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(jsonPath("$").isArray());
+    }
+
+    @Test
+    void ownerCanReadOwnListingInDraftStatus() throws Exception {
+        mockMvc.perform(get("/api/listings/{id}", ownListingId)
+                        .accept(MediaType.APPLICATION_JSON)
+                        .with(user(sellerEmail).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.listingId").value(ownListingId))
+                .andExpect(jsonPath("$.status").value("DRAFT"));
+    }
+
+    @Test
+    void ownerCanReadOwnSoftDeletedListing() throws Exception {
+        TransactionTemplate tx = new TransactionTemplate(transactionManager);
+        tx.execute(status -> {
+            Listing listing = listingRepository.findById(ownListingId).orElseThrow();
+            listing.setStatus(ListingStatusType.HIDDEN);
+            listing.setDeletedAt(LocalDateTime.now());
+            listingRepository.save(listing);
+            return null;
+        });
+
+        mockMvc.perform(get("/api/listings/{id}", ownListingId)
+                        .accept(MediaType.APPLICATION_JSON)
+                        .with(user(sellerEmail).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.listingId").value(ownListingId))
+                .andExpect(jsonPath("$.status").value("HIDDEN"));
     }
 
     @Test

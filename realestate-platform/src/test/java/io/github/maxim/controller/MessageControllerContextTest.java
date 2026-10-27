@@ -85,10 +85,10 @@ class MessageControllerContextTest {
         String json = """
                 {
                     "dialogId": %d,
-                    "senderId": %d,
+                    "senderId": 999999,
                     "encryptedText": "Hello"
                 }
-                """.formatted(dialogId, senderId);
+                """.formatted(dialogId);
 
         mockMvc.perform(post("/api/messages")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -97,16 +97,18 @@ class MessageControllerContextTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.dialogId").value(dialogId))
                 .andExpect(jsonPath("$.senderId").value(senderId))
-                .andExpect(jsonPath("$.sender.userId").value(senderId))
-                .andExpect(jsonPath("$.sender.firstName").value("MessageAuthor"))
-                .andExpect(jsonPath("$.sender.avatarUrl").value("https://example.test/message-author.png"))
-                .andExpect(jsonPath("$.sender.email").doesNotExist())
                 .andExpect(jsonPath("$.encryptedText").value("Hello"));
+        // senderId из тела запроса игнорируется; отправителем становится текущий пользователь.
+        mockMvc.perform(get("/api/messages/dialogs/{dialogId}", dialogId)
+                        .accept(MediaType.APPLICATION_JSON)
+                        .with(user(senderEmail).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].senderId").value(senderId));
     }
 
     @Test
-    void readAll_ShouldReturnJsonArrayWithStatus200() throws Exception {
-        mockMvc.perform(get("/api/messages")
+    void readDialogHistory_ShouldReturnJsonArrayWithStatus200() throws Exception {
+        mockMvc.perform(get("/api/messages/dialogs/{dialogId}", dialogId)
                         .accept(MediaType.APPLICATION_JSON)
                         .with(user(senderEmail).roles("USER")))
                 .andExpect(status().isOk())

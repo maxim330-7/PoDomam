@@ -15,6 +15,7 @@ public interface ListingMapper {
         dto.setListingId(e.getListingId());
         dto.setSellerId(e.getSeller() != null ?
                 e.getSeller().getUserId() : null);
+        dto.setSeller(PublicUserMapper.toDto(e.getSeller()));
         dto.setBuildingId(e.getBuilding() != null ?
                 e.getBuilding().getBuildingId() : null);
         dto.setTitle(e.getTitle());

@@ -25,16 +25,16 @@ public class SoftDeleteRepositoryJpaImpl implements SoftDeleteRepository {
     }
 
     @Override
-    public int softDeleteListingsBySeller(Long sellerId, LocalDateTime at) {
+    public int hideActiveListingsBySeller(Long sellerId) {
         return em.createNativeQuery(
-                        "UPDATE listings SET deleted_at = :at WHERE seller_id = :id AND deleted_at IS NULL")
-                .setParameter("at", at).setParameter("id", sellerId).executeUpdate();
+                        "UPDATE listings SET status_id = 4 WHERE seller_id = :id AND status_id = 3")
+                .setParameter("id", sellerId).executeUpdate();
     }
 
     @Override
     public int softDeleteListing(Long listingId, LocalDateTime at) {
         return em.createNativeQuery(
-                        "UPDATE listings SET deleted_at = :at WHERE listing_id = :id AND deleted_at IS NULL")
+                        "UPDATE listings SET deleted_at = :at, status_id = 4 WHERE listing_id = :id AND deleted_at IS NULL")
                 .setParameter("at", at).setParameter("id", listingId).executeUpdate();
     }
 
@@ -65,19 +65,11 @@ public class SoftDeleteRepositoryJpaImpl implements SoftDeleteRepository {
                 .setParameter("id", userId).setParameter("ts", deletedAt).executeUpdate();
     }
 
-    /** Возвращает только те объявления, что были удалены вместе с пользователем (тот же timestamp). */
-    @Override
-    public int restoreListingsBySeller(Long sellerId, LocalDateTime deletedAt) {
-        return em.createNativeQuery(
-                        "UPDATE listings SET deleted_at = NULL WHERE seller_id = :id AND deleted_at = :ts")
-                .setParameter("id", sellerId).setParameter("ts", deletedAt).executeUpdate();
-    }
-
     /** Не восстанавливает объявление, если его продавец сам удалён. */
     @Override
     public int restoreListing(Long listingId) {
         return em.createNativeQuery("""
-                        UPDATE listings SET deleted_at = NULL
+                        UPDATE listings SET deleted_at = NULL, status_id = 1
                          WHERE listing_id = :id AND deleted_at IS NOT NULL
                            AND seller_id IN (SELECT user_id FROM users WHERE deleted_at IS NULL)
                         """)
@@ -100,8 +92,8 @@ public class SoftDeleteRepositoryJpaImpl implements SoftDeleteRepository {
     @Override
     public int purgeListingsDeletedBefore(LocalDateTime cutoff) {
         exec("DELETE FROM dialogs WHERE listing_id IN "
-                + "(SELECT listing_id FROM listings WHERE deleted_at < :cutoff)", cutoff);
-        return exec("DELETE FROM listings WHERE deleted_at < :cutoff", cutoff);
+                + "(SELECT listing_id FROM listings WHERE deleted_at < :cutoff AND status_id = 4)", cutoff);
+        return exec("DELETE FROM listings WHERE deleted_at < :cutoff AND status_id = 4", cutoff);
     }
 
     private int exec(String sql, LocalDateTime cutoff) {

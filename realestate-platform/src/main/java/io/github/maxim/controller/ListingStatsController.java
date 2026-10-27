@@ -23,22 +23,32 @@ public class ListingStatsController {
     }
 
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public List<ListingStatsDto> readAll() {
         return service.getAllStats();
     }
 
     @GetMapping("/{listingId}")
+    @PreAuthorize("@authorization.canReadListingStats(#p0, authentication.name)")
     public ListingStatsDto read(@PathVariable Long listingId) {
         return service.getStats(listingId);
     }
 
     @GetMapping("/{listingId}/ctr")
+    @PreAuthorize("@authorization.canReadListingStats(#p0, authentication.name)")
     public double getCTR(@PathVariable Long listingId){
         return service.getCTR(listingId);
     }
 
     @GetMapping("/{listingId}/views")
+    @PreAuthorize("@authorization.canReadPublicListing(#p0, authentication.name)")
     public double getViews(@PathVariable Long listingId){
         return service.getViews(listingId);
+    }
+
+    @GetMapping("/{listingId}/responses")
+    @PreAuthorize("@authorization.canReadListingStats(#p0, authentication.name)")
+    public long getResponses(@PathVariable Long listingId) {
+        return service.getResponses(listingId);
     }
 }

@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 
 import java.util.List;
 
@@ -30,28 +31,34 @@ public class MessageController {
     }
 
     @PostMapping
-    public MessageDto create(@Valid @RequestBody CreateMessageDto dto) {
-        return service.create(dto);
+    @PreAuthorize("@authorization.canSendMessage(#p0.dialogId, authentication.name)")
+    public MessageDto create(@Valid @RequestBody CreateMessageDto dto, Authentication authentication) {
+        return service.create(dto, authentication.getName());
     }
 
     @GetMapping("/{id}")
-    public MessageDto read(@PathVariable Long id) {
-        return service.getMessage(id);
+    @PreAuthorize("@authorization.canReadMessage(#p0, authentication.name)")
+    public MessageDto read(@PathVariable Long id, Authentication authentication) {
+        return service.getMessage(id, authentication.getName());
     }
 
     @GetMapping("/dialogs/{dialogId}")
-    public List<MessageDto> readByDialog(@PathVariable Long dialogId) {
-        return service.getMessagesByDialog(dialogId);
+    @PreAuthorize("@authorization.canReadMessagesInDialog(#p0, authentication.name)")
+    public List<MessageDto> readByDialog(@PathVariable Long dialogId, Authentication authentication) {
+        return service.getMessagesByDialog(dialogId, authentication.getName());
     }
 
     @PutMapping("/{id}")
-    public MessageDto update(@PathVariable Long id, @Valid @RequestBody UpdateMessageDto dto) {
-        return service.update(id, dto);
+    @PreAuthorize("@authorization.canEditMessage(#p0, authentication.name)")
+    public MessageDto update(@PathVariable Long id, @Valid @RequestBody UpdateMessageDto dto,
+                             Authentication authentication) {
+        return service.update(id, dto, authentication.getName());
     }
 
     @DeleteMapping("/{id}")
-    public String delete(@PathVariable Long id) {
-        service.deleteMessage(id);
+    @PreAuthorize("@authorization.canDeleteMessage(#p0, authentication.name)")
+    public String delete(@PathVariable Long id, Authentication authentication) {
+        service.deleteMessage(id, authentication.getName());
         return "Deleted id = " + id;
     }
 }

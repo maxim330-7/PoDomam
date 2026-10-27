@@ -13,15 +13,7 @@ public interface UserMapper {
     UserDto toDto(User user);
 
     default PublicUserDto toPublicUserDto(User user) {
-        if (user == null) return null;
-        return new PublicUserDto(
-                user.getUserId(),
-                user.getFirstName(),
-                user.getLastName(),
-                user.getMiddleName(),
-                user.getLogin(),
-                user.getAvatarUrl(),
-                user.getCreatedAt());
+        return PublicUserMapper.toDto(user);
     }
 
     default User toEntity(CreateUserDto dto) {

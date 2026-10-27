@@ -8,6 +8,7 @@ import io.github.maxim.repository.DialogRepository;
 import io.github.maxim.repository.ListingImageRepository;
 import io.github.maxim.repository.ListingRepository;
 import io.github.maxim.repository.MessageRepository;
+import io.github.maxim.repository.ListingStatusHistoryRepository;
 import io.github.maxim.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -30,6 +31,7 @@ class AuthorizationServiceTest {
     @Mock private DialogRepository dialogs;
     @Mock private MessageRepository messages;
     @Mock private BlockedUserRepository blocks;
+    @Mock private ListingStatusHistoryRepository history;
 
     private AuthorizationService authorization;
     private User buyer;
@@ -38,7 +40,7 @@ class AuthorizationServiceTest {
 
     @BeforeEach
     void setUp() {
-        authorization = new AuthorizationService(users, listings, images, dialogs, messages, blocks);
+        authorization = new AuthorizationService(users, listings, images, dialogs, messages, blocks, history);
         buyer = new User();
         buyer.setUserId(1L);
         buyer.setEmail("buyer@example.com");
@@ -48,6 +50,7 @@ class AuthorizationServiceTest {
         listing = new Listing();
         listing.setListingId(3L);
         listing.setSeller(seller);
+        listing.setStatus(io.github.maxim.enums.ListingStatusType.ACTIVE);
         lenient().when(users.findByEmail(buyer.getEmail())).thenReturn(Optional.of(buyer));
         lenient().when(listings.findById(3L)).thenReturn(Optional.of(listing));
     }
@@ -62,6 +65,7 @@ class AuthorizationServiceTest {
 
     @Test
     void canCreateDialog_shouldDenyWhenSellerBlockedBuyer() {
+        when(blocks.findByBlockedByUserIdAndBlockedUserId(1L, 2L)).thenReturn(Optional.empty());
         when(blocks.findByBlockedByUserIdAndBlockedUserId(2L, 1L))
                 .thenReturn(Optional.of(new BlockedUser()));
 
@@ -70,7 +74,6 @@ class AuthorizationServiceTest {
 
     @Test
     void canCreateDialog_shouldDenyWhenBuyerBlockedSeller() {
-        when(blocks.findByBlockedByUserIdAndBlockedUserId(2L, 1L)).thenReturn(Optional.empty());
         when(blocks.findByBlockedByUserIdAndBlockedUserId(1L, 2L))
                 .thenReturn(Optional.of(new BlockedUser()));
 

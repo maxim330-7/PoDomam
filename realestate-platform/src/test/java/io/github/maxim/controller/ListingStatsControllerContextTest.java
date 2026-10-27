@@ -4,9 +4,11 @@ import io.github.maxim.config.TestJpaConfig;
 import io.github.maxim.config.WebConfig;
 import io.github.maxim.repository.BuildingRepository;
 import io.github.maxim.repository.ListingRepository;
+import io.github.maxim.repository.ListingStatsRepository;
 import io.github.maxim.repository.UserRepository;
 import io.github.maxim.entity.Building;
 import io.github.maxim.entity.Listing;
+import io.github.maxim.entity.ListingStats;
 import io.github.maxim.entity.User;
 import io.github.maxim.enums.ElevatorType;
 import io.github.maxim.enums.ListingStatusType;
@@ -50,6 +52,7 @@ class ListingStatsControllerContextTest {
     @Autowired private UserRepository userRepository;
     @Autowired private BuildingRepository buildingRepository;
     @Autowired private ListingRepository listingRepository;
+    @Autowired private ListingStatsRepository listingStatsRepository;
     @Autowired private PlatformTransactionManager transactionManager;
 
     private MockMvc mockMvc;
@@ -92,6 +95,13 @@ class ListingStatsControllerContextTest {
             listing.setCreatedAt(LocalDateTime.now());
             listingId = listingRepository.save(listing).getListingId();
 
+            ListingStats stats = new ListingStats();
+            stats.setListing(listing);
+            stats.setImpressions(0L);
+            stats.setViews(0L);
+            stats.setUpdatedAt(LocalDateTime.now());
+            listingStatsRepository.save(stats);
+
             return null;
         });
     }
@@ -108,20 +118,21 @@ class ListingStatsControllerContextTest {
     }
 
     @Test
-    void create_ShouldReturnCreatedStats() throws Exception {
-        String json = """
-                {
-                    "listingId": %d
-                }
-                """.formatted(listingId);
-
-        mockMvc.perform(post("/api/stats")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(json)
+    void ownerCanReadOwnStats() throws Exception {
+        mockMvc.perform(get("/api/stats/{listingId}", listingId)
+                        .accept(MediaType.APPLICATION_JSON)
                         .with(user(sellerEmail).roles("USER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.listingId").value(listingId))
                 .andExpect(jsonPath("$.impressions").value(0));
+    }
+
+    @Test
+    void ownerCanReadResponsesCount() throws Exception {
+        mockMvc.perform(get("/api/stats/{listingId}/responses", listingId)
+                        .with(user(sellerEmail).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(content().string("0"));
     }
 
     @Test

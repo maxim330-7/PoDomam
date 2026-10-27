@@ -66,14 +66,6 @@ public class FavoriteRepositoryJpaImpl
     }
 
     @Override
-    public List<Favorite> findByListingId(Long listingId) {
-        return entityManager
-                .createQuery("SELECT f FROM Favorite f WHERE f.listing.listingId = :listingId", Favorite.class)
-                .setParameter("listingId", listingId)
-                .getResultList();
-    }
-
-    @Override
     public void deleteByListingIdAndUserId(Long listingId, Long userId) {
         entityManager.createQuery("DELETE FROM Favorite f WHERE f.listing.listingId = :listingId AND f.user.userId = :userId")
                 .setParameter("listingId", listingId)

@@ -30,31 +30,31 @@ public class ListingImageController {
     }
 
     @PostMapping
+    @PreAuthorize("@authorization.isListingOwner(#p0.listingId, authentication.name) and @authorization.isAccountWritable(authentication.name)")
     public ListingImageDto create(@Valid @RequestBody CreateListingImageDto dto) {
         return service.create(dto);
     }
 
-    @GetMapping
-    public List<ListingImageDto> readAll() {
-        return service.getAllImages();
-    }
-
     @GetMapping("/{id}")
+    @PreAuthorize("@authorization.canReadImage(#p0, authentication.name)")
     public ListingImageDto read(@PathVariable Long id) {
         return service.getImage(id);
     }
 
     @GetMapping("/listings/{listingId}")
+    @PreAuthorize("@authorization.canReadPublicListing(#p0, authentication.name)")
     public List<ListingImageDto> readByListing(@PathVariable Long listingId) {
         return service.getImagesByListing(listingId);
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("@authorization.canManageListingImage(#p0, authentication.name) and @authorization.isAccountWritable(authentication.name)")
     public ListingImageDto update(@PathVariable Long id, @RequestBody UpdateListingImageDto dto) {
         return service.update(id, dto);
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("@authorization.canManageListingImage(#p0, authentication.name) and @authorization.isAccountWritable(authentication.name)")
     public String delete(@PathVariable Long id) {
         service.deleteImage(id);
         return "Deleted id = " + id;

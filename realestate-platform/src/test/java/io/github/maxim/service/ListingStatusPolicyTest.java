@@ -23,13 +23,15 @@ class ListingStatusPolicyTest {
             "USER,true,BLOCKED,MODERATION,false",
             "MODERATOR,false,MODERATION,ACTIVE,true",
             "MODERATOR,false,MODERATION,DRAFT,true",
-            "MODERATOR,false,ACTIVE,BLOCKED,true",
-            "MODERATOR,false,BLOCKED,MODERATION,true",
+            "MODERATOR,false,ACTIVE,BLOCKED,false",
+            "MODERATOR,false,BLOCKED,MODERATION,false",
             "MODERATOR,false,DRAFT,ACTIVE,false",
             "MODERATOR,false,BLOCKED,ACTIVE,false",
             "ADMIN,true,DRAFT,MODERATION,true",
             "ADMIN,false,DRAFT,MODERATION,false",
             "ADMIN,false,HIDDEN,BLOCKED,true",
+            "ADMIN,false,MODERATION,BLOCKED,true",
+            "ADMIN,false,BLOCKED,MODERATION,true",
     })
     void isAllowed(RoleType role, boolean owner,
                    ListingStatusType from, ListingStatusType to, boolean expected) {

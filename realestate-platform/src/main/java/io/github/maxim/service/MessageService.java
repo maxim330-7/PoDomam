@@ -6,9 +6,9 @@ import io.github.maxim.dto.UpdateMessageDto;
 import java.util.List;
 
 public interface MessageService {
-    MessageDto create(CreateMessageDto dto);
-    MessageDto getMessage(Long id);
-    List<MessageDto> getMessagesByDialog(Long dialogId);
-    MessageDto update(Long id, UpdateMessageDto dto);
-    void deleteMessage(Long id);
+    MessageDto create(CreateMessageDto dto, String actorEmail);
+    MessageDto getMessage(Long id, String actorEmail);
+    List<MessageDto> getMessagesByDialog(Long dialogId, String actorEmail);
+    MessageDto update(Long id, UpdateMessageDto dto, String actorEmail);
+    void deleteMessage(Long id, String actorEmail);
 }

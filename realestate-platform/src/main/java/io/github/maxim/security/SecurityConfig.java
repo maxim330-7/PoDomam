@@ -42,7 +42,9 @@ public class SecurityConfig {
                                 "/api/listings/**",
                                 "/api/buildings/**",
                                 "/api/images/**",
-                                "/api/business-profiles/**").permitAll()
+                                "/api/business-profiles/**",
+                                "/api/stats/*/views",
+                                "/api/favorites/listings/*/count").permitAll()
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(e -> e

@@ -83,10 +83,4 @@ public class UserModerationLogServiceImpl implements UserModerationLogService {
         return logs;
     }
 
-    @Override
-    @Transactional
-    public void deleteLog(Long id) {
-        dao.deleteById(id);
-        logger.info("Moderation log deleted: id={}", id);
-    }
 }

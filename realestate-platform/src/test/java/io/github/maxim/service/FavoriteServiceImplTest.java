@@ -15,10 +15,12 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.slf4j.Logger;
 
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
@@ -32,6 +34,7 @@ class FavoriteServiceImplTest {
     @Mock private FavoriteMapper favoriteMapper;
     @Mock private ListingRepository listingRepository;
     @Mock private UserRepository userRepository;
+    @Mock private Logger logger;
 
     @InjectMocks
     private FavoriteServiceImpl favoriteService;
@@ -78,5 +81,40 @@ class FavoriteServiceImplTest {
         assertNotNull(saved.getCreatedAt(), "createdAt должен быть установлен");
 
         verify(favoriteMapper, never()).toEntity(any());
+    }
+
+    @Test
+    void getAllFavorites_usesAllFavoritesQueryAndMapsRows() {
+        Favorite favorite = new Favorite();
+        FavoriteDto dto = new FavoriteDto();
+        when(favoriteRepository.findAll()).thenReturn(java.util.List.of(favorite));
+        when(favoriteMapper.toDto(favorite)).thenReturn(dto);
+        assertEquals(java.util.List.of(dto), favoriteService.getAllFavorites());
+        verify(favoriteRepository).findAll();
+        verify(favoriteMapper).toDto(favorite);
+    }
+
+    @Test
+    void getFavoritesByUser_usesUserSpecificRepositoryQuery() {
+        Favorite favorite = new Favorite();
+        FavoriteDto dto = new FavoriteDto();
+        when(favoriteRepository.findByUserId(12L)).thenReturn(java.util.List.of(favorite));
+        when(favoriteMapper.toDto(favorite)).thenReturn(dto);
+        assertEquals(java.util.List.of(dto), favoriteService.getFavoritesByUser(12L));
+        verify(favoriteRepository).findByUserId(12L);
+        verify(favoriteMapper).toDto(favorite);
+    }
+
+    @Test
+    void deleteFavorite_deletesByListingAndUserIds() {
+        favoriteService.deleteFavorite(3L, 12L);
+        verify(favoriteRepository).deleteByListingIdAndUserId(3L, 12L);
+    }
+
+    @Test
+    void getFavoriteCount_usesListingCountQuery() {
+        when(favoriteRepository.countByListingId(3L)).thenReturn(7L);
+        assertEquals(7L, favoriteService.getFavoriteCount(3L));
+        verify(favoriteRepository).countByListingId(3L);
     }
 }

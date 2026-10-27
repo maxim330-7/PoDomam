@@ -73,11 +73,12 @@ class UserControllerContextTest {
                     "lastName": "Sidorov",
                     "login": "sidorov99_test",
                     "email": "sidorov_test@example.com",
-                    "password": "qwerty123"
+                    "password": "qwerty123",
+                    "confirmPassword": "qwerty123"
                 }
                 """;
 
-        mockMvc.perform(post("/api/users")
+        mockMvc.perform(post("/api/auth/registration")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isOk())

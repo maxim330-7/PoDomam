@@ -13,7 +13,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/status-history")
-@PreAuthorize("hasAnyRole('ADMIN', 'MODERATOR')")
 public class ListingStatusHistoryController {
 
     private final ListingStatusHistoryService service;
@@ -24,16 +23,19 @@ public class ListingStatusHistoryController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'MODERATOR')")
     public List<ListingStatusHistoryDto> readAll() {
         return service.getAllEntries();
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("@authorization.canReadStatusHistoryEntry(#p0, authentication.name)")
     public ListingStatusHistoryDto read(@PathVariable Long id) {
         return service.getEntry(id);
     }
 
     @GetMapping("/listings/{listingId}")
+    @PreAuthorize("@authorization.canReadListingStatusHistory(#p0, authentication.name)")
     public List<ListingStatusHistoryDto> readByListing(@PathVariable Long listingId) {
         return service.getByListing(listingId);
     }

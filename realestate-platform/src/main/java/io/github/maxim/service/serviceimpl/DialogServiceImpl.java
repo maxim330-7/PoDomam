@@ -11,6 +11,8 @@ import io.github.maxim.dto.mapper.DialogMapper;
 import io.github.maxim.entity.Dialog;
 import io.github.maxim.entity.User;
 import io.github.maxim.service.DialogService;
+import io.github.maxim.security.AuthorizationService;
+import org.springframework.security.access.AccessDeniedException;
 import org.slf4j.Logger;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,27 +31,29 @@ public class DialogServiceImpl implements DialogService {
     private final UserRepository userRepository;
     private final ListingRepository listingRepository;
     private final Logger logger;
+    private final AuthorizationService authorization;
 
     @Autowired
     public DialogServiceImpl(DialogRepository dao, DialogMapper mapping,
                              UserRepository userRepository, ListingRepository listingRepository,
-                             Logger logger) {
+                             Logger logger, AuthorizationService authorization) {
         this.dao = dao;
         this.mapping = mapping;
         this.userRepository = userRepository;
         this.listingRepository = listingRepository;
         this.logger = logger;
+        this.authorization = authorization;
     }
 
     @Override
     @Transactional
-    public DialogDto create(CreateDialogDto dto) {
+    public DialogDto create(CreateDialogDto dto, String actorEmail) {
         validate(dto);
 
-        User buyer = userRepository.findById(dto.getBuyerId())
+        User buyer = userRepository.findByEmail(actorEmail)
                 .orElseThrow(() -> {
-                    logger.warn("Buyer not found for dialog creation: buyerId={}", dto.getBuyerId());
-                    return new NoSuchElementException("Buyer not found: id=" + dto.getBuyerId());
+                    logger.warn("Buyer not found for dialog creation: email={}", actorEmail);
+                    return new NoSuchElementException("Buyer not found");
                 });
 
         Listing listing = null;
@@ -59,16 +63,18 @@ public class DialogServiceImpl implements DialogService {
                         logger.warn("Listing not found for dialog creation: listingId={}", dto.getListingId());
                         return new NoSuchElementException("Listing not found: id=" + dto.getListingId());
                     });
-            if (buyer.getUserId().equals(listing.getSeller().getUserId())) {
-                logger.warn("Buyer cannot be seller: userId={}, listingId={}",
+            if (!authorization.canCreateDialog(buyer.getUserId(), listing.getListingId(), actorEmail)) {
+                logger.warn("Dialog creation denied: buyerId={}, listingId={}",
                         buyer.getUserId(), listing.getListingId());
-                throw new IllegalArgumentException("Buyer cannot be the seller of the listing");
+                throw new AccessDeniedException("Dialog cannot be created for this listing");
             }
+        } else if (buyer.getDeletedAt() != null) {
+            throw new AccessDeniedException("Deleted accounts cannot create dialogs");
         }
 
         Optional<Dialog> existing = listing == null
-                ? dao.findSupportDialogByBuyerId(dto.getBuyerId())
-                : dao.findByListingIdAndBuyerId(dto.getListingId(), dto.getBuyerId());
+                ? dao.findSupportDialogByBuyerId(buyer.getUserId())
+                : dao.findByListingIdAndBuyerId(dto.getListingId(), buyer.getUserId());
         if (existing.isPresent()) {
             logger.info("Existing dialog returned: dialogId={}, listingId={}, buyerId={}",
                     existing.get().getDialogId(), dto.getListingId(), dto.getBuyerId());
@@ -78,6 +84,7 @@ public class DialogServiceImpl implements DialogService {
         Dialog entity = new Dialog();
         entity.setBuyer(buyer);
         entity.setListing(listing);
+        entity.setAssignedAdmin(null);
         entity.setCreatedAt(LocalDateTime.now());
 
         Dialog saved = dao.save(entity);
@@ -88,7 +95,10 @@ public class DialogServiceImpl implements DialogService {
 
     @Override
     @Transactional
-    public DialogDto getDialog(Long id) {
+    public DialogDto getDialog(Long id, String actorEmail) {
+        if (!authorization.canReadDialog(id, actorEmail)) {
+            throw new AccessDeniedException("Only a dialog participant can read it");
+        }
         return dao.findById(id)
                 .map(mapping::toDto)
                 .orElseThrow(() -> {
@@ -99,7 +109,10 @@ public class DialogServiceImpl implements DialogService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<DialogDto> getAllSupportDialogs() {
+    public List<DialogDto> getAllSupportDialogs(String actorEmail) {
+        if (!authorization.isStaff(actorEmail)) {
+            throw new AccessDeniedException("Only support staff can read the support queue");
+        }
         List<DialogDto> dialogs = dao.findAllSupportDialogs().stream()
                 .map(mapping::toDto)
                 .toList();
@@ -109,7 +122,10 @@ public class DialogServiceImpl implements DialogService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<DialogDto> getDialogsForUser(Long id) {
+    public List<DialogDto> getDialogsForUser(Long id, String actorEmail) {
+        if (!authorization.isCurrentUser(id, actorEmail)) {
+            throw new AccessDeniedException("Users can only read their own dialogs");
+        }
         List<DialogDto> dialogs = dao.findAccessibleByUserId(id).stream().map(mapping::toDto).toList();
         logger.debug("Fetched {} dialogs for user: id={}", dialogs.size(), id);
         return dialogs;
@@ -117,29 +133,33 @@ public class DialogServiceImpl implements DialogService {
 
     @Override
     @Transactional
-    public DialogDto update(Long id, UpdateDialogDto dto) {
+    public DialogDto update(Long id, String actorEmail) {
+        if (!authorization.canClaimSupportDialog(id, actorEmail)) {
+            throw new AccessDeniedException("Only support staff can claim a free support dialog");
+        }
         Dialog existing = dao.findById(id)
                 .orElseThrow(() -> {
                     logger.warn("Dialog not found for update: id={}", id);
                     return new NoSuchElementException("Dialog not found: id=" + id);
                 });
 
-        if (dto.getAssignedAdminId() != null) {
-            User admin = userRepository.findById(dto.getAssignedAdminId())
-                    .orElseThrow(() -> {
-                        logger.warn("Admin not found for dialog assignment: adminId={}", dto.getAssignedAdminId());
-                        return new NoSuchElementException("User not found: id=" + dto.getAssignedAdminId());
-                    });
-            existing.setAssignedAdmin(admin);
-            logger.info("Admin assigned to dialog: dialogId={}, adminId={}", id, admin.getUserId());
+        User admin = userRepository.findByEmail(actorEmail)
+                .orElseThrow(() -> new NoSuchElementException("User not found"));
+        if (existing.getListing() != null || existing.getAssignedAdmin() != null) {
+            throw new AccessDeniedException("Only a free support dialog can be claimed");
         }
+        existing.setAssignedAdmin(admin);
+        logger.info("Support dialog claimed: dialogId={}, staffId={}", id, admin.getUserId());
 
         return mapping.toDto(dao.save(existing));
     }
 
     @Override
     @Transactional
-    public void deleteDialog(Long id) {
+    public void deleteDialog(Long id, String actorEmail) {
+        if (!authorization.canReadDialog(id, actorEmail)) {
+            throw new AccessDeniedException("Only a dialog participant can delete it");
+        }
         if (dao.findById(id).isEmpty()) {
             logger.warn("Dialog not found for deletion: id={}", id);
             throw new NoSuchElementException("Dialog not found: id=" + id);
@@ -149,9 +169,6 @@ public class DialogServiceImpl implements DialogService {
     }
 
     private void validate(CreateDialogDto dto) {
-        if (dto.getBuyerId() == null) {
-            logger.warn("Dialog validation failed: buyerId is required");
-            throw new IllegalArgumentException("buyerId is required");
-        }
+        if (dto == null) throw new IllegalArgumentException("Dialog request is required");
     }
 }

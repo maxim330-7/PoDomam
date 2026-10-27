@@ -56,8 +56,8 @@ public class SoftDeleteServiceImpl implements SoftDeleteService {
         logDto.setDescription("User deleted by administrator");
         moderationLogService.create(logDto);
 
-        int listings = repo.softDeleteListingsBySeller(userId, at);
-        logger.info("User soft-deleted: id={}, listings={}", userId, listings);
+        int listings = repo.hideActiveListingsBySeller(userId);
+        logger.info("User soft-deleted: id={}, hiddenActiveListings={}", userId, listings);
     }
 
     @Override
@@ -71,6 +71,13 @@ public class SoftDeleteServiceImpl implements SoftDeleteService {
 
     @Override
     @Transactional
+    public void hideActiveListingsBySeller(Long sellerId) {
+        int listings = repo.hideActiveListingsBySeller(sellerId);
+        logger.info("Active listings hidden for seller: sellerId={}, count={}", sellerId, listings);
+    }
+
+    @Override
+    @Transactional
     public void restoreUser(Long userId, Long performedById) {
         LocalDateTime deletedAt = repo.findUserDeletedAt(userId)
                 .orElseThrow(() -> new NoSuchElementException("Deleted user not found: id=" + userId));
@@ -79,13 +86,14 @@ public class SoftDeleteServiceImpl implements SoftDeleteService {
         UserModerationLogDto logDto = new UserModerationLogDto();
         logDto.setTargetUser(userId);
         logDto.setPerformedBy(performedById);
-        logDto.setEventType(UserEventType.DELETED);
-        logDto.setDescription("User deleted by administrator");
+        logDto.setEventType(UserEventType.RESTORED);
+        logDto.setDescription("User restored by administrator");
         moderationLogService.create(logDto);
 
-        repo.restoreUser(userId, deletedAt);
-        int listings = repo.restoreListingsBySeller(userId, deletedAt);
-        logger.info("User restored: id={}, listings={}", userId, listings);
+        if (repo.restoreUser(userId, deletedAt) == 0) {
+            throw new NoSuchElementException("Deleted user could not be restored: id=" + userId);
+        }
+        logger.info("User restored: id={}; listings remain hidden", userId);
     }
 
     @Override
@@ -98,7 +106,7 @@ public class SoftDeleteServiceImpl implements SoftDeleteService {
 
         boolean isAdmin = actor.getRole() == RoleType.ADMIN;
         boolean isOwner = actor.getUserId().equals(info.sellerId());
-        if (!isAdmin && !isOwner) {
+        if (!isAdmin && (!isOwner || actor.isBlocked() || actor.getDeletedAt() != null)) {
             throw new AccessDeniedException("Not allowed to restore this listing");
         }
         ensureRestorable(info.deletedAt());
@@ -119,7 +127,7 @@ public class SoftDeleteServiceImpl implements SoftDeleteService {
     }
 
     private void ensureRestorable(LocalDateTime deletedAt) {
-        if (deletedAt.isBefore(cutoff())) {
+        if (deletedAt == null || deletedAt.isBefore(cutoff())) {
             throw new NoSuchElementException("Retention period expired, restore is not possible");
         }
     }

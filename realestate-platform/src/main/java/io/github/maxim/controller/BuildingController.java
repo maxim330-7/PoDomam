@@ -6,6 +6,7 @@ import io.github.maxim.dto.UpdateBuildingDto;
 import io.github.maxim.service.BuildingService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -30,6 +31,7 @@ public class BuildingController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('USER') and @authorization.isAccountWritable(authentication.name)")
     public BuildingDto create(@Valid  @RequestBody CreateBuildingDto dto) {
         return service.create(dto);
     }
@@ -45,11 +47,13 @@ public class BuildingController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MODERATOR')")
     public BuildingDto update(@PathVariable Long id, @RequestBody UpdateBuildingDto dto) {
         return service.update(id, dto);
     }
 
     @DeleteMapping("/{id}")
+    @Secured("ROLE_ADMIN")
     public String delete(@PathVariable Long id) {
         service.deleteBuilding(id);
         return "Deleted id = " + id;

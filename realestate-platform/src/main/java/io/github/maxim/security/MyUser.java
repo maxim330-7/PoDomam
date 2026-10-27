@@ -32,7 +32,8 @@ public class MyUser implements UserDetails {
     }
 
     @Override public boolean isAccountNonExpired() { return true; }
-    @Override public boolean isAccountNonLocked() { return !blocked; }
+    // Administrative blocks restrict selected actions; they do not prevent login.
+    @Override public boolean isAccountNonLocked() { return true; }
     @Override public boolean isCredentialsNonExpired() { return true; }
     @Override public boolean isEnabled() { return !deleted; }
 }

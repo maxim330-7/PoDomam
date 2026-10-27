@@ -9,6 +9,7 @@ import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Root;
 import org.springframework.stereotype.Repository;
 import io.github.maxim.entity.Listing_;
+import io.github.maxim.enums.ListingStatusType;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -40,6 +41,20 @@ public class ListingRepositoryJpaImpl extends AbstractDao<Listing, Long>  implem
     }
 
     @Override
+    public List<Listing> findPublicListings() {
+        return entityManager.createQuery("""
+                        SELECT l FROM Listing l
+                         WHERE l.status = :active
+                           AND l.deletedAt IS NULL
+                           AND l.seller.isBlocked = false
+                           AND l.seller.deletedAt IS NULL
+                         ORDER BY l.createdAt DESC
+                        """, Listing.class)
+                .setParameter("active", ListingStatusType.ACTIVE)
+                .getResultList();
+    }
+
+    @Override
     public List<Listing> findByPriceBetween(
             BigDecimal minPrice,
             BigDecimal maxPrice
@@ -58,6 +73,23 @@ public class ListingRepositoryJpaImpl extends AbstractDao<Listing, Long>  implem
                 );
 
         return entityManager.createQuery(cq).getResultList();
+    }
+
+    @Override
+    public List<Listing> findPublicByPriceBetween(BigDecimal minPrice, BigDecimal maxPrice) {
+        return entityManager.createQuery("""
+                        SELECT l FROM Listing l
+                         WHERE l.price BETWEEN :minPrice AND :maxPrice
+                           AND l.status = :active
+                           AND l.deletedAt IS NULL
+                           AND l.seller.isBlocked = false
+                           AND l.seller.deletedAt IS NULL
+                         ORDER BY l.createdAt DESC
+                        """, Listing.class)
+                .setParameter("minPrice", minPrice)
+                .setParameter("maxPrice", maxPrice)
+                .setParameter("active", ListingStatusType.ACTIVE)
+                .getResultList();
     }
 
     @Override

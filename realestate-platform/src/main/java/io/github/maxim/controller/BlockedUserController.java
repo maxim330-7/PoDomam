@@ -31,32 +31,38 @@ public class BlockedUserController {
     }
 
     @PostMapping
+    @PreAuthorize("isAuthenticated() and @authorization.isAccountNotDeleted(authentication.name)")
     public BlockedUserDto create(@Valid  @RequestBody BlockedUserDto dto, Authentication authentication) {
         Long currentUserId = authorization.getCurrentUserId(authentication.getName());
         return service.create(currentUserId, dto.getBlockedUserId());
     }
 
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public List<BlockedUserDto> readAll() {
         return service.getAllBlocks();
     }
 
     @GetMapping("/blocked-by/{blockedByUserId}/blocked/{blockedUserId}")
+    @PreAuthorize("@authorization.isBlockInitiator(#p0, authentication.name)")
     public BlockedUserDto read(@PathVariable Long blockedByUserId, @PathVariable Long blockedUserId) {
         return service.getBlock(blockedByUserId, blockedUserId);
     }
 
     @GetMapping("/by-user/{blockedByUserId}")
+    @PreAuthorize("@authorization.isBlockInitiator(#p0, authentication.name)")
     public List<BlockedUserDto> readBlockedByUser(@PathVariable Long blockedByUserId) {
         return service.getBlockedUsersOf(blockedByUserId);
     }
 
     @GetMapping("/of-user/{blockedUserId}")
+    @PreAuthorize("@authorization.isBlockedUser(#p0, authentication.name)")
     public List<BlockedUserDto> readBlockersOfUser(@PathVariable Long blockedUserId) {
         return service.getBlockersOf(blockedUserId);
     }
 
     @DeleteMapping("/blocked-by/{blockedByUserId}/blocked/{blockedUserId}")
+    @PreAuthorize("@authorization.isBlockInitiator(#p0, authentication.name)")
     public String delete(@PathVariable Long blockedByUserId, @PathVariable Long blockedUserId) {
         service.deleteBlock(blockedByUserId, blockedUserId);
         return "Deleted block: blockedByUserId=" + blockedByUserId + ", blockedUserId=" + blockedUserId;

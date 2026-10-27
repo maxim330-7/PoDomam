@@ -133,6 +133,9 @@ public class UserServiceImpl implements UserService {
         }
         user.setBlocked(blocked);
         UserDto result = userMapping.toDto(dao.save(user));
+        if (blocked) {
+            softDeleteService.hideActiveListingsBySeller(id);
+        }
 
         UserModerationLogDto log = new UserModerationLogDto();
         log.setTargetUser(id);

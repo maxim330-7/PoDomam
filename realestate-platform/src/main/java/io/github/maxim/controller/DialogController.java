@@ -2,7 +2,6 @@ package io.github.maxim.controller;
 
 import io.github.maxim.dto.CreateDialogDto;
 import io.github.maxim.dto.DialogDto;
-import io.github.maxim.dto.UpdateDialogDto;
 import io.github.maxim.service.DialogService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 
 import java.util.List;
 
@@ -30,33 +30,39 @@ public class DialogController {
     }
 
     @PostMapping
-    public DialogDto create(@Valid  @RequestBody CreateDialogDto dto) {
-        return service.create(dto);
+    @PreAuthorize("isAuthenticated()")
+    public DialogDto create(@Valid @RequestBody CreateDialogDto dto, Authentication authentication) {
+        return service.create(dto, authentication.getName());
     }
 
     @GetMapping("/user/{id}")
-    public List<DialogDto> getDialogsForUser(Long id){
-        return service.getDialogsForUser(id);
+    @PreAuthorize("@authorization.isCurrentUser(#p0, authentication.name)")
+    public List<DialogDto> getDialogsForUser(@PathVariable Long id, Authentication authentication){
+        return service.getDialogsForUser(id, authentication.getName());
     }
 
     @GetMapping("/support")
-    public List<DialogDto> getSupportDialogs() {
-        return service.getAllSupportDialogs();
+    @PreAuthorize("hasAnyRole('ADMIN', 'MODERATOR')")
+    public List<DialogDto> getSupportDialogs(Authentication authentication) {
+        return service.getAllSupportDialogs(authentication.getName());
     }
 
     @GetMapping("/{id}")
-    public DialogDto read(@PathVariable Long id) {
-        return service.getDialog(id);
+    @PreAuthorize("@authorization.canReadDialog(#p0, authentication.name)")
+    public DialogDto read(@PathVariable Long id, Authentication authentication) {
+        return service.getDialog(id, authentication.getName());
     }
 
     @PutMapping("/{id}")
-    public DialogDto update(@PathVariable Long id, @RequestBody UpdateDialogDto dto) {
-        return service.update(id, dto);
+    @PreAuthorize("@authorization.canClaimSupportDialog(#p0, authentication.name)")
+    public DialogDto update(@PathVariable Long id, Authentication authentication) {
+        return service.update(id, authentication.getName());
     }
 
     @DeleteMapping("/{id}")
-    public String delete(@PathVariable Long id) {
-        service.deleteDialog(id);
+    @PreAuthorize("@authorization.canReadDialog(#p0, authentication.name)")
+    public String delete(@PathVariable Long id, Authentication authentication) {
+        service.deleteDialog(id, authentication.getName());
         return "Deleted id = " + id;
     }
 }

@@ -14,6 +14,7 @@ import org.mockito.Captor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.slf4j.Logger;
 
 import java.util.Optional;
 
@@ -33,6 +34,9 @@ class BlockedUserServiceImplTest {
 
     @Mock
     private UserRepository userRepository;
+
+    @Mock
+    private Logger logger;
 
     @Captor
     private ArgumentCaptor<BlockedUser> captor;

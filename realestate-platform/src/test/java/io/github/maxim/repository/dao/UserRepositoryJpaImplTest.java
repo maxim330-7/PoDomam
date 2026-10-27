@@ -53,9 +53,10 @@ class UserRepositoryJpaImplTest {
     }
 
     @Test
-    void deleteById_removesUser() {
+    void findByEmail_returnsMatchingUser() {
         User saved = userRepository.save(buildUser("u4"));
-        userRepository.deleteById(saved.getUserId());
-        assertFalse(userRepository.findById(saved.getUserId()).isPresent());
+        assertTrue(userRepository.findByEmail("u4@test.com").isPresent());
+        assertFalse(userRepository.findByEmail("missing@test.com").isPresent());
+        assertEquals(saved.getUserId(), userRepository.findByEmail("u4@test.com").orElseThrow().getUserId());
     }
 }

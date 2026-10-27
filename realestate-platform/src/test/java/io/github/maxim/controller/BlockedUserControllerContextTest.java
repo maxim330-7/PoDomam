@@ -83,10 +83,9 @@ class BlockedUserControllerContextTest {
     void create_ShouldReturnBlockedUser() throws Exception {
         String json = """
                 {
-                    "blockedByUserId": %d,
                     "blockedUserId": %d
                 }
-                """.formatted(user2Id, user2Id);
+                """.formatted(user2Id);
 
         mockMvc.perform(post("/api/blocked-users")
                         .contentType(MediaType.APPLICATION_JSON)

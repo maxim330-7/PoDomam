@@ -25,10 +25,12 @@ import java.util.UUID;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.hamcrest.Matchers.containsString;
 
 @ExtendWith(SpringExtension.class)
 @ContextConfiguration(classes = {WebConfig.class, TestJpaConfig.class})
@@ -73,25 +75,25 @@ class UserModerationLogControllerContextTest {
     }
 
     @Test
-    void create_ShouldReturnCreatedLog() throws Exception {
-        String json = """
-                {
-                    "targetUser": %d,
-                    "performedBy": %d,
-                    "eventType": "BLOCKED",
-                    "description": "Blocked by admin"
-                }
-                """.formatted(targetUserId, targetUserId);
+    void adminActionCreatesLogAutomaticallyAndManualCreationIsUnavailable() throws Exception {
+        mockMvc.perform(put("/api/users/{id}/block", targetUserId)
+                        .with(user(adminEmail).roles("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.blocked").value(true));
 
         mockMvc.perform(post("/api/user-moderation-logs")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(json)
+                        .content("{}")
+                        .with(user(adminEmail).roles("ADMIN")))
+                .andExpect(status().isMethodNotAllowed());
+
+        mockMvc.perform(get("/api/user-moderation-logs")
+                        .accept(MediaType.APPLICATION_JSON)
                         .with(user(adminEmail).roles("ADMIN")))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.targetUser").value(targetUserId))
-                .andExpect(jsonPath("$.performedBy").value(performedById))
-                .andExpect(jsonPath("$.eventType").value("BLOCKED"))
-                .andExpect(jsonPath("$.description").value("Blocked by admin"));
+                .andExpect(content().string(containsString("\"targetUser\":" + targetUserId)))
+                .andExpect(content().string(containsString("\"performedBy\":" + performedById)))
+                .andExpect(content().string(containsString("\"eventType\":\"BLOCKED\"")));
     }
 
     @Test

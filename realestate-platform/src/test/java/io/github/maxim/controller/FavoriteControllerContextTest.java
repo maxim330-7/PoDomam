@@ -128,10 +128,10 @@ class FavoriteControllerContextTest {
     }
 
     @Test
-    void readAll_ShouldReturnJsonArrayWithStatus200() throws Exception {
-        mockMvc.perform(get("/api/favorites")
+    void readOwnFavorites_ShouldReturnJsonArrayWithStatus200() throws Exception {
+        mockMvc.perform(get("/api/favorites/users/{userId}", userId)
                         .accept(MediaType.APPLICATION_JSON)
-                        .with(user("admin@test.com").roles("ADMIN")))
+                        .with(user(buyerEmail).roles("USER")))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(jsonPath("$").isArray());

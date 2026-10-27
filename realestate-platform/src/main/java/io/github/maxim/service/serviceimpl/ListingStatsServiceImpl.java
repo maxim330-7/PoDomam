@@ -2,6 +2,7 @@ package io.github.maxim.service.serviceimpl;
 
 
 import io.github.maxim.repository.ListingStatsRepository;
+import io.github.maxim.repository.DialogRepository;
 import io.github.maxim.dto.ListingStatsDto;
 import io.github.maxim.dto.mapper.ListingStatsMapper;
 import io.github.maxim.service.ListingStatsService;
@@ -18,14 +19,17 @@ public class ListingStatsServiceImpl implements ListingStatsService {
     private final ListingStatsRepository dao;
     private final ListingStatsMapper mapping;
     private final Logger logger;
+    private final DialogRepository dialogRepository;
 
     @Autowired
     public ListingStatsServiceImpl(ListingStatsRepository dao,
                                    ListingStatsMapper mapping,
-                                   Logger logger) {
+                                   Logger logger,
+                                   DialogRepository dialogRepository) {
         this.dao = dao;
         this.mapping = mapping;
         this.logger = logger;
+        this.dialogRepository = dialogRepository;
     }
 
     @Override
@@ -59,7 +63,13 @@ public class ListingStatsServiceImpl implements ListingStatsService {
     public double getCTR(Long listingId){
         ListingStatsDto dto = getStats(listingId);
         long views = dto.getViews();
-        if (views == 0) return 0.0;
+        if (views == 0 || dto.getImpressions() == 0) return 0.0;
         return ((double) views / dto.getImpressions()) * 100.0;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public long getResponses(Long listingId) {
+        return dialogRepository.countByListingId(listingId);
     }
 }

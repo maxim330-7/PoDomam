@@ -14,10 +14,14 @@ public interface ListingRepository {
 
     List<Listing> findAll();
 
+    List<Listing> findPublicListings();
+
     List<Listing> findByPriceBetween(
             BigDecimal minPrice,
             BigDecimal maxPrice
     );
+
+    List<Listing> findPublicByPriceBetween(BigDecimal minPrice, BigDecimal maxPrice);
 
     Optional<Listing> findByIdWithBuilding(Long id);
     Optional<Listing> findByIdWithBuildingJpql(Long id);

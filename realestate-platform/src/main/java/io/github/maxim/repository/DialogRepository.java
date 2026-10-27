@@ -13,4 +13,5 @@ public interface DialogRepository {
     Optional<Dialog> findSupportDialogByBuyerId(Long buyerId);
     void deleteById(Long id);
     List<Dialog> findAllSupportDialogs();
+    long countByListingId(Long listingId);
 }
