@@ -32,7 +32,6 @@ public class FavoriteController {
 
     @PostMapping
     @PreAuthorize("@authorization.isAccountNotDeleted(authentication.name)")
-    // Доступ: пользователь с аккаунтом, не удалённым из системы; заблокированным аккаунтам разрешено.
     public FavoriteDto create(@Valid @RequestBody FavoriteDto dto, Authentication authentication) {
         dto.setUserId(authorization.getCurrentUserId(authentication.getName()));
         return service.create(dto);
@@ -40,21 +39,18 @@ public class FavoriteController {
 
     @GetMapping("/users/{userId}")
     @PreAuthorize("@authorization.canReadFavorites(#p0, authentication.name)")
-    // Доступ: владелец избранного, ADMIN или MODERATOR.
     public List<FavoriteDto> readByUser(@PathVariable Long userId) {
         return service.getFavoritesByUser(userId);
     }
 
     @DeleteMapping("/listings/{listingId}/users/{userId}")
     @PreAuthorize("@authorization.canDeleteFavorite(#p1, authentication.name)")
-    // Доступ: владелец избранного.
     public String delete(@PathVariable Long listingId, @PathVariable Long userId) {
         service.deleteFavorite(listingId, userId);
         return "Deleted favorite: listingId=" + listingId + ", userId=" + userId;
     }
 
     @GetMapping("/listings/{listingId}/count")
-    // Доступ: любой пользователь, включая неавторизованных.
     public long getFavoriteCount(@PathVariable Long listingId) {
         return service.getFavoriteCount(listingId);
     }

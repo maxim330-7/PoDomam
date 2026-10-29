@@ -24,35 +24,30 @@ public class ListingStatsController {
 
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
-    // Доступ: только ADMIN.
     public List<ListingStatsDto> readAll() {
         return service.getAllStats();
     }
 
     @GetMapping("/{listingId}")
     @PreAuthorize("@authorization.canReadListingStats(#p0, authentication.name)")
-    // Доступ: ADMIN или владелец объявления.
     public ListingStatsDto read(@PathVariable Long listingId) {
         return service.getStats(listingId);
     }
 
     @GetMapping("/{listingId}/ctr")
     @PreAuthorize("@authorization.canReadListingStats(#p0, authentication.name)")
-    // Доступ: ADMIN или владелец объявления.
     public double getCTR(@PathVariable Long listingId){
         return service.getCTR(listingId);
     }
 
     @GetMapping("/{listingId}/views")
     @PreAuthorize("@authorization.canReadPublicListing(#p0, authentication.name)")
-    // Доступ: любой пользователь для публичного объявления; ADMIN и MODERATOR для любого.
     public double getViews(@PathVariable Long listingId){
         return service.getViews(listingId);
     }
 
     @GetMapping("/{listingId}/responses")
     @PreAuthorize("@authorization.canReadListingStats(#p0, authentication.name)")
-    // Доступ: ADMIN или владелец объявления.
     public long getResponses(@PathVariable Long listingId) {
         return service.getResponses(listingId);
     }

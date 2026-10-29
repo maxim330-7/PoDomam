@@ -31,35 +31,30 @@ public class ListingImageController {
 
     @PostMapping
     @PreAuthorize("@authorization.isListingOwner(#p0.listingId, authentication.name) and @authorization.isAccountWritable(authentication.name)")
-    //Владелец объявления, если аккаунт не заблокирован
     public ListingImageDto create(@Valid @RequestBody CreateListingImageDto dto) {
         return service.create(dto);
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("@authorization.canReadImage(#p0, authentication.name)")
-    // Доступ: любой пользователь для публичного изображения; владелец объявления или сотрудник для остальных.
     public ListingImageDto read(@PathVariable Long id) {
         return service.getImage(id);
     }
 
     @GetMapping("/listings/{listingId}")
     @PreAuthorize("@authorization.canReadPublicListing(#p0, authentication.name)")
-    // Доступ: любой пользователь для публичного объявления; ADMIN и MODERATOR для любого.
     public List<ListingImageDto> readByListing(@PathVariable Long listingId) {
         return service.getImagesByListing(listingId);
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("@authorization.canManageListingImage(#p0, authentication.name) and @authorization.isAccountWritable(authentication.name)")
-    // Доступ: ADMIN, MODERATOR или владелец объявления с аккаунтом, которому разрешены изменения.
     public ListingImageDto update(@PathVariable Long id, @RequestBody UpdateListingImageDto dto) {
         return service.update(id, dto);
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("@authorization.canManageListingImage(#p0, authentication.name) and @authorization.isAccountWritable(authentication.name)")
-    // Доступ: ADMIN, MODERATOR или владелец объявления с аккаунтом, которому разрешены изменения.
     public String delete(@PathVariable Long id) {
         service.deleteImage(id);
         return "Deleted id = " + id;

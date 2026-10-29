@@ -32,28 +32,24 @@ public class MessageController {
 
     @PostMapping
     @PreAuthorize("@authorization.canSendMessage(#p0.dialogId, authentication.name)")
-    // Доступ: участник диалога, которому разрешена переписка; отправитель берётся из Authentication.
     public MessageDto create(@Valid @RequestBody CreateMessageDto dto, Authentication authentication) {
         return service.create(dto, authentication.getName());
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("@authorization.canReadMessage(#p0, authentication.name)")
-    // Доступ: участник диалога, содержащего сообщение.
     public MessageDto read(@PathVariable Long id, Authentication authentication) {
         return service.getMessage(id, authentication.getName());
     }
 
     @GetMapping("/dialogs/{dialogId}")
     @PreAuthorize("@authorization.canReadMessagesInDialog(#p0, authentication.name)")
-    // Доступ: участник указанного диалога.
     public List<MessageDto> readByDialog(@PathVariable Long dialogId, Authentication authentication) {
         return service.getMessagesByDialog(dialogId, authentication.getName());
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("@authorization.canEditMessage(#p0, authentication.name)")
-    // Доступ: автор сообщения, которому разрешена переписка и редактирование.
     public MessageDto update(@PathVariable Long id, @Valid @RequestBody UpdateMessageDto dto,
                              Authentication authentication) {
         return service.update(id, dto, authentication.getName());
@@ -61,7 +57,6 @@ public class MessageController {
 
     @DeleteMapping("/{id}")
     @PreAuthorize("@authorization.canDeleteMessage(#p0, authentication.name)")
-    // Доступ: автор сообщения, которому разрешена переписка и удаление.
     public String delete(@PathVariable Long id, Authentication authentication) {
         service.deleteMessage(id, authentication.getName());
         return "Deleted id = " + id;

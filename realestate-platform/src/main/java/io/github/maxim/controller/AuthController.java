@@ -20,13 +20,11 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    // Все, кроме аккаунтов с датой удаления
     public ResponseEntity<?> createAuthToken(@Valid @RequestBody JwtRequest authRequest) {
         return authService.createAuthToken(authRequest);
     }
 
     @PostMapping("/registration")
-    // Все; назначение `ADMIN` и `MODERATOR` через регистрацию запрещено
     public ResponseEntity<?> createNewUser(@Valid @RequestBody CreateUserDto dto) {
         return authService.createNewUser(dto);
     }

@@ -6,7 +6,6 @@ import io.github.maxim.repository.ListingRepository;
 import io.github.maxim.repository.UserRepository;
 import io.github.maxim.dto.CreateDialogDto;
 import io.github.maxim.dto.DialogDto;
-import io.github.maxim.dto.UpdateDialogDto;
 import io.github.maxim.dto.mapper.DialogMapper;
 import io.github.maxim.entity.Dialog;
 import io.github.maxim.entity.User;

@@ -24,14 +24,12 @@ public class UserModerationLogController {
 
     @GetMapping
     @Secured("ROLE_ADMIN")
-    // Доступ: только ADMIN.
     public List<UserModerationLogDto> readAll() {
         return service.getAllLogs();
     }
 
     @GetMapping("/{id}")
     @Secured("ROLE_ADMIN")
-    // Доступ: только ADMIN.
     public UserModerationLogDto read(@PathVariable Long id) {
         return service.getUserModerationLog(id);
     }

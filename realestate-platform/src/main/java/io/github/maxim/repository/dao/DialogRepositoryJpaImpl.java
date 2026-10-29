@@ -30,11 +30,12 @@ public class DialogRepositoryJpaImpl extends AbstractDao<Dialog, Long> implement
     @Override
     public List<Dialog> findAccessibleByUserId(Long id) {
         return entityManager.createQuery("""
-                        SELECT d FROM Dialog d
-                         WHERE d.buyer.userId = :userId
-                            OR d.assignedAdmin.userId = :userId
-                         ORDER BY d.createdAt DESC
-                        """, Dialog.class)
+                    SELECT d FROM Dialog d
+                     WHERE d.buyer.userId = :userId
+                        OR d.assignedAdmin.userId = :userId
+                        OR d.listing.seller.userId = :userId
+                     ORDER BY d.createdAt DESC
+                    """, Dialog.class)
                 .setParameter("userId", id)
                 .getResultList();
     }

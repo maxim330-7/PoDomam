@@ -41,7 +41,6 @@ public class ListingController {
 
     @PostMapping
     @PreAuthorize("isAuthenticated() and @authorization.isAccountWritable(authentication.name)")
-    //Владелец аккаунта, если он не заблокирован; продавец определяется по Authentication
     public ListingDto create(@Valid @RequestBody CreateListingDto dto, Authentication authentication) {
         dto.setSellerId(authorization.getCurrentUserId(authentication.getName()));
         return service.create(dto);
@@ -49,7 +48,6 @@ public class ListingController {
 
     @GetMapping
     @PreAuthorize("permitAll()")
-    //все
     public List<ListingDto> readAll(Authentication authentication) {
         String viewer = authentication == null || !authentication.isAuthenticated()
                 ? null : authentication.getName();
@@ -58,7 +56,6 @@ public class ListingController {
 
     @GetMapping("/{id}")
     @PreAuthorize("@authorization.canReadListing(#p0, authentication.name)")
-    //`ADMIN`/`MODERATOR` получают все объявления, включая скрытые и удалённые; остальные — только `ACTIVE`. Для публичного списка засчитываются показы
     public ListingDto read(@PathVariable Long id, Authentication authentication) {
         String viewer = authentication == null ? null : authentication.getName();
         return service.getListing(id, viewer);
@@ -66,7 +63,6 @@ public class ListingController {
 
     @PutMapping("/{id}/status")
     @PreAuthorize("hasAnyRole('ADMIN', 'MODERATOR') or (@authorization.isListingOwner(#p0, authentication.name) and @authorization.isAccountWritable(authentication.name))")
-    //ADMIN, MODERATOR или владелец объявления
     public ListingDto changeStatus(@PathVariable Long id,
                                    @Valid @RequestBody ChangeListingStatusDto dto,
                                    Authentication authentication) {
@@ -75,7 +71,6 @@ public class ListingController {
 
     @GetMapping("/{id}/with-building")
     @PreAuthorize("@authorization.canReadListing(#p0, authentication.name)")
-    //Все для ACTIVE; владелец — своё в любом статусе; ADMIN/MODERATOR — любой статус.
     public ListingDto readWithBuilding(@PathVariable Long id, Authentication authentication) {
         String viewer = authentication == null || !authentication.isAuthenticated()
                 ? null : authentication.getName();
@@ -84,21 +79,18 @@ public class ListingController {
 
     @GetMapping("/by-price")
     @PreAuthorize("permitAll()")
-    //Все; только объявления со статусом `ACTIVE`
     public List<ListingDto> readByPriceRange(@RequestParam BigDecimal min, @RequestParam BigDecimal max) {
         return service.getListingsByPriceRange(min, max);
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("@authorization.isListingOwner(#p0, authentication.name) and @authorization.isAccountWritable(authentication.name)")
-    //Владелец, если его аккаунт не заблокирован
     public ListingDto update(@PathVariable Long id, @Valid @RequestBody UpdateListingDto dto) {
         return service.update(id, dto);
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN') or @authorization.isListingOwner(#p0, authentication.name)")
-    //ADMIN или владелец объявления.
     public String delete(@PathVariable Long id) {
         service.deleteListing(id);
         return "Deleted id = " + id;
@@ -106,7 +98,6 @@ public class ListingController {
 
     @PostMapping("/{id}/restore")
     @PreAuthorize("hasRole('ADMIN') or (@authorization.isListingOwner(#p0, authentication.name) and @authorization.isAccountWritable(authentication.name))")
-    //ADMIN или владелец с незаблокированным аккаунтом, пока не истёк срок хранения
     public void restore(@PathVariable Long id, Authentication authentication) {
         softDeleteService.restoreListing(id, authentication.getName());
     }
