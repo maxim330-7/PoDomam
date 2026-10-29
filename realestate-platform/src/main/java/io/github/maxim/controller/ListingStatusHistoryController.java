@@ -24,18 +24,21 @@ public class ListingStatusHistoryController {
 
     @GetMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'MODERATOR')")
+    // Доступ: ADMIN и MODERATOR.
     public List<ListingStatusHistoryDto> readAll() {
         return service.getAllEntries();
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("@authorization.canReadStatusHistoryEntry(#p0, authentication.name)")
+    // Доступ: ADMIN, MODERATOR или владелец объявления, к которому относится запись истории.
     public ListingStatusHistoryDto read(@PathVariable Long id) {
         return service.getEntry(id);
     }
 
     @GetMapping("/listings/{listingId}")
     @PreAuthorize("@authorization.canReadListingStatusHistory(#p0, authentication.name)")
+    // Доступ: ADMIN, MODERATOR или владелец объявления.
     public List<ListingStatusHistoryDto> readByListing(@PathVariable Long listingId) {
         return service.getByListing(listingId);
     }

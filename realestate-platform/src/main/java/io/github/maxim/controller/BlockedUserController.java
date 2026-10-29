@@ -32,6 +32,7 @@ public class BlockedUserController {
 
     @PostMapping
     @PreAuthorize("isAuthenticated() and @authorization.isAccountNotDeleted(authentication.name)")
+    // Доступ: авторизованный пользователь с аккаунтом, не удалённым из системы.
     public BlockedUserDto create(@Valid  @RequestBody BlockedUserDto dto, Authentication authentication) {
         Long currentUserId = authorization.getCurrentUserId(authentication.getName());
         return service.create(currentUserId, dto.getBlockedUserId());
@@ -39,30 +40,35 @@ public class BlockedUserController {
 
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
+    // Доступ: только ADMIN.
     public List<BlockedUserDto> readAll() {
         return service.getAllBlocks();
     }
 
     @GetMapping("/blocked-by/{blockedByUserId}/blocked/{blockedUserId}")
     @PreAuthorize("@authorization.isBlockInitiator(#p0, authentication.name)")
+    // Доступ: пользователь, создавший эту блокировку.
     public BlockedUserDto read(@PathVariable Long blockedByUserId, @PathVariable Long blockedUserId) {
         return service.getBlock(blockedByUserId, blockedUserId);
     }
 
     @GetMapping("/by-user/{blockedByUserId}")
     @PreAuthorize("@authorization.isBlockInitiator(#p0, authentication.name)")
+    // Доступ: пользователь, создавший блокировки.
     public List<BlockedUserDto> readBlockedByUser(@PathVariable Long blockedByUserId) {
         return service.getBlockedUsersOf(blockedByUserId);
     }
 
     @GetMapping("/of-user/{blockedUserId}")
     @PreAuthorize("@authorization.isBlockedUser(#p0, authentication.name)")
+    // Доступ: пользователь, которого заблокировали.
     public List<BlockedUserDto> readBlockersOfUser(@PathVariable Long blockedUserId) {
         return service.getBlockersOf(blockedUserId);
     }
 
     @DeleteMapping("/blocked-by/{blockedByUserId}/blocked/{blockedUserId}")
     @PreAuthorize("@authorization.isBlockInitiator(#p0, authentication.name)")
+    // Доступ: пользователь, создавший эту блокировку.
     public String delete(@PathVariable Long blockedByUserId, @PathVariable Long blockedUserId) {
         service.deleteBlock(blockedByUserId, blockedUserId);
         return "Deleted block: blockedByUserId=" + blockedByUserId + ", blockedUserId=" + blockedUserId;

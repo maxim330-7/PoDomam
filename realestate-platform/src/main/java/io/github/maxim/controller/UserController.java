@@ -39,29 +39,34 @@ public class UserController {
 
     @GetMapping
     @Secured("ROLE_ADMIN")
+    //ADMIN
     public List<UserDto> readAll() {
         return service.getAllUsers();
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("@authorization.isCurrentUser(#p0, authentication.name)")
+    //Только владелец профиля
     public UserDto read(@PathVariable Long id) {
         return service.getUser(id);
     }
 
     @GetMapping("/{id}/public")
+    //все
     public PublicUserDto readPublic(@PathVariable Long id) {
         return service.getPublicUser(id);
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("@authorization.isCurrentUser(#p0, authentication.name)")
+    //Только владелец профиля
     public UserDto update(@PathVariable Long id, @Valid @RequestBody UpdateUserDto dto) {
         return service.update(id, dto);
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN') or @authorization.isCurrentUser(#p0, authentication.name)")
+    //`ADMIN` или владелец аккаунта
     public String delete(@PathVariable Long id, Authentication authentication) {
         service.deleteUser(id, authorization.getCurrentUserId(authentication.getName()));
         return "Deleted id = " + id;
@@ -69,18 +74,21 @@ public class UserController {
 
     @PutMapping("/{id}/block")
     @Secured("ROLE_ADMIN")
+    //ADMIN
     public UserDto block(@PathVariable Long id, Authentication authentication) {
         return service.setBlocked(id, true, authorization.getCurrentUserId(authentication.getName()));
     }
 
     @PutMapping("/{id}/unblock")
     @Secured("ROLE_ADMIN")
+    //ADMIN
     public UserDto unblock(@PathVariable Long id, Authentication authentication) {
         return service.setBlocked(id, false, authorization.getCurrentUserId(authentication.getName()));
     }
 
     @PostMapping("/{id}/restore")
     @Secured("ROLE_ADMIN")
+    //ADMIN
     public void restore(@PathVariable Long id, Authentication authentication) {
         softDeleteService.restoreUser(id, authorization.getCurrentUserId(authentication.getName()));
     }

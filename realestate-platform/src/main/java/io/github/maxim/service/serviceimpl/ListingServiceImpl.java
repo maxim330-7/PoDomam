@@ -11,6 +11,7 @@ import io.github.maxim.entity.ListingStats;
 import io.github.maxim.entity.ListingStatusHistory;
 import io.github.maxim.entity.User;
 import io.github.maxim.enums.ListingStatusType;
+import io.github.maxim.enums.RoleType;
 import io.github.maxim.repository.BuildingRepository;
 import io.github.maxim.repository.FavoriteRepository;
 import io.github.maxim.repository.ListingRepository;
@@ -98,7 +99,11 @@ public class ListingServiceImpl implements ListingService {
     @Override
     @Transactional
     public ListingDto getListing(Long id, String viewerEmail) {
-        Listing listing = getOrThrow(id);
+        Listing listing = dao.findById(id)
+                .orElseThrow(() -> {
+                    logger.warn("Listing not found: id={}", id);
+                    return new NoSuchElementException("Listing not found: id=" + id);
+                });
 
         ListingDto dto = mapping.toDto(listing);
         dto.setFavorite(favoriteRepository.existsById(id, viewerEmail));
@@ -113,8 +118,8 @@ public class ListingServiceImpl implements ListingService {
     @Transactional
     public List<ListingDto> getAllListings(String viewerEmail) {
         boolean staff = viewerEmail != null && userRepository.findByEmail(viewerEmail)
-                .map(user -> user.getRole() == io.github.maxim.enums.RoleType.ADMIN
-                        || user.getRole() == io.github.maxim.enums.RoleType.MODERATOR)
+                .map(user -> user.getRole() == RoleType.ADMIN
+                        || user.getRole() == RoleType.MODERATOR)
                 .orElse(false);
         List<Listing> found = staff ? dao.findAll() : dao.findPublicListings();
         List<ListingDto> result = found.stream().map(mapping::toDto).toList();
@@ -181,28 +186,25 @@ public class ListingServiceImpl implements ListingService {
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional
     public ListingDto getListingWithBuilding(Long id, String viewerEmail) {
         Listing listing = dao.findByIdWithBuilding(id)
-                .orElseThrow(() -> new NoSuchElementException("Listing not found: id=" + id));
-        boolean staff = viewerEmail != null && userRepository.findByEmail(viewerEmail)
-                .map(user -> user.getRole() == io.github.maxim.enums.RoleType.ADMIN
-                        || user.getRole() == io.github.maxim.enums.RoleType.MODERATOR)
-                .orElse(false);
-        if (!staff && (listing.getStatus() != ListingStatusType.ACTIVE || listing.getDeletedAt() != null
-                || listing.getSeller().isBlocked() || listing.getSeller().getDeletedAt() != null)) {
-            throw new org.springframework.security.access.AccessDeniedException("Listing is not public");
-        }
+                .orElseThrow(() -> {
+                    logger.warn("Listing not found with building: id={}", id);
+                    return new NoSuchElementException("Listing not found: id=" + id);
+                });
+
+        ListingDto result = mapping.toDto(listing);
+        result.setFavorite(favoriteRepository.existsById(id, viewerEmail));
+
         if (viewerEmail == null || !viewerEmail.equals(listing.getSeller().getEmail())) {
             listingStatsRepository.incrementViews(id);
         }
-        ListingDto result = mapping.toDto(listing);
-        result.setFavorite(favoriteRepository.existsById(id, viewerEmail));
         return result;
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional
     public List<ListingDto> getListingsByPriceRange(BigDecimal min, BigDecimal max) {
         if (min == null || max == null || min.compareTo(max) > 0) {
             throw new IllegalArgumentException("Invalid price range");
