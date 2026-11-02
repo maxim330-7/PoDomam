@@ -7,7 +7,6 @@ import io.github.maxim.security.JwtRequest;
 import io.github.maxim.security.JwtResponse;
 import io.github.maxim.service.AuthService;
 import io.github.maxim.service.UserService;
-import io.github.maxim.util.JwtTokenUtils;
 import org.slf4j.Logger;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -23,18 +22,18 @@ import org.springframework.stereotype.Service;
 public class AuthServiceImpl implements AuthService {
     private final UserDetailsService userDetailsService;
     private final UserService userService;
-    private final JwtTokenUtils jwtTokenUtils;
+    private final JwtTokenManager jwtTokenManager;
     private final AuthenticationManager authenticationManager;
     private final Logger logger;
 
     public AuthServiceImpl(UserDetailsService userDetailsService,
                            UserService userService,
-                           JwtTokenUtils jwtTokenUtils,
+                           JwtTokenManager jwtTokenManager,
                            AuthenticationManager authenticationManager,
                            Logger logger) {
         this.userDetailsService = userDetailsService;
         this.userService = userService;
-        this.jwtTokenUtils = jwtTokenUtils;
+        this.jwtTokenManager = jwtTokenManager;
         this.authenticationManager = authenticationManager;
         this.logger = logger;
     }
@@ -55,7 +54,7 @@ public class AuthServiceImpl implements AuthService {
                     HttpStatus.UNAUTHORIZED);
         }
         UserDetails userDetails = userDetailsService.loadUserByUsername(authRequest.getName());
-        String token = jwtTokenUtils.generateToken(userDetails);
+        String token = jwtTokenManager.generateToken(userDetails);
         logger.info("Token generated for user: email={}", authRequest.getName());
         return ResponseEntity.ok(new JwtResponse(token));
     }

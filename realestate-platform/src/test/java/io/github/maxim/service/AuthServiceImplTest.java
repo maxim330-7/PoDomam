@@ -6,8 +6,7 @@ import io.github.maxim.exception.AppError;
 import io.github.maxim.security.JwtRequest;
 import io.github.maxim.security.JwtResponse;
 import io.github.maxim.service.serviceimpl.AuthServiceImpl;
-import io.github.maxim.service.serviceimpl.MyUserDetailsService;
-import io.github.maxim.util.JwtTokenUtils;
+import io.github.maxim.service.serviceimpl.JwtTokenManager;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -34,7 +33,7 @@ import static org.mockito.Mockito.when;
 class AuthServiceImplTest {
     @Mock private UserDetailsService userDetailsService;
     @Mock private UserService userService;
-    @Mock private JwtTokenUtils jwtTokenUtils;
+    @Mock private JwtTokenManager jwtTokenManager;
     @Mock private AuthenticationManager authenticationManager;
     @Mock private Logger logger;
     @Mock private UserDetails userDetails;
@@ -47,7 +46,7 @@ class AuthServiceImplTest {
         request.setName("person@example.com");
         request.setPassword("secret");
         when(userDetailsService.loadUserByUsername(request.getName())).thenReturn(userDetails);
-        when(jwtTokenUtils.generateToken(userDetails)).thenReturn("signed-token");
+        when(jwtTokenManager.generateToken(userDetails)).thenReturn("signed-token");
 
         ResponseEntity<?> response = authService.createAuthToken(request);
 
@@ -55,7 +54,7 @@ class AuthServiceImplTest {
         assertEquals("signed-token", ((JwtResponse) response.getBody()).getToken());
         verify(authenticationManager).authenticate(any());
         verify(userDetailsService).loadUserByUsername(request.getName());
-        verify(jwtTokenUtils).generateToken(userDetails);
+        verify(jwtTokenManager).generateToken(userDetails);
     }
 
     @Test
@@ -69,7 +68,7 @@ class AuthServiceImplTest {
 
         assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
         assertEquals(HttpStatus.UNAUTHORIZED.value(), ((AppError) response.getBody()).getStatus());
-        verifyNoInteractions(userDetailsService, jwtTokenUtils);
+        verifyNoInteractions(userDetailsService, jwtTokenManager);
     }
 
     @Test
@@ -83,7 +82,7 @@ class AuthServiceImplTest {
 
         assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
         assertEquals("Аккаунт удалён", ((AppError) response.getBody()).getMessage());
-        verifyNoInteractions(userDetailsService, jwtTokenUtils);
+        verifyNoInteractions(userDetailsService, jwtTokenManager);
     }
 
     @Test

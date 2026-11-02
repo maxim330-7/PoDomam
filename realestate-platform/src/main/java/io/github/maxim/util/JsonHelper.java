@@ -1,15 +1,15 @@
 package io.github.maxim.util;
 
-import org.springframework.stereotype.Component;
+import lombok.experimental.UtilityClass;
 import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.SerializationFeature;
+import tools.jackson.databind.json.JsonMapper;
 
-@Component
+@UtilityClass
 public class JsonHelper {
-    private final ObjectMapper objectMapper;
-
-    public JsonHelper(ObjectMapper objectMapper) {
-        this.objectMapper = objectMapper;
-    }
+    private final ObjectMapper objectMapper = JsonMapper.builder()
+            .enable(SerializationFeature.INDENT_OUTPUT)
+            .build();
 
     public <T> String toJson(T obj) {
         return objectMapper.writeValueAsString(obj);

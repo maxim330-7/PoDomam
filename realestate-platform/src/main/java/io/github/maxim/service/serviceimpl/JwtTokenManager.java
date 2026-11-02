@@ -1,15 +1,13 @@
-package io.github.maxim.util;
+package io.github.maxim.service.serviceimpl;
 
+import io.github.maxim.dto.AppSettingsProperties;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import jakarta.annotation.PostConstruct;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.annotation.PropertySource;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
-
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
@@ -18,20 +16,19 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-@PropertySource(value = "classpath:application.properties")
 @Component
-public class JwtTokenUtils {
-    @Value("${jwt.lifetime}")
-    private long jwtLifetime;
-
-    @Value("${jwt.secret}")
-    private String secretString;
+public class JwtTokenManager {
+    private final AppSettingsProperties appSettingsProperties;
 
     private SecretKey secret;
 
+    public JwtTokenManager(AppSettingsProperties appSettingsProperties) {
+        this.appSettingsProperties = appSettingsProperties;
+    }
+
     @PostConstruct
     public void init() {
-        this.secret = Keys.hmacShaKeyFor(secretString.getBytes(StandardCharsets.UTF_8));
+        this.secret = Keys.hmacShaKeyFor(appSettingsProperties.secretString().getBytes(StandardCharsets.UTF_8));
     }
 
     public String generateToken(UserDetails userDetails){
@@ -42,7 +39,7 @@ public class JwtTokenUtils {
         claims.put("roles", roleList);
 
         Date issuedDate = new Date();
-        Date expiredDate = new Date(issuedDate.getTime() + jwtLifetime);
+        Date expiredDate = new Date(issuedDate.getTime() + appSettingsProperties.jwtLifetime());
 
         return Jwts.builder()
                 .claims(claims)
