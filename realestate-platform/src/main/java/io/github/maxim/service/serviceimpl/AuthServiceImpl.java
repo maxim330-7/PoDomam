@@ -62,10 +62,12 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public ResponseEntity<?> createNewUser(CreateUserDto dto){
         if (!dto.getPassword().equals(dto.getConfirmPassword())) {
+            //400
             logger.warn("Registration failed: passwords do not match for email={}", dto.getEmail());
             return new ResponseEntity<>(new AppError(HttpStatus.BAD_REQUEST.value(), "Пароли не совпадают"), HttpStatus.BAD_REQUEST);
         }
         if (userService.existsByEmail(dto.getEmail())) {
+            //400
             logger.warn("Registration failed: user with email={} already exists", dto.getEmail());
             return new ResponseEntity<>(new AppError(HttpStatus.BAD_REQUEST.value(), "Пользователь с указанной почтой уже существует"), HttpStatus.BAD_REQUEST);
         }

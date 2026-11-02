@@ -1,20 +1,24 @@
 package io.github.maxim.exception;
 
-import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import java.time.Instant;
+import java.util.List;
 
 @Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
 public class ErrorResponse {
-    private String message;
-    private long timestamp;
+    private final String errorCode;
+    private final String message;
+    private final long timestamp;
+    private final int status;
+    private final String path;
+    private final List<String> errors;
 
-    public ErrorResponse(String message) {
+    public ErrorResponse(String errorCode, String message, int status, String path, List<String> errors) {
+        this.errorCode = errorCode;
         this.message = message;
-        this.timestamp = System.currentTimeMillis();
+        this.timestamp = Instant.now().toEpochMilli();
+        this.status = status;
+        this.path = path;
+        this.errors = errors;
     }
 }
