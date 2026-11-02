@@ -32,7 +32,7 @@ INSERT INTO role_type (role_id, code, label) VALUES
 -- =========================================================================
 --changeset maxim:003-create-users
 CREATE TABLE users (
-       user_id       BIGSERIAL PRIMARY KEY NOT NULL,
+       user_id       uuid PRIMARY KEY NOT NULL DEFAULT gen_random_uuid(),
        first_name    VARCHAR(100),
        last_name     VARCHAR(100) NOT NULL,
        middle_name   VARCHAR(100),
@@ -76,7 +76,7 @@ INSERT INTO user_event_type (event_type_id, code, label) VALUES
 -- =========================================================================
 --changeset maxim:006-create-user_moderation_log
 CREATE TABLE user_moderation_log (
-     log_id        BIGSERIAL PRIMARY KEY NOT NULL,
+     log_id        uuid PRIMARY KEY NOT NULL DEFAULT gen_random_uuid(),
      target_user   BIGINT REFERENCES users(user_id) ON DELETE SET NULL,
      performed_by  BIGINT REFERENCES users(user_id) ON DELETE SET NULL,
      event_type_id BIGINT NOT NULL REFERENCES user_event_type(event_type_id),
@@ -149,7 +149,7 @@ CREATE TYPE parking_type AS ENUM (
 -- =========================================================================
 --changeset maxim:011-create-buildings
 CREATE TABLE buildings (
-   building_id   BIGSERIAL PRIMARY KEY NOT NULL,
+   building_id   uuid PRIMARY KEY NOT NULL DEFAULT gen_random_uuid(),
    wall_material wall_material_type NOT NULL,
    floors_total  INTEGER NOT NULL,
    year_built    INTEGER,
@@ -230,7 +230,7 @@ INSERT INTO property_type (property_type_id, code, label) VALUES
 -- =========================================================================
 --changeset maxim:017-create-listings
 CREATE TABLE listings (
-  listing_id        BIGSERIAL PRIMARY KEY NOT NULL,
+  listing_id        uuid PRIMARY KEY NOT NULL DEFAULT gen_random_uuid(),
   seller_id         BIGINT NOT NULL REFERENCES users(user_id),
   building_id       BIGINT NOT NULL REFERENCES buildings(building_id),
   title             VARCHAR(200),
@@ -266,7 +266,7 @@ CREATE TABLE listings (
 -- =========================================================================
 --changeset maxim:018-create-listing_status_history
 CREATE TABLE listing_status_history (
-    log_id        BIGSERIAL PRIMARY KEY NOT NULL,
+    log_id        uuid PRIMARY KEY NOT NULL DEFAULT gen_random_uuid(),
     updated_by    BIGINT REFERENCES users(user_id) ON DELETE SET NULL,
     listing_id    BIGINT REFERENCES listings(listing_id) ON DELETE SET NULL,
     old_status_id BIGINT NOT NULL REFERENCES listing_status_type(status_id),
@@ -282,7 +282,7 @@ CREATE TABLE listing_status_history (
 -- =========================================================================
 --changeset maxim:019-create-listing_images
 CREATE TABLE listing_images (
-    image_id   BIGSERIAL PRIMARY KEY NOT NULL,
+    image_id   uuid PRIMARY KEY NOT NULL DEFAULT gen_random_uuid(),
     listing_id BIGINT NOT NULL REFERENCES listings(listing_id) ON DELETE CASCADE,
     image_url  VARCHAR(255) NOT NULL,
     sort_order INTEGER NOT NULL,
@@ -309,7 +309,7 @@ CREATE TABLE listing_stats (
 -- =========================================================================
 --changeset maxim:021-create-dialogs
 CREATE TABLE dialogs (
-    dialog_id         BIGSERIAL PRIMARY KEY,
+    dialog_id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     listing_id        BIGINT REFERENCES listings(listing_id) ON DELETE CASCADE,
     buyer_id          BIGINT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
     assigned_admin_id BIGINT REFERENCES users(user_id) ON DELETE SET NULL,
@@ -329,7 +329,7 @@ CREATE UNIQUE INDEX uq_support_dialog_per_user ON dialogs(buyer_id) WHERE listin
 -- =========================================================================
 --changeset maxim:023-create-messages
 CREATE TABLE messages (
-    message_id     BIGSERIAL PRIMARY KEY,
+    message_id     uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     dialog_id      BIGINT NOT NULL REFERENCES dialogs(dialog_id) ON DELETE CASCADE,
     sender_id      BIGINT NOT NULL REFERENCES users(user_id),
     encrypted_text TEXT NOT NULL,
