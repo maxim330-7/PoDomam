@@ -1,11 +1,11 @@
 package io.github.maxim.config;
 
+import io.github.maxim.dto.AppSettingsProperties;
 import liquibase.integration.spring.SpringLiquibase;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.InjectionPoint;
 import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
@@ -34,30 +34,20 @@ import java.util.Properties;
 @PropertySource(value = "classpath:application.properties", encoding = "UTF-8")
 public class HibernateConfig {
 
-    @Value("${db.driver}")
-    private String databaseDriver;
-    @Value("${db.url}")
-    private String databaseUrl;
-    @Value("${db.username}")
-    private String databaseUsername;
-    @Value("${db.password}")
-    private String databasePassword;
-    @Value("${changeLogFile}")
-    private String changeLogFile;
-    @Value("${hibernate.dialect}")
-    private String hibernateDialect;
-    @Value("${hibernate.show_sql}")
-    private String hibernateShowSql;
-    @Value("${hibernate.hbm2ddl.auto}")
-    private String hibernateHbm2DdlAuto;
+    private final AppSettingsProperties appSettingsProperties;
+
+    public HibernateConfig(AppSettingsProperties appSettingsProperties) {
+        this.appSettingsProperties = appSettingsProperties;
+    }
+
 
     @Bean
     public DataSource dataSource() {
         DriverManagerDataSource dataSource = new DriverManagerDataSource();
-        dataSource.setDriverClassName(databaseDriver);
-        dataSource.setUrl(databaseUrl);
-        dataSource.setUsername(databaseUsername);
-        dataSource.setPassword(databasePassword);
+        dataSource.setDriverClassName(appSettingsProperties.databaseDriver());
+        dataSource.setUrl(appSettingsProperties.databaseUrl());
+        dataSource.setUsername(appSettingsProperties.databaseUsername());
+        dataSource.setPassword(appSettingsProperties.databasePassword());
         return dataSource;
     }
 
@@ -77,9 +67,9 @@ public class HibernateConfig {
 
     private Properties getHibernateProperties() {
         Properties properties = new Properties();
-        properties.setProperty("hibernate.dialect", hibernateDialect);
-        properties.setProperty("hibernate.show_sql", hibernateShowSql);
-        properties.setProperty("hibernate.hbm2ddl.auto", hibernateHbm2DdlAuto);
+        properties.setProperty("hibernate.dialect", appSettingsProperties.hibernateDialect());
+        properties.setProperty("hibernate.show_sql", appSettingsProperties.hibernateShowSql());
+        properties.setProperty("hibernate.hbm2ddl.auto", appSettingsProperties.hibernateHbm2DdlAuto());
         return properties;
     }
 
@@ -98,7 +88,7 @@ public class HibernateConfig {
     @Bean
     public SpringLiquibase liquibase(DataSource dataSource) {
         SpringLiquibase liquibase = new SpringLiquibase();
-        liquibase.setChangeLog(changeLogFile);
+        liquibase.setChangeLog(appSettingsProperties.changeLogFile());
         liquibase.setDataSource(dataSource);
 
         liquibase.setShouldRun(true);
