@@ -61,7 +61,7 @@ public class UserController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN') or @authorization.isCurrentUser(#p0, authentication.name)")
+    @PreAuthorize("hasRole('ADMIN') or @authorization.isCurrentUser(#p0, authentication.name) ")
     public String delete(@PathVariable Long id, Authentication authentication) {
         service.deleteUser(id, authorization.getCurrentUserId(authentication.getName()));
         return "Deleted id = " + id;

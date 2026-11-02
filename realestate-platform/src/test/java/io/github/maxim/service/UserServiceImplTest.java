@@ -9,7 +9,6 @@ import io.github.maxim.dto.mapper.UserMapper;
 import io.github.maxim.entity.User;
 import io.github.maxim.enums.RoleType;
 import io.github.maxim.service.serviceimpl.UserServiceImpl;
-import io.github.maxim.service.UserModerationLogService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;

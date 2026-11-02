@@ -31,9 +31,5 @@ public class MyUser implements UserDetails {
         return List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
     }
 
-    @Override public boolean isAccountNonExpired() { return true; }
-    // Administrative blocks restrict selected actions; they do not prevent login.
-    @Override public boolean isAccountNonLocked() { return true; }
-    @Override public boolean isCredentialsNonExpired() { return true; }
-    @Override public boolean isEnabled() { return !deleted; }
+
 }
