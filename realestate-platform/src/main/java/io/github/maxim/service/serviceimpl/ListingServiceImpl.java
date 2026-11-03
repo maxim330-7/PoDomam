@@ -98,12 +98,21 @@ public class ListingServiceImpl implements ListingService {
 
     @Override
     @Transactional
-    public ListingDto getListing(Long id, String viewerEmail) {
-        Listing listing = dao.findById(id)
-                .orElseThrow(() -> {
-                    logger.warn("Listing not found: id={}", id);
-                    return new NoSuchElementException("Listing not found: id=" + id);
-                });
+    public ListingDto getListing(Long id, String viewerEmail, boolean withBuildings) {
+        Listing listing;
+        if (withBuildings){
+            listing = dao.findByIdWithBuilding(id)
+                    .orElseThrow(() -> {
+                        logger.warn("Listing not found with building: id={}", id);
+                        return new NoSuchElementException("Listing not found: id=" + id);
+                    });
+        } else {
+            listing = dao.findById(id)
+                    .orElseThrow(() -> {
+                        logger.warn("Listing not found: id={}", id);
+                        return new NoSuchElementException("Listing not found: id=" + id);
+                    });
+        }
 
         ListingDto dto = mapping.toDto(listing);
         dto.setFavorite(favoriteRepository.existsById(id, viewerEmail));
@@ -116,18 +125,35 @@ public class ListingServiceImpl implements ListingService {
 
     @Override
     @Transactional
-    public List<ListingDto> getAllListings(String viewerEmail) {
+    public List<ListingDto> getAllListings(String viewerEmail,
+                                           BigDecimal minPrice,
+                                           BigDecimal maxPrice) {
         boolean staff = viewerEmail != null && userRepository.findByEmail(viewerEmail)
                 .map(user -> user.getRole() == RoleType.ADMIN
                         || user.getRole() == RoleType.MODERATOR)
                 .orElse(false);
-        List<Listing> found = staff ? dao.findAll() : dao.findPublicListings();
-        List<ListingDto> result = found.stream().map(mapping::toDto).toList();
-        if (!staff) {
-            listingStatsRepository.incrementImpressions(
-                    found.stream().map(Listing::getListingId).toList());
+
+
+        if (minPrice != null && maxPrice != null && minPrice.compareTo(maxPrice) > 0) {
+            throw new IllegalArgumentException("minPrice cannot be greater than maxPrice");
         }
-        return result;
+
+        List<Listing> found;
+        if (minPrice != null && maxPrice != null){
+            found = dao.findPublicByPriceBetween(minPrice, maxPrice);
+        } else if (staff) {
+            found = dao.findAll();
+        } else{
+            found = dao.findPublicListings();
+        }
+
+        if (!staff && !found.isEmpty()) {
+            listingStatsRepository.incrementImpressions(
+                    found.stream().map(Listing::getListingId).toList()
+            );
+        }
+
+        return found.stream().map(mapping::toDto).toList();
     }
 
     @Override
@@ -135,6 +161,9 @@ public class ListingServiceImpl implements ListingService {
     public ListingDto update(Long id, UpdateListingDto dto) {
         Listing existing = getOrThrow(id);
         mapping.updateEntityFromDto(dto, existing);
+        if (existing.getStatus() == ListingStatusType.ACTIVE) {
+            existing.setStatus(ListingStatusType.MODERATION);
+        }
         logger.info("Listing updated: id={}", id);
         return mapping.toDto(dao.save(existing));
     }
@@ -183,24 +212,6 @@ public class ListingServiceImpl implements ListingService {
 
         logger.info("Listing status changed: id={}, {} -> {}, userId={}", id, from, to, actor.getUserId());
         return mapping.toDto(saved);
-    }
-
-    @Override
-    @Transactional
-    public ListingDto getListingWithBuilding(Long id, String viewerEmail) {
-        Listing listing = dao.findByIdWithBuilding(id)
-                .orElseThrow(() -> {
-                    logger.warn("Listing not found with building: id={}", id);
-                    return new NoSuchElementException("Listing not found: id=" + id);
-                });
-
-        ListingDto result = mapping.toDto(listing);
-        result.setFavorite(favoriteRepository.existsById(id, viewerEmail));
-
-        if (viewerEmail == null || !viewerEmail.equals(listing.getSeller().getEmail())) {
-            listingStatsRepository.incrementViews(id);
-        }
-        return result;
     }
 
     @Override

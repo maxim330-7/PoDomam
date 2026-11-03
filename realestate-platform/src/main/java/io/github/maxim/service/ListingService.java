@@ -10,11 +10,10 @@ import java.util.List;
 
 public interface ListingService {
     ListingDto create(CreateListingDto dto);
-    ListingDto getListing(Long id, String viewerEmail);   // null для анонима
-    List<ListingDto> getAllListings(String viewerEmail);
+    ListingDto getListing(Long id, String viewerEmail, boolean withBuildings);
+    List<ListingDto> getAllListings(String viewerEmail, BigDecimal minPrice, BigDecimal maxPrice);
     ListingDto update(Long id, UpdateListingDto dto);
     void deleteListing(Long id);
     ListingDto changeStatus(Long id, ChangeListingStatusDto dto, String actorEmail);
-    ListingDto getListingWithBuilding(Long id, String viewerEmail);
     List<ListingDto> getListingsByPriceRange(BigDecimal min, BigDecimal max);
 }

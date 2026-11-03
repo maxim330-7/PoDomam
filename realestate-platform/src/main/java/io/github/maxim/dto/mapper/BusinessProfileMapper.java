@@ -2,6 +2,7 @@ package io.github.maxim.dto.mapper;
 
 import io.github.maxim.dto.BusinessProfileDto;
 import io.github.maxim.dto.CreateBusinessProfileDto;
+import io.github.maxim.dto.PublicBusinessProfileDto;
 import io.github.maxim.dto.UpdateBusinessProfileDto;
 import io.github.maxim.entity.BusinessProfile;
 import org.mapstruct.Mapper;
@@ -20,6 +21,17 @@ public interface BusinessProfileMapper {
         dto.setVerifiedAt(e.getVerifiedAt());
         dto.setVerifiedByUserId(e.getVerifiedBy() != null
                 ? e.getVerifiedBy().getUserId() : null);
+        return dto;
+    }
+
+    default PublicBusinessProfileDto toPublicDto(BusinessProfile e) {
+        if (e == null) return null;
+        PublicBusinessProfileDto dto = new PublicBusinessProfileDto();
+        dto.setUserId(e.getUserId());
+        dto.setCompanyName(e.getCompanyName());
+        dto.setAvatarCompanyUrl(e.getAvatarCompanyUrl());
+        dto.setIsVerified(e.getIsVerified());
+        dto.setVerifiedAt(e.getVerifiedAt());
         return dto;
     }
 

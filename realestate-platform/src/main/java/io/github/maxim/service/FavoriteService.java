@@ -9,5 +9,4 @@ public interface FavoriteService {
     List<FavoriteDto> getAllFavorites();
     List<FavoriteDto> getFavoritesByUser(Long userId);
     void deleteFavorite(Long listingId, Long userId);
-    long getFavoriteCount(Long listingId);
 }

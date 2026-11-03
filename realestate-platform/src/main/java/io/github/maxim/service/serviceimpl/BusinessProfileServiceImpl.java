@@ -1,5 +1,6 @@
 package io.github.maxim.service.serviceimpl;
 
+import io.github.maxim.dto.PublicBusinessProfileDto;
 import io.github.maxim.repository.BusinessProfileRepository;
 import io.github.maxim.repository.UserRepository;
 import io.github.maxim.dto.BusinessProfileDto;
@@ -57,9 +58,9 @@ public class BusinessProfileServiceImpl implements BusinessProfileService {
 
     @Override
     @Transactional
-    public BusinessProfileDto getProfile(Long id) {
+    public PublicBusinessProfileDto getProfile(Long id) {
         return dao.findById(id)
-                .map(mapping::toDto)
+                .map(mapping::toPublicDto)
                 .orElseThrow(() -> {
                     logger.warn("Business profile not found: id={}", id);
                     return new NoSuchElementException("Profile not found: id=" + id);
@@ -68,8 +69,8 @@ public class BusinessProfileServiceImpl implements BusinessProfileService {
 
     @Override
     @Transactional
-    public List<BusinessProfileDto> getAllProfiles() {
-        List<BusinessProfileDto> profiles = dao.findAll().stream().map(mapping::toDto).toList();
+    public List<PublicBusinessProfileDto> getAllProfiles() {
+        List<PublicBusinessProfileDto> profiles = dao.findAll().stream().map(mapping::toPublicDto).toList();
         logger.debug("Fetched {} business profiles", profiles.size());
         return profiles;
     }

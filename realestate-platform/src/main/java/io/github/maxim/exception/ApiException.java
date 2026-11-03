@@ -4,7 +4,7 @@ import org.springframework.http.HttpStatus;
 import lombok.Getter;
 
 @Getter
-public abstract class ApiException extends RuntimeException {
+public class ApiException extends RuntimeException {
     private final HttpStatus status;
     private final String errorCode;
 

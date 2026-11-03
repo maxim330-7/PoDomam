@@ -1,18 +1,22 @@
 package io.github.maxim.service.serviceimpl;
 
-
+import io.github.maxim.dto.PublicListingStatsDto;
+import io.github.maxim.entity.ListingStats;
+import io.github.maxim.exception.ApiException;
+import io.github.maxim.repository.FavoriteRepository;
 import io.github.maxim.repository.ListingStatsRepository;
 import io.github.maxim.repository.DialogRepository;
 import io.github.maxim.dto.ListingStatsDto;
 import io.github.maxim.dto.mapper.ListingStatsMapper;
+import io.github.maxim.security.AuthorizationService;
 import io.github.maxim.service.ListingStatsService;
 import org.slf4j.Logger;
+import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.NoSuchElementException;
 
 @Service
 public class ListingStatsServiceImpl implements ListingStatsService {
@@ -20,34 +24,52 @@ public class ListingStatsServiceImpl implements ListingStatsService {
     private final ListingStatsMapper mapping;
     private final Logger logger;
     private final DialogRepository dialogRepository;
+    private final AuthorizationService authorization;
+    private final FavoriteRepository favoriteRepository;
 
     @Autowired
     public ListingStatsServiceImpl(ListingStatsRepository dao,
                                    ListingStatsMapper mapping,
                                    Logger logger,
-                                   DialogRepository dialogRepository) {
+                                   DialogRepository dialogRepository,
+                                   AuthorizationService authorization,
+                                   FavoriteRepository favoriteRepository) {
         this.dao = dao;
         this.mapping = mapping;
         this.logger = logger;
         this.dialogRepository = dialogRepository;
+        this.authorization = authorization;
+        this.favoriteRepository = favoriteRepository;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public ListingStatsDto getStats(Long listingId) {
-        return dao.findById(listingId)
-                .map(mapping::toDto)
+    public Object getStatsForViewer(Long listingId, String email) {
+        ListingStats stats = dao.findById(listingId)
                 .orElseThrow(() -> {
                     logger.warn("Stats not found: listingId={}", listingId);
-                    return new NoSuchElementException("Stats not found: listingId=" + listingId);
+                    return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Статистика для объявления не найдена");
                 });
-    }
 
-    @Override
-    @Transactional
-    public Long getViews(Long listingId){
-        ListingStatsDto dto = getStats(listingId);
-        return dto.getViews();
+        if (authorization.canReadListingStats(listingId, email)) {
+            ListingStatsDto dto = mapping.toDto(stats);
+
+            long views = dto.getViews();
+            double ctr = (views == 0 || dto.getImpressions() == 0)
+                    ? 0.0
+                    : ((double) views / dto.getImpressions()) * 100.0;
+
+            dto.setCtr(ctr);
+            dto.setResponses(dialogRepository.countByListingId(listingId));
+
+            long count = favoriteRepository.countByListingId(listingId);
+            logger.debug("Favorite count for listing: listingId={}, count={}", listingId, count);
+            dto.setFavoriteCount(count);
+
+            return dto;
+        }
+
+        return new PublicListingStatsDto(stats.getViews());
     }
 
     @Override
@@ -56,20 +78,5 @@ public class ListingStatsServiceImpl implements ListingStatsService {
         List<ListingStatsDto> stats = dao.findAll().stream().map(mapping::toDto).toList();
         logger.debug("Fetched {} stats records", stats.size());
         return stats;
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public double getCTR(Long listingId){
-        ListingStatsDto dto = getStats(listingId);
-        long views = dto.getViews();
-        if (views == 0 || dto.getImpressions() == 0) return 0.0;
-        return ((double) views / dto.getImpressions()) * 100.0;
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public long getResponses(Long listingId) {
-        return dialogRepository.countByListingId(listingId);
     }
 }

@@ -77,12 +77,6 @@ public class AuthorizationService {
         return isPublicListing(listing.get());
     }
 
-    public boolean canReadPublicListing(Long listingId, String email) {
-        Optional<Listing> listing = listings.findById(listingId);
-        if (listing.isEmpty()) return false;
-        return isStaff(email) || isPublicListing(listing.get());
-    }
-
     public boolean canManageListingImage(Long imageId, String email) {
         return findImage(imageId).map(image -> isStaff(email)
                         || isListingOwner(image.getListing().getListingId(), email))

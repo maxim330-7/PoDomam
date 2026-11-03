@@ -1,5 +1,6 @@
 package io.github.maxim.service.serviceimpl;
 
+import io.github.maxim.exception.ApiException;
 import io.github.maxim.repository.FavoriteRepository;
 import io.github.maxim.repository.ListingRepository;
 import io.github.maxim.repository.UserRepository;
@@ -10,6 +11,7 @@ import io.github.maxim.entity.Listing;
 import io.github.maxim.entity.User;
 import io.github.maxim.service.FavoriteService;
 import org.slf4j.Logger;
+import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -84,13 +86,5 @@ public class FavoriteServiceImpl implements FavoriteService {
     public void deleteFavorite(Long listingId, Long userId) {
         dao.deleteByListingIdAndUserId(listingId, userId);
         logger.info("Favorite deleted: listingId={}, userId={}", listingId, userId);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public long getFavoriteCount(Long listingId) {
-        long count = dao.countByListingId(listingId);
-        logger.debug("Favorite count for listing: listingId={}, count={}", listingId, count);
-        return count;
     }
 }
