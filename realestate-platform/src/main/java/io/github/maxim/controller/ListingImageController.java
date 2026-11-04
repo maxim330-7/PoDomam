@@ -59,8 +59,7 @@ public class ListingImageController {
     @DeleteMapping("/{id}")
     @PreAuthorize("@authorization.canManageListingImage(#p0, authentication.name) and @authorization.isAccountWritable(authentication.name)")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public String delete(@PathVariable Long id) {
+    public void delete(@PathVariable Long id) {
         service.deleteImage(id);
-        return "Deleted id = " + id;
     }
 }

@@ -31,7 +31,9 @@ public class UserController {
     private final SoftDeleteService softDeleteService;
 
     @Autowired
-    public UserController(UserService service, AuthorizationService authorization, SoftDeleteService softDeleteService) {
+    public UserController(UserService service,
+                          AuthorizationService authorization,
+                          SoftDeleteService softDeleteService) {
         this.service = service;
         this.authorization = authorization;
         this.softDeleteService = softDeleteService;
@@ -62,9 +64,8 @@ public class UserController {
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN') or @authorization.isCurrentUser(#p0, authentication.name)")
-    public String delete(@PathVariable Long id, Authentication authentication) {
+    public void delete(@PathVariable Long id, Authentication authentication) {
         service.deleteUser(id, authorization.getCurrentUserId(authentication.getName()));
-        return "Deleted id = " + id;
     }
 
     @PutMapping("/{id}/block")

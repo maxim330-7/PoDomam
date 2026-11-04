@@ -9,4 +9,5 @@ public interface UserRepository {
     User save(User entity);
     List<User> findAll();
     Optional<User> findByEmail(String email);
+    void restore(Long id);
 }

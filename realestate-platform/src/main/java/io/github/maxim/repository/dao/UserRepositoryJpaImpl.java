@@ -42,4 +42,12 @@ public class UserRepositoryJpaImpl extends AbstractDao<User, Long> implements Us
 
         return users.stream().findFirst();
     }
+
+    @Override
+    public void restore(Long id) {
+        entityManager.createQuery(
+                        "UPDATE User u SET u.deletedAt = null WHERE u.id = :id")
+                .setParameter("id", id)
+                .executeUpdate();
+    }
 }
