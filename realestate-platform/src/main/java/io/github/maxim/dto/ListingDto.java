@@ -1,5 +1,7 @@
 package io.github.maxim.dto;
 
+import java.util.UUID;
+
 import io.github.maxim.enums.ListingStatusType;
 import io.github.maxim.enums.PropertyType;
 import io.github.maxim.enums.RenovationType;
@@ -15,10 +17,10 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ListingDto {
-    private Long listingId;
-    private Long sellerId;
+    private UUID listingId;
+    private UUID sellerId;
     private PublicUserDto seller;
-    private Long buildingId;
+    private UUID buildingId;
     private String title;
     private String description;
     private BigDecimal price;
@@ -35,6 +37,6 @@ public class ListingDto {
     private ListingStatusType status;
     private LocalDateTime createdAt;
     private LocalDateTime deletedAt;
-    private Long deletedBy;
+    private UUID deletedBy;
     private boolean favorite;
 }

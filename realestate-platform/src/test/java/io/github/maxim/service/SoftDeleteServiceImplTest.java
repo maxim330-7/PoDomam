@@ -43,54 +43,54 @@ class SoftDeleteServiceImplTest {
 
     @Test
     void deleteUser_marksUserAndHidesOnlyActiveListings() {
-        when(repository.softDeleteUser(eq(5L), any(LocalDateTime.class))).thenReturn(1);
-        when(repository.hideActiveListingsBySeller(5L)).thenReturn(2);
+        when(repository.softDeleteUser(eq(io.github.maxim.TestIds.id(5)), any(LocalDateTime.class))).thenReturn(1);
+        when(repository.hideActiveListingsBySeller(io.github.maxim.TestIds.id(5))).thenReturn(2);
 
-        service.deleteUser(5L, 9L);
+        service.deleteUser(io.github.maxim.TestIds.id(5), io.github.maxim.TestIds.id(9));
 
-        verify(repository).softDeleteUser(eq(5L), any(LocalDateTime.class));
-        verify(repository).hideActiveListingsBySeller(5L);
+        verify(repository).softDeleteUser(eq(io.github.maxim.TestIds.id(5)), any(LocalDateTime.class));
+        verify(repository).hideActiveListingsBySeller(io.github.maxim.TestIds.id(5));
         ArgumentCaptor<UserModerationLogDto> log = ArgumentCaptor.forClass(UserModerationLogDto.class);
         verify(moderationLogService).create(log.capture());
-        assertEquals(5L, log.getValue().getTargetUser());
-        assertEquals(9L, log.getValue().getPerformedBy());
+        assertEquals(io.github.maxim.TestIds.id(5), log.getValue().getTargetUser());
+        assertEquals(io.github.maxim.TestIds.id(9), log.getValue().getPerformedBy());
         assertEquals(UserEventType.DELETED, log.getValue().getEventType());
     }
 
     @Test
     void deleteUser_throwsWhenRepositoryDidNotUpdateAnAccount() {
-        when(repository.softDeleteUser(eq(5L), any(LocalDateTime.class))).thenReturn(0);
-        assertThrows(java.util.NoSuchElementException.class, () -> service.deleteUser(5L, 9L));
-        verify(repository, never()).hideActiveListingsBySeller(5L);
+        when(repository.softDeleteUser(eq(io.github.maxim.TestIds.id(5)), any(LocalDateTime.class))).thenReturn(0);
+        assertThrows(java.util.NoSuchElementException.class, () -> service.deleteUser(io.github.maxim.TestIds.id(5), io.github.maxim.TestIds.id(9)));
+        verify(repository, never()).hideActiveListingsBySeller(io.github.maxim.TestIds.id(5));
         verify(moderationLogService, never()).create(any());
     }
 
     @Test
     void deleteListing_storesSoftDeleteTimestamp() {
-        when(repository.softDeleteListing(eq(12L), any(LocalDateTime.class))).thenReturn(1);
-        service.deleteListing(12L);
-        verify(repository).softDeleteListing(eq(12L), any(LocalDateTime.class));
+        when(repository.softDeleteListing(eq(io.github.maxim.TestIds.id(12)), any(LocalDateTime.class))).thenReturn(1);
+        service.deleteListing(io.github.maxim.TestIds.id(12));
+        verify(repository).softDeleteListing(eq(io.github.maxim.TestIds.id(12)), any(LocalDateTime.class));
     }
 
     @Test
     void restoreUser_restoresAccountButLeavesListingsHiddenAndLogsRestoration() {
         LocalDateTime deletedAt = LocalDateTime.now().minusDays(10);
-        when(repository.findUserDeletedAt(5L)).thenReturn(Optional.of(deletedAt));
-        when(repository.restoreUser(5L, deletedAt)).thenReturn(1);
+        when(repository.findUserDeletedAt(io.github.maxim.TestIds.id(5))).thenReturn(Optional.of(deletedAt));
+        when(repository.restoreUser(io.github.maxim.TestIds.id(5), deletedAt)).thenReturn(1);
 
-        service.restoreUser(5L, 9L);
+        service.restoreUser(io.github.maxim.TestIds.id(5), io.github.maxim.TestIds.id(9));
 
-        verify(repository).restoreUser(5L, deletedAt);
+        verify(repository).restoreUser(io.github.maxim.TestIds.id(5), deletedAt);
         ArgumentCaptor<UserModerationLogDto> log = ArgumentCaptor.forClass(UserModerationLogDto.class);
         verify(moderationLogService).create(log.capture());
         assertEquals(UserEventType.RESTORED, log.getValue().getEventType());
-        verify(repository, never()).hideActiveListingsBySeller(5L);
+        verify(repository, never()).hideActiveListingsBySeller(io.github.maxim.TestIds.id(5));
     }
 
     @Test
     void restoreUser_refusesAfterRetentionPeriod() {
-        when(repository.findUserDeletedAt(5L)).thenReturn(Optional.of(LocalDateTime.now().minusDays(31)));
-        assertThrows(java.util.NoSuchElementException.class, () -> service.restoreUser(5L, 9L));
+        when(repository.findUserDeletedAt(io.github.maxim.TestIds.id(5))).thenReturn(Optional.of(LocalDateTime.now().minusDays(31)));
+        assertThrows(java.util.NoSuchElementException.class, () -> service.restoreUser(io.github.maxim.TestIds.id(5), io.github.maxim.TestIds.id(9)));
         verify(repository, never()).restoreUser(any(), any());
         verify(moderationLogService, never()).create(any());
     }
@@ -98,30 +98,30 @@ class SoftDeleteServiceImplTest {
     @Test
     void restoreListing_allowsOwnerAndUsesRepositoryRestore() {
         LocalDateTime deletedAt = LocalDateTime.now().minusDays(10);
-        when(repository.findDeletedListing(12L))
-                .thenReturn(Optional.of(new SoftDeleteRepository.DeletedListing(5L, deletedAt)));
+        when(repository.findDeletedListing(io.github.maxim.TestIds.id(12)))
+                .thenReturn(Optional.of(new SoftDeleteRepository.DeletedListing(io.github.maxim.TestIds.id(5), deletedAt)));
         User owner = new User();
-        owner.setUserId(5L);
+        owner.setUserId(io.github.maxim.TestIds.id(5));
         owner.setRole(RoleType.USER);
         when(userRepository.findByEmail("owner@example.com")).thenReturn(Optional.of(owner));
-        when(repository.restoreListing(12L)).thenReturn(1);
+        when(repository.restoreListing(io.github.maxim.TestIds.id(12))).thenReturn(1);
 
-        service.restoreListing(12L, "owner@example.com");
+        service.restoreListing(io.github.maxim.TestIds.id(12), "owner@example.com");
 
-        verify(repository).restoreListing(12L);
+        verify(repository).restoreListing(io.github.maxim.TestIds.id(12));
     }
 
     @Test
     void restoreListing_deniesAnotherUsersListing() {
-        when(repository.findDeletedListing(12L)).thenReturn(Optional.of(
-                new SoftDeleteRepository.DeletedListing(5L, LocalDateTime.now().minusDays(1))));
+        when(repository.findDeletedListing(io.github.maxim.TestIds.id(12))).thenReturn(Optional.of(
+                new SoftDeleteRepository.DeletedListing(io.github.maxim.TestIds.id(5), LocalDateTime.now().minusDays(1))));
         User other = new User();
-        other.setUserId(6L);
+        other.setUserId(io.github.maxim.TestIds.id(6));
         other.setRole(RoleType.USER);
         when(userRepository.findByEmail("other@example.com")).thenReturn(Optional.of(other));
 
-        assertThrows(AccessDeniedException.class, () -> service.restoreListing(12L, "other@example.com"));
-        verify(repository, never()).restoreListing(12L);
+        assertThrows(AccessDeniedException.class, () -> service.restoreListing(io.github.maxim.TestIds.id(12), "other@example.com"));
+        verify(repository, never()).restoreListing(io.github.maxim.TestIds.id(12));
     }
 
     @Test

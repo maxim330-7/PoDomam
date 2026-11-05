@@ -1,5 +1,7 @@
 package io.github.maxim.dto;
 
+import java.util.UUID;
+
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -10,8 +12,8 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ListingImageDto {
-    private Long imageId;
-    private Long listingId;
+    private UUID imageId;
+    private UUID listingId;
     private String imageUrl;
     private Integer sortOrder;
 }

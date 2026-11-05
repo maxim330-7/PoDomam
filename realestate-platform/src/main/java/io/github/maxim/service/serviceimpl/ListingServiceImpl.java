@@ -1,4 +1,6 @@
 package io.github.maxim.service.serviceimpl;
+
+import java.util.UUID;
 import io.github.maxim.exception.ApiException;
 import org.springframework.http.HttpStatus;
 
@@ -31,6 +33,8 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
+import io.github.maxim.dto.PageResponse;
+import io.github.maxim.util.Pagination;
 
 @Service
 public class ListingServiceImpl implements ListingService {
@@ -94,7 +98,7 @@ public class ListingServiceImpl implements ListingService {
 
     @Override
     @Transactional
-    public ListingDto getListing(Long id, String viewerEmail, boolean withBuildings) {
+    public ListingDto getListing(UUID id, String viewerEmail, boolean withBuildings) {
         Listing listing;
         if (withBuildings){
             listing = dao.findByIdWithBuilding(id)
@@ -121,9 +125,10 @@ public class ListingServiceImpl implements ListingService {
 
     @Override
     @Transactional
-    public List<ListingDto> getAllListings(String viewerEmail,
+    public PageResponse<ListingDto> getAllListings(String viewerEmail,
                                            BigDecimal minPrice,
-                                           BigDecimal maxPrice) {
+                                           BigDecimal maxPrice, int page, int size) {
+        int offset = Pagination.offset(page, size);
         boolean staff = viewerEmail != null && userRepository.findByEmail(viewerEmail)
                 .map(user -> user.getRole() == RoleType.ADMIN
                         || user.getRole() == RoleType.MODERATOR)
@@ -135,12 +140,18 @@ public class ListingServiceImpl implements ListingService {
         }
 
         List<Listing> found;
-        if (minPrice != null && maxPrice != null){
-            found = dao.findPublicByPriceBetween(minPrice, maxPrice);
+        long total;
+        if (minPrice != null || maxPrice != null){
+            found = staff ? dao.findByPriceBetween(minPrice, maxPrice, offset, size)
+                    : dao.findPublicByPriceBetween(minPrice, maxPrice, offset, size);
+            total = staff ? dao.countByPriceBetween(minPrice, maxPrice)
+                    : dao.countPublicByPriceBetween(minPrice, maxPrice);
         } else if (staff) {
-            found = dao.findAll();
+            found = dao.findAll(offset, size);
+            total = dao.countAll();
         } else{
-            found = dao.findPublicListings();
+            found = dao.findPublicListings(offset, size);
+            total = dao.countPublicListings();
         }
 
         if (!staff && !found.isEmpty()) {
@@ -149,18 +160,20 @@ public class ListingServiceImpl implements ListingService {
             );
         }
 
-        return found.stream().map(mapping::toDto).toList();
+        return new PageResponse<>(found.stream().map(mapping::toDto).toList(), page, size, total);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<ListingDto> getListingsByOwner(Long ownerId) {
-        return dao.findBySellerId(ownerId).stream().map(mapping::toDto).toList();
+    public PageResponse<ListingDto> getListingsByOwner(UUID ownerId, int page, int size) {
+        int offset = Pagination.offset(page, size);
+        return new PageResponse<>(dao.findBySellerId(ownerId, offset, size).stream().map(mapping::toDto).toList(),
+                page, size, dao.countBySellerId(ownerId));
     }
 
     @Override
     @Transactional
-    public ListingDto update(Long id, UpdateListingDto dto) {
+    public ListingDto update(UUID id, UpdateListingDto dto) {
         Listing existing = getOrThrow(id);
         mapping.updateEntityFromDto(dto, existing);
         if (existing.getStatus() == ListingStatusType.ACTIVE) {
@@ -172,17 +185,17 @@ public class ListingServiceImpl implements ListingService {
 
     @Override
     @Transactional
-    public void deleteListing(Long id) {
+    public void deleteListing(UUID id) {
         Listing listing = getOrThrow(id);
         listing.setStatus(ListingStatusType.HIDDEN);
         dao.save(listing);
-        dao.deleteById(id);
+        dao.softDeleteById(id);
         logger.info("Listing deleted: id={}", id);
     }
 
     @Override
     @Transactional
-    public ListingDto changeStatus(Long id, ChangeListingStatusDto dto, String actorEmail) {
+    public ListingDto changeStatus(UUID id, ChangeListingStatusDto dto, String actorEmail) {
         Objects.requireNonNull(dto.getStatus(), "status must not be null");
 
         Listing listing = getOrThrow(id);
@@ -229,7 +242,7 @@ public class ListingServiceImpl implements ListingService {
         return found.stream().map(mapping::toDto).toList();
     }
 
-    private Listing getOrThrow(Long id) {
+    private Listing getOrThrow(UUID id) {
         return dao.findById(id)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Listing not found: id=" + id));
     }

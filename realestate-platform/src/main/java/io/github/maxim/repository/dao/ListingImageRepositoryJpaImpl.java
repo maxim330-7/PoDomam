@@ -1,5 +1,7 @@
 package io.github.maxim.repository.dao;
 
+import java.util.UUID;
+
 import io.github.maxim.AbstractDao;
 import io.github.maxim.repository.ListingImageRepository;
 import io.github.maxim.entity.ListingImage;
@@ -8,7 +10,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public class ListingImageRepositoryJpaImpl extends AbstractDao<ListingImage, Long>  implements ListingImageRepository {
+public class ListingImageRepositoryJpaImpl extends AbstractDao<ListingImage, UUID>  implements ListingImageRepository {
 
     public ListingImageRepositoryJpaImpl() {
         super(ListingImage.class);
@@ -23,7 +25,7 @@ public class ListingImageRepositoryJpaImpl extends AbstractDao<ListingImage, Lon
     }
 
     @Override
-    public Optional<ListingImage> findById(Long id) {
+    public Optional<ListingImage> findById(UUID id) {
         return Optional.ofNullable(find(id));
     }
 
@@ -33,7 +35,7 @@ public class ListingImageRepositoryJpaImpl extends AbstractDao<ListingImage, Lon
     }
 
     @Override
-    public List<ListingImage> findByListingId(Long listingId) {
+    public List<ListingImage> findByListingId(UUID listingId) {
         return entityManager
                 .createQuery("SELECT l FROM ListingImage l WHERE l.listing.listingId = :listingId ORDER BY l.sortOrder", ListingImage.class)
                 .setParameter("listingId", listingId)
@@ -41,7 +43,7 @@ public class ListingImageRepositoryJpaImpl extends AbstractDao<ListingImage, Lon
     }
 
     @Override
-    public void deleteById(Long id) {
+    public void deleteById(UUID id) {
         super.delete(id);
     }
 }

@@ -1,5 +1,7 @@
 package io.github.maxim.controller;
 
+import java.util.UUID;
+
 import io.github.maxim.dto.ChangeListingStatusDto;
 import io.github.maxim.dto.CreateListingDto;
 import io.github.maxim.dto.ListingDto;
@@ -24,7 +26,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.math.BigDecimal;
-import java.util.List;
+import io.github.maxim.dto.PageResponse;
+import io.github.maxim.util.Pagination;
 
 @RestController
 @RequestMapping("/api/listings")
@@ -49,24 +52,28 @@ public class ListingController {
 
     @GetMapping
     @PreAuthorize("permitAll()")
-    public List<ListingDto> readAll(@RequestParam(required = false) BigDecimal minPrice,
+    public PageResponse<ListingDto> readAll(@RequestParam(required = false) BigDecimal minPrice,
                                     @RequestParam(required = false) BigDecimal maxPrice,
+                                    @RequestParam(defaultValue = "0") int page,
+                                    @RequestParam(defaultValue = "20") int size,
                                     Authentication authentication) {
         String viewer = authentication == null || !authentication.isAuthenticated()
                 ? null : authentication.getName();
-        return service.getAllListings(viewer, minPrice, maxPrice);
+        return service.getAllListings(viewer, minPrice, maxPrice, Pagination.validatePage(page), Pagination.validateSize(size));
     }
 
     @GetMapping("/owner/{ownerId}")
     @PreAuthorize("@authorization.isCurrentUser(#p0, authentication.name)")
-    public List<ListingDto> readByOwner(@PathVariable Long ownerId) {
-        return service.getListingsByOwner(ownerId);
+    public PageResponse<ListingDto> readByOwner(@PathVariable UUID ownerId,
+                                                @RequestParam(defaultValue = "0") int page,
+                                                @RequestParam(defaultValue = "20") int size) {
+        return service.getListingsByOwner(ownerId, Pagination.validatePage(page), Pagination.validateSize(size));
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("@authorization.canReadListing(#p0, authentication.name)")
     public ListingDto read(
-            @PathVariable Long id,
+            @PathVariable UUID id,
             @RequestParam(required = false, defaultValue = "false") boolean withBuildings,
             Authentication authentication) {
         String viewer = authentication == null ? null : authentication.getName();
@@ -75,7 +82,7 @@ public class ListingController {
 
     @PatchMapping("/{id}/status")
     @PreAuthorize("hasAnyRole('ADMIN', 'MODERATOR') or (@authorization.isListingOwner(#p0, authentication.name) and @authorization.isAccountWritable(authentication.name))")
-    public ListingDto changeStatus(@PathVariable Long id,
+    public ListingDto changeStatus(@PathVariable UUID id,
                                    @Valid @RequestBody ChangeListingStatusDto dto,
                                    Authentication authentication) {
         return service.changeStatus(id, dto, authentication.getName());
@@ -83,7 +90,7 @@ public class ListingController {
 
     @PutMapping("/{id}")
     @PreAuthorize("@authorization.isListingOwner(#p0, authentication.name) and @authorization.isAccountWritable(authentication.name)")
-    public ListingDto update(@PathVariable Long id,
+    public ListingDto update(@PathVariable UUID id,
                              @Valid @RequestBody UpdateListingDto dto) {
         return service.update(id, dto);
     }
@@ -91,7 +98,7 @@ public class ListingController {
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN') or @authorization.isListingOwner(#p0, authentication.name)")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Long id) {
+    public void delete(@PathVariable UUID id) {
         service.deleteListing(id);
     }
 

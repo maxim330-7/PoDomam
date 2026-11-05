@@ -1,5 +1,7 @@
 package io.github.maxim.controller;
 
+import java.util.UUID;
+
 import io.github.maxim.dto.ListingStatsDto;
 import io.github.maxim.service.ListingStatsService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,7 +34,7 @@ public class ListingStatsController {
 
     @GetMapping("/{listingId}")
     @PreAuthorize("@authorization.canReadListing(#p0, authentication.name)")
-    public ResponseEntity<?> read(@PathVariable Long listingId, Authentication authentication) {
+    public ResponseEntity<?> read(@PathVariable UUID listingId, Authentication authentication) {
         String email = authentication == null ? null : authentication.getName();
 
         Object result = service.getStatsForViewer(listingId, email);

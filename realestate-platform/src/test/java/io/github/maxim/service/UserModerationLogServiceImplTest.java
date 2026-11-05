@@ -40,14 +40,14 @@ class UserModerationLogServiceImplTest {
 
     @Test void create_shouldResolveBothUsersThenSaveMappedLog() {
         UserModerationLogDto input = new UserModerationLogDto();
-        input.setTargetUser(3L);
-        input.setPerformedBy(4L);
+        input.setTargetUser(io.github.maxim.TestIds.id(3));
+        input.setPerformedBy(io.github.maxim.TestIds.id(4));
         User target = new User();
         User actor = new User();
         UserModerationLog entity = new UserModerationLog();
         UserModerationLogDto expected = new UserModerationLogDto();
-        when(userRepository.findById(3L)).thenReturn(java.util.Optional.of(target));
-        when(userRepository.findById(4L)).thenReturn(java.util.Optional.of(actor));
+        when(userRepository.findById(io.github.maxim.TestIds.id(3))).thenReturn(java.util.Optional.of(target));
+        when(userRepository.findById(io.github.maxim.TestIds.id(4))).thenReturn(java.util.Optional.of(actor));
         when(mapper.toEntity(input)).thenReturn(entity);
         when(repository.save(entity)).thenReturn(entity);
         when(mapper.toDto(entity)).thenReturn(expected);
@@ -56,28 +56,28 @@ class UserModerationLogServiceImplTest {
         assertSame(target, entity.getTargetUser());
         assertSame(actor, entity.getPerformedBy());
         assertNotNull(entity.getEventAt());
-        verify(userRepository).findById(3L);
-        verify(userRepository).findById(4L);
+        verify(userRepository).findById(io.github.maxim.TestIds.id(3));
+        verify(userRepository).findById(io.github.maxim.TestIds.id(4));
         verify(repository).save(entity);
     }
 
     @Test void getUserModerationLog_shouldFindAndMapById() {
         UserModerationLog entity = new UserModerationLog();
         UserModerationLogDto expected = new UserModerationLogDto();
-        when(repository.findById(6L)).thenReturn(java.util.Optional.of(entity));
+        when(repository.findById(io.github.maxim.TestIds.id(6))).thenReturn(java.util.Optional.of(entity));
         when(mapper.toDto(entity)).thenReturn(expected);
-        assertSame(expected, service.getUserModerationLog(6L));
-        verify(repository).findById(6L);
+        assertSame(expected, service.getUserModerationLog(io.github.maxim.TestIds.id(6)));
+        verify(repository).findById(io.github.maxim.TestIds.id(6));
         verify(mapper).toDto(entity);
     }
 
     @Test void create_shouldFailWhenEitherUserDoesNotExist() {
         UserModerationLogDto input = new UserModerationLogDto();
-        input.setTargetUser(3L);
-        input.setPerformedBy(4L);
-        when(userRepository.findById(3L)).thenReturn(java.util.Optional.empty());
+        input.setTargetUser(io.github.maxim.TestIds.id(3));
+        input.setPerformedBy(io.github.maxim.TestIds.id(4));
+        when(userRepository.findById(io.github.maxim.TestIds.id(3))).thenReturn(java.util.Optional.empty());
         assertThrows(java.util.NoSuchElementException.class, () -> service.create(input));
-        verify(userRepository, never()).findById(4L);
+        verify(userRepository, never()).findById(io.github.maxim.TestIds.id(4));
         verify(repository, never()).save(any());
     }
 

@@ -42,46 +42,46 @@ class AuthorizationServiceTest {
     void setUp() {
         authorization = new AuthorizationService(users, listings, images, dialogs, messages, blocks, history);
         buyer = new User();
-        buyer.setUserId(1L);
+        buyer.setUserId(io.github.maxim.TestIds.id(1));
         buyer.setEmail("buyer@example.com");
         seller = new User();
-        seller.setUserId(2L);
+        seller.setUserId(io.github.maxim.TestIds.id(2));
         seller.setEmail("seller@example.com");
         listing = new Listing();
-        listing.setListingId(3L);
+        listing.setListingId(io.github.maxim.TestIds.id(3));
         listing.setSeller(seller);
         listing.setStatus(io.github.maxim.enums.ListingStatusType.ACTIVE);
         lenient().when(users.findByEmail(buyer.getEmail())).thenReturn(Optional.of(buyer));
-        lenient().when(listings.findById(3L)).thenReturn(Optional.of(listing));
+        lenient().when(listings.findById(io.github.maxim.TestIds.id(3))).thenReturn(Optional.of(listing));
     }
 
     @Test
     void canCreateDialog_shouldAllowWhenNeitherUserBlockedTheOther() {
-        when(blocks.findByBlockedByUserIdAndBlockedUserId(2L, 1L)).thenReturn(Optional.empty());
-        when(blocks.findByBlockedByUserIdAndBlockedUserId(1L, 2L)).thenReturn(Optional.empty());
+        when(blocks.findByBlockedByUserIdAndBlockedUserId(io.github.maxim.TestIds.id(2), io.github.maxim.TestIds.id(1))).thenReturn(Optional.empty());
+        when(blocks.findByBlockedByUserIdAndBlockedUserId(io.github.maxim.TestIds.id(1), io.github.maxim.TestIds.id(2))).thenReturn(Optional.empty());
 
-        assertTrue(authorization.canCreateDialog(1L, 3L, buyer.getEmail()));
+        assertTrue(authorization.canCreateDialog(io.github.maxim.TestIds.id(1), io.github.maxim.TestIds.id(3), buyer.getEmail()));
     }
 
     @Test
     void canCreateDialog_shouldDenyWhenSellerBlockedBuyer() {
-        when(blocks.findByBlockedByUserIdAndBlockedUserId(1L, 2L)).thenReturn(Optional.empty());
-        when(blocks.findByBlockedByUserIdAndBlockedUserId(2L, 1L))
+        when(blocks.findByBlockedByUserIdAndBlockedUserId(io.github.maxim.TestIds.id(1), io.github.maxim.TestIds.id(2))).thenReturn(Optional.empty());
+        when(blocks.findByBlockedByUserIdAndBlockedUserId(io.github.maxim.TestIds.id(2), io.github.maxim.TestIds.id(1)))
                 .thenReturn(Optional.of(new BlockedUser()));
 
-        assertFalse(authorization.canCreateDialog(1L, 3L, buyer.getEmail()));
+        assertFalse(authorization.canCreateDialog(io.github.maxim.TestIds.id(1), io.github.maxim.TestIds.id(3), buyer.getEmail()));
     }
 
     @Test
     void canCreateDialog_shouldDenyWhenBuyerBlockedSeller() {
-        when(blocks.findByBlockedByUserIdAndBlockedUserId(1L, 2L))
+        when(blocks.findByBlockedByUserIdAndBlockedUserId(io.github.maxim.TestIds.id(1), io.github.maxim.TestIds.id(2)))
                 .thenReturn(Optional.of(new BlockedUser()));
 
-        assertFalse(authorization.canCreateDialog(1L, 3L, buyer.getEmail()));
+        assertFalse(authorization.canCreateDialog(io.github.maxim.TestIds.id(1), io.github.maxim.TestIds.id(3), buyer.getEmail()));
     }
 
     @Test
     void canCreateDialog_shouldRejectBuyerIdSpoofing() {
-        assertFalse(authorization.canCreateDialog(99L, 3L, buyer.getEmail()));
+        assertFalse(authorization.canCreateDialog(io.github.maxim.TestIds.id(99), io.github.maxim.TestIds.id(3), buyer.getEmail()));
     }
 }

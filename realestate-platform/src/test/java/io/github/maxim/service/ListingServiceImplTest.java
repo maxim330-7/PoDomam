@@ -1,5 +1,7 @@
 package io.github.maxim.service;
 
+import java.util.UUID;
+
 import io.github.maxim.repository.BuildingRepository;
 import io.github.maxim.repository.FavoriteRepository;
 import io.github.maxim.repository.ListingRepository;
@@ -71,8 +73,8 @@ class ListingServiceImplTest {
 
     @Test
     void create_shouldSaveListingWithSellerBuildingAndCreatedAt() {
-        Long sellerId = 1L;
-        Long buildingId = 2L;
+        UUID sellerId = io.github.maxim.TestIds.id(1);
+        UUID buildingId = io.github.maxim.TestIds.id(2);
 
         CreateListingDto dto = new CreateListingDto();
         dto.setSellerId(sellerId);
@@ -99,7 +101,7 @@ class ListingServiceImplTest {
         mapped.setStatus(ListingStatusType.DRAFT);
 
         ListingDto expectedDto = new ListingDto();
-        expectedDto.setListingId(100L);
+        expectedDto.setListingId(io.github.maxim.TestIds.id(100));
         expectedDto.setTitle("Квартира");
 
         when(userRepository.findById(sellerId)).thenReturn(Optional.of(seller));
@@ -107,7 +109,7 @@ class ListingServiceImplTest {
         when(listingMapper.toEntity(dto)).thenReturn(mapped);
         when(listingRepository.save(any(Listing.class))).thenAnswer(inv -> {
             Listing saved = inv.getArgument(0);
-            saved.setListingId(100L);
+            saved.setListingId(io.github.maxim.TestIds.id(100));
             return saved;
         });
         when(listingMapper.toDto(any(Listing.class))).thenReturn(expectedDto);
@@ -136,11 +138,11 @@ class ListingServiceImplTest {
     @Test
     void create_shouldThrow_whenSellerNotFound() {
         CreateListingDto dto = new CreateListingDto();
-        dto.setSellerId(999L);
-        dto.setBuildingId(1L);
+        dto.setSellerId(io.github.maxim.TestIds.id(999));
+        dto.setBuildingId(io.github.maxim.TestIds.id(1));
         dto.setTotalArea(new BigDecimal("50.00"));
 
-        when(userRepository.findById(999L)).thenReturn(Optional.empty());
+        when(userRepository.findById(io.github.maxim.TestIds.id(999))).thenReturn(Optional.empty());
 
         assertThrows(java.util.NoSuchElementException.class,
                 () -> listingService.create(dto));
@@ -151,15 +153,15 @@ class ListingServiceImplTest {
     @Test
     void create_shouldThrow_whenBuildingNotFound() {
         CreateListingDto dto = new CreateListingDto();
-        dto.setSellerId(1L);
-        dto.setBuildingId(999L);
+        dto.setSellerId(io.github.maxim.TestIds.id(1));
+        dto.setBuildingId(io.github.maxim.TestIds.id(999));
         dto.setTotalArea(new BigDecimal("50.00"));
 
         User seller = new User();
-        seller.setUserId(1L);
+        seller.setUserId(io.github.maxim.TestIds.id(1));
 
-        when(userRepository.findById(1L)).thenReturn(Optional.of(seller));
-        when(buildingRepository.findById(999L)).thenReturn(Optional.empty());
+        when(userRepository.findById(io.github.maxim.TestIds.id(1))).thenReturn(Optional.of(seller));
+        when(buildingRepository.findById(io.github.maxim.TestIds.id(999))).thenReturn(Optional.empty());
 
         assertThrows(java.util.NoSuchElementException.class,
                 () -> listingService.create(dto));
@@ -172,18 +174,18 @@ class ListingServiceImplTest {
         User seller = new User();
         seller.setEmail("seller@example.com");
         Listing listing = new Listing();
-        listing.setListingId(100L);
+        listing.setListingId(io.github.maxim.TestIds.id(100));
         listing.setSeller(seller);
         ListingDto expected = new ListingDto();
-        when(listingRepository.findById(100L)).thenReturn(Optional.of(listing));
+        when(listingRepository.findById(io.github.maxim.TestIds.id(100))).thenReturn(Optional.of(listing));
         when(listingMapper.toDto(listing)).thenReturn(expected);
-        when(favoriteRepository.existsById(100L, "buyer@example.com")).thenReturn(true);
+        when(favoriteRepository.existsById(io.github.maxim.TestIds.id(100), "buyer@example.com")).thenReturn(true);
 
-        assertSame(expected, listingService.getListing(100L, "buyer@example.com"));
+        assertSame(expected, listingService.getListing(io.github.maxim.TestIds.id(100), "buyer@example.com"));
         assertEquals(true, expected.isFavorite());
-        verify(listingRepository).findById(100L);
-        verify(favoriteRepository).existsById(100L, "buyer@example.com");
-        verify(statsRepository).incrementViews(100L);
+        verify(listingRepository).findById(io.github.maxim.TestIds.id(100));
+        verify(favoriteRepository).existsById(io.github.maxim.TestIds.id(100), "buyer@example.com");
+        verify(statsRepository).incrementViews(io.github.maxim.TestIds.id(100));
     }
 
     @Test
@@ -191,12 +193,12 @@ class ListingServiceImplTest {
         User seller = new User();
         seller.setEmail("seller@example.com");
         Listing listing = new Listing();
-        listing.setListingId(100L);
+        listing.setListingId(io.github.maxim.TestIds.id(100));
         listing.setSeller(seller);
-        when(listingRepository.findById(100L)).thenReturn(Optional.of(listing));
+        when(listingRepository.findById(io.github.maxim.TestIds.id(100))).thenReturn(Optional.of(listing));
         when(listingMapper.toDto(listing)).thenReturn(new ListingDto());
 
-        listingService.getListing(100L, "seller@example.com");
+        listingService.getListing(io.github.maxim.TestIds.id(100), "seller@example.com");
 
         verify(statsRepository, never()).incrementViews(any());
     }
@@ -204,14 +206,14 @@ class ListingServiceImplTest {
     @Test
     void getAllListings_usesPublicQueryAndIncrementsImpressionsForPublicViewer() {
         Listing listing = new Listing();
-        listing.setListingId(100L);
+        listing.setListingId(io.github.maxim.TestIds.id(100));
         ListingDto dto = new ListingDto();
         when(listingRepository.findPublicListings()).thenReturn(java.util.List.of(listing));
         when(listingMapper.toDto(listing)).thenReturn(dto);
 
         //assertEquals(java.util.List.of(dto), listingService.getAllListings(null));
         verify(listingRepository).findPublicListings();
-        verify(statsRepository).incrementImpressions(java.util.List.of(100L));
+        verify(statsRepository).incrementImpressions(java.util.List.of(io.github.maxim.TestIds.id(100)));
     }
 
     @Test
@@ -235,23 +237,23 @@ class ListingServiceImplTest {
         Listing listing = new Listing();
         UpdateListingDto input = new UpdateListingDto();
         ListingDto expected = new ListingDto();
-        when(listingRepository.findById(100L)).thenReturn(Optional.of(listing));
+        when(listingRepository.findById(io.github.maxim.TestIds.id(100))).thenReturn(Optional.of(listing));
         when(listingRepository.save(listing)).thenReturn(listing);
         when(listingMapper.toDto(listing)).thenReturn(expected);
 
-        assertSame(expected, listingService.update(100L, input));
+        assertSame(expected, listingService.update(io.github.maxim.TestIds.id(100), input));
         verify(listingMapper).updateEntityFromDto(input, listing);
         verify(listingRepository).save(listing);
     }
 
     @Test
     void deleteListing_delegatesSoftDeleteAfterCheckingListingExists() {
-        when(listingRepository.findById(100L)).thenReturn(Optional.of(new Listing()));
+        when(listingRepository.findById(io.github.maxim.TestIds.id(100))).thenReturn(Optional.of(new Listing()));
 
-        listingService.deleteListing(100L);
+        listingService.deleteListing(io.github.maxim.TestIds.id(100));
 
-        verify(listingRepository).findById(100L);
-        verify(softDeleteService).deleteListing(100L);
+        verify(listingRepository).findById(io.github.maxim.TestIds.id(100));
+        verify(softDeleteService).deleteListing(io.github.maxim.TestIds.id(100));
     }
 
     @Test
@@ -259,23 +261,23 @@ class ListingServiceImplTest {
         User seller = new User();
         seller.setEmail("seller@example.com");
         Listing listing = new Listing();
-        listing.setListingId(100L);
+        listing.setListingId(io.github.maxim.TestIds.id(100));
         listing.setStatus(ListingStatusType.ACTIVE);
         listing.setSeller(seller);
         ListingDto expected = new ListingDto();
-        when(listingRepository.findByIdWithBuilding(100L)).thenReturn(Optional.of(listing));
+        when(listingRepository.findByIdWithBuilding(io.github.maxim.TestIds.id(100))).thenReturn(Optional.of(listing));
         when(listingMapper.toDto(listing)).thenReturn(expected);
 
-        assertSame(expected, listingService.getListingWithBuilding(100L, "buyer@example.com"));
-        verify(listingRepository).findByIdWithBuilding(100L);
-        verify(statsRepository).incrementViews(100L);
-        verify(favoriteRepository).existsById(100L, "buyer@example.com");
+        assertSame(expected, listingService.getListingWithBuilding(io.github.maxim.TestIds.id(100), "buyer@example.com"));
+        verify(listingRepository).findByIdWithBuilding(io.github.maxim.TestIds.id(100));
+        verify(statsRepository).incrementViews(io.github.maxim.TestIds.id(100));
+        verify(favoriteRepository).existsById(io.github.maxim.TestIds.id(100), "buyer@example.com");
     }
 
     @Test
     void getListingsByPriceRange_usesBoundedPublicQueryAndIncrementsImpressions() {
         Listing listing = new Listing();
-        listing.setListingId(100L);
+        listing.setListingId(io.github.maxim.TestIds.id(100));
         ListingDto dto = new ListingDto();
         BigDecimal min = new BigDecimal("100000");
         BigDecimal max = new BigDecimal("200000");
@@ -284,7 +286,7 @@ class ListingServiceImplTest {
 
         assertEquals(java.util.List.of(dto), listingService.getListingsByPriceRange(min, max));
         verify(listingRepository).findPublicByPriceBetween(min, max);
-        verify(statsRepository).incrementImpressions(java.util.List.of(100L));
+        verify(statsRepository).incrementImpressions(java.util.List.of(io.github.maxim.TestIds.id(100)));
     }
 
     @Test

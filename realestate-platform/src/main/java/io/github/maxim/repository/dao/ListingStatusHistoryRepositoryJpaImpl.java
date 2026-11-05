@@ -1,5 +1,7 @@
 package io.github.maxim.repository.dao;
 
+import java.util.UUID;
+
 import io.github.maxim.AbstractDao;
 import io.github.maxim.entity.ListingStatusHistory;
 import io.github.maxim.repository.ListingStatusHistoryRepository;
@@ -10,7 +12,7 @@ import java.util.Optional;
 
 @Repository
 public class ListingStatusHistoryRepositoryJpaImpl
-        extends AbstractDao<ListingStatusHistory, Long>
+        extends AbstractDao<ListingStatusHistory, UUID>
         implements ListingStatusHistoryRepository {
 
     public ListingStatusHistoryRepositoryJpaImpl() {
@@ -26,7 +28,7 @@ public class ListingStatusHistoryRepositoryJpaImpl
     }
 
     @Override
-    public Optional<ListingStatusHistory> findById(Long id) {
+    public Optional<ListingStatusHistory> findById(UUID id) {
         return Optional.ofNullable(find(id));
     }
 
@@ -36,7 +38,7 @@ public class ListingStatusHistoryRepositoryJpaImpl
     }
 
     @Override
-    public List<ListingStatusHistory> findByListingId(Long listingId) {
+    public List<ListingStatusHistory> findByListingId(UUID listingId) {
         return entityManager.createQuery("""
                         SELECT h FROM ListingStatusHistory h
                          WHERE h.listing.listingId = :listingId

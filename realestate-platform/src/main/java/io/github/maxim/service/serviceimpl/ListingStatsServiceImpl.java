@@ -1,4 +1,6 @@
 package io.github.maxim.service.serviceimpl;
+
+import java.util.UUID;
 import io.github.maxim.exception.ApiException;
 import org.springframework.http.HttpStatus;
 
@@ -44,7 +46,7 @@ public class ListingStatsServiceImpl implements ListingStatsService {
 
     @Override
     @Transactional(readOnly = true)
-    public Object getStatsForViewer(Long listingId, String email) {
+    public Object getStatsForViewer(UUID listingId, String email) {
         ListingStats stats = dao.findById(listingId)
                 .orElseThrow(() -> {
                     logger.warn("Stats not found: listingId={}", listingId);

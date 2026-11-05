@@ -1,4 +1,6 @@
 package io.github.maxim.service.serviceimpl;
+
+import java.util.UUID;
 import io.github.maxim.exception.ApiException;
 import org.springframework.http.HttpStatus;
 
@@ -21,6 +23,8 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import io.github.maxim.dto.PageResponse;
+import io.github.maxim.util.Pagination;
 
 @Service
 public class MessageServiceImpl implements MessageService {
@@ -76,7 +80,7 @@ public class MessageServiceImpl implements MessageService {
 
     @Override
     @Transactional
-    public MessageDto getMessage(Long id, String actorEmail) {
+    public MessageDto getMessage(UUID id, String actorEmail) {
         if (!authorization.canReadMessage(id, actorEmail)) {
             throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "Only a dialog participant can read this message");
         }
@@ -88,18 +92,19 @@ public class MessageServiceImpl implements MessageService {
 
     @Override
     @Transactional
-    public List<MessageDto> getMessagesByDialog(Long dialogId, String actorEmail) {
+    public PageResponse<MessageDto> getMessagesByDialog(UUID dialogId, String actorEmail, int page, int size) {
         if (!authorization.canReadMessagesInDialog(dialogId, actorEmail)) {
             throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "Only a dialog participant can read its messages");
         }
-        List<MessageDto> messages = dao.findByDialogId(dialogId).stream().map(mapping::toDto).toList();
+        int offset = Pagination.offset(page, size);
+        List<MessageDto> messages = dao.findByDialogId(dialogId, offset, size).stream().map(mapping::toDto).toList();
         logger.debug("Fetched {} messages for dialog: dialogId={}", messages.size(), dialogId);
-        return messages;
+        return new PageResponse<>(messages, page, size, dao.countByDialogId(dialogId));
     }
 
     @Override
     @Transactional
-    public MessageDto update(Long id, UpdateMessageDto dto, String actorEmail) {
+    public MessageDto update(UUID id, UpdateMessageDto dto, String actorEmail) {
         if (!authorization.canEditMessage(id, actorEmail)) {
             throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "Message cannot be edited by this account");
         }
@@ -121,7 +126,7 @@ public class MessageServiceImpl implements MessageService {
         return result;
     }
 
-    private void markAsRead(Long id) {
+    private void markAsRead(UUID id) {
         Message existing = dao.findById(id)
                 .orElseThrow(() -> {
                     logger.warn("Message not found for mark-as-read: id={}", id);
@@ -134,7 +139,7 @@ public class MessageServiceImpl implements MessageService {
 
     @Override
     @Transactional
-    public void deleteMessage(Long id, String actorEmail) {
+    public void deleteMessage(UUID id, String actorEmail) {
         if (!authorization.canDeleteMessage(id, actorEmail)) {
             throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "Message cannot be deleted by this account");
         }

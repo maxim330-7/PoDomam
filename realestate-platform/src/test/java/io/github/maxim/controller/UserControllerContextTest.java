@@ -94,7 +94,9 @@ class UserControllerContextTest {
                         .with(user("admin@test.com").roles("ADMIN")))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
-                .andExpect(jsonPath("$").isArray());
+                .andExpect(jsonPath("$.content").isArray())
+                .andExpect(jsonPath("$.page").value(0))
+                .andExpect(jsonPath("$.size").value(20));
     }
 
     @Test
@@ -137,7 +139,7 @@ class UserControllerContextTest {
         admin.setBlocked(false);
         User adminToSave = admin;
         admin = new TransactionTemplate(transactionManager).execute(status -> userRepository.save(adminToSave));
-        Long adminId = admin.getUserId();
+        UUID adminId = admin.getUserId();
         String adminEmail = admin.getEmail();
 
         CreateUserDto create = new CreateUserDto();

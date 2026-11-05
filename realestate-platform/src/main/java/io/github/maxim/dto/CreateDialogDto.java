@@ -1,5 +1,7 @@
 package io.github.maxim.dto;
 
+import java.util.UUID;
+
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -11,8 +13,8 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CreateDialogDto {
-    private Long listingId;
+    private UUID listingId;
     @NotNull
-    private Long buyerId;
-    private Long assignedAdminId;
+    private UUID buyerId;
+    private UUID assignedAdminId;
 }

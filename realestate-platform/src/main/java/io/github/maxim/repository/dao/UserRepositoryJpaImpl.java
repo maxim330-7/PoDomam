@@ -1,5 +1,7 @@
 package io.github.maxim.repository.dao;
 
+import java.util.UUID;
+
 import io.github.maxim.AbstractDao;
 import io.github.maxim.repository.UserRepository;
 import io.github.maxim.entity.User;
@@ -9,14 +11,14 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public class UserRepositoryJpaImpl extends AbstractDao<User, Long> implements UserRepository {
+public class UserRepositoryJpaImpl extends AbstractDao<User, UUID> implements UserRepository {
 
     public UserRepositoryJpaImpl() {
         super(User.class);
     }
 
     @Override
-    public Optional<User> findById(Long id) {
+    public Optional<User> findById(UUID id) {
         return Optional.ofNullable(find(id));
     }
 
@@ -29,13 +31,24 @@ public class UserRepositoryJpaImpl extends AbstractDao<User, Long> implements Us
     }
 
     @Override
-    public void deleteById(Long id) {
+    public void deleteById(UUID id) {
         super.delete(id);
     }
 
     @Override
     public List<User> findAll() {
         return super.findAll();
+    }
+
+    @Override
+    public List<User> findAll(int offset, int size) {
+        return entityManager.createQuery("SELECT u FROM User u ORDER BY u.userId", User.class)
+                .setFirstResult(offset).setMaxResults(size).getResultList();
+    }
+
+    @Override
+    public long countAll() {
+        return entityManager.createQuery("SELECT COUNT(u) FROM User u", Long.class).getSingleResult();
     }
 
     @Override
@@ -49,7 +62,7 @@ public class UserRepositoryJpaImpl extends AbstractDao<User, Long> implements Us
     }
 
     @Override
-    public void restore(Long id) {
+    public void restore(UUID id) {
         entityManager.createQuery(
                         "UPDATE User u SET u.deletedAt = null WHERE u.id = :id")
                 .setParameter("id", id)

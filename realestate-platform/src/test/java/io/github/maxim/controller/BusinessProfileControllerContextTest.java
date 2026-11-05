@@ -45,8 +45,8 @@ class BusinessProfileControllerContextTest {
     private PlatformTransactionManager transactionManager;
 
     private MockMvc mockMvc;
-    private Long userId;
-    private Long adminId;
+    private UUID userId;
+    private UUID adminId;
     private String userEmail;
 
     @BeforeEach

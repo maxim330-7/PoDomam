@@ -1,5 +1,7 @@
 package io.github.maxim.entity;
 
+import java.util.UUID;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.EmbeddedId;
@@ -50,8 +52,8 @@ public class BlockedUser {
     @EqualsAndHashCode
     public static class BlockedUserId implements Serializable {
         @Column(name = "blocked_by_user_id")
-        private Long blockedByUserId;
+        private UUID blockedByUserId;
         @Column(name = "blocked_user_id")
-        private Long blockedUserId;
+        private UUID blockedUserId;
     }
 }

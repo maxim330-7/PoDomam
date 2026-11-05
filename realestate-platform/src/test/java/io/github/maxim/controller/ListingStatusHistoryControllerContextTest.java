@@ -53,9 +53,9 @@ class ListingStatusHistoryControllerContextTest {
     @Autowired private PlatformTransactionManager transactionManager;
 
     private MockMvc mockMvc;
-    private Long listingId;
-    private Long userId;
-    private Long sellerId;
+    private UUID listingId;
+    private UUID userId;
+    private UUID sellerId;
     private String sellerEmail;
     private String moderatorEmail;
 

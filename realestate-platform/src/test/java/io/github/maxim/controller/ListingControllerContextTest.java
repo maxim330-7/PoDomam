@@ -57,9 +57,9 @@ class ListingControllerContextTest {
     @Autowired private ListingRepository listingRepository;
 
     private MockMvc mockMvc;
-    private Long sellerId;
-    private Long buildingId;
-    private Long ownListingId;
+    private UUID sellerId;
+    private UUID buildingId;
+    private UUID ownListingId;
     private String sellerEmail;
 
     @Autowired
@@ -121,7 +121,9 @@ class ListingControllerContextTest {
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
-                .andExpect(jsonPath("$").isArray());
+                .andExpect(jsonPath("$.content").isArray())
+                .andExpect(jsonPath("$.page").value(0))
+                .andExpect(jsonPath("$.size").value(20));
     }
 
     @Test

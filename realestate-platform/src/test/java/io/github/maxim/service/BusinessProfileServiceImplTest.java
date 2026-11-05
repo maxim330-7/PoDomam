@@ -42,25 +42,25 @@ class BusinessProfileServiceImplTest {
 
     @Test void create_shouldLoadOwnerAndSaveMappedProfile() {
         CreateBusinessProfileDto input = new CreateBusinessProfileDto();
-        input.setUserId(4L);
+        input.setUserId(io.github.maxim.TestIds.id(4));
         User owner = new User();
         BusinessProfile entity = new BusinessProfile();
         BusinessProfileDto expected = new BusinessProfileDto();
-        when(userRepository.findById(4L)).thenReturn(Optional.of(owner));
+        when(userRepository.findById(io.github.maxim.TestIds.id(4))).thenReturn(Optional.of(owner));
         when(mapper.toEntity(input)).thenReturn(entity);
         when(repository.save(entity)).thenReturn(entity);
         when(mapper.toDto(entity)).thenReturn(expected);
 
         assertSame(expected, service.create(input));
         assertSame(owner, entity.getUser());
-        verify(userRepository).findById(4L);
+        verify(userRepository).findById(io.github.maxim.TestIds.id(4));
         verify(repository).save(entity);
     }
 
     @Test void create_shouldFailWhenOwnerDoesNotExist() {
         CreateBusinessProfileDto input = new CreateBusinessProfileDto();
-        input.setUserId(44L);
-        when(userRepository.findById(44L)).thenReturn(Optional.empty());
+        input.setUserId(io.github.maxim.TestIds.id(44));
+        when(userRepository.findById(io.github.maxim.TestIds.id(44))).thenReturn(Optional.empty());
         assertThrows(java.util.NoSuchElementException.class, () -> service.create(input));
         verifyNoInteractions(mapper);
         verify(repository, never()).save(any());
@@ -69,10 +69,10 @@ class BusinessProfileServiceImplTest {
     @Test void getProfile_shouldFindAndMapById() {
         BusinessProfile entity = new BusinessProfile();
         BusinessProfileDto expected = new BusinessProfileDto();
-        when(repository.findById(6L)).thenReturn(Optional.of(entity));
+        when(repository.findById(io.github.maxim.TestIds.id(6))).thenReturn(Optional.of(entity));
         when(mapper.toDto(entity)).thenReturn(expected);
-        assertSame(expected, service.getProfile(6L));
-        verify(repository).findById(6L);
+        assertSame(expected, service.getProfile(io.github.maxim.TestIds.id(6)));
+        verify(repository).findById(io.github.maxim.TestIds.id(6));
         verify(mapper).toDto(entity);
     }
 
@@ -80,37 +80,37 @@ class BusinessProfileServiceImplTest {
         BusinessProfile entity = new BusinessProfile();
         UpdateBusinessProfileDto input = new UpdateBusinessProfileDto();
         BusinessProfileDto expected = new BusinessProfileDto();
-        when(repository.findById(8L)).thenReturn(Optional.of(entity));
+        when(repository.findById(io.github.maxim.TestIds.id(8))).thenReturn(Optional.of(entity));
         when(repository.save(entity)).thenReturn(entity);
         when(mapper.toDto(entity)).thenReturn(expected);
-        assertSame(expected, service.update(8L, input));
+        assertSame(expected, service.update(io.github.maxim.TestIds.id(8), input));
         verify(mapper).updateEntityFromDto(input, entity);
         verify(repository).save(entity);
     }
 
     @Test void verify_shouldMarkProfileAndRecordAdmin() {
         User admin = new User();
-        admin.setUserId(9L);
+        admin.setUserId(io.github.maxim.TestIds.id(9));
         BusinessProfile profile = new BusinessProfile();
         BusinessProfileDto expected = new BusinessProfileDto();
-        when(userRepository.findById(9L)).thenReturn(Optional.of(admin));
-        when(repository.findById(8L)).thenReturn(Optional.of(profile));
+        when(userRepository.findById(io.github.maxim.TestIds.id(9))).thenReturn(Optional.of(admin));
+        when(repository.findById(io.github.maxim.TestIds.id(8))).thenReturn(Optional.of(profile));
         when(repository.save(profile)).thenReturn(profile);
         when(mapper.toDto(profile)).thenReturn(expected);
 
-        assertSame(expected, service.verify(8L, 9L));
+        assertSame(expected, service.verify(io.github.maxim.TestIds.id(8), io.github.maxim.TestIds.id(9)));
         assertEquals(true, profile.getIsVerified());
         assertSame(admin, profile.getVerifiedBy());
         org.junit.jupiter.api.Assertions.assertNotNull(profile.getVerifiedAt());
-        verify(userRepository).findById(9L);
-        verify(repository).findById(8L);
+        verify(userRepository).findById(io.github.maxim.TestIds.id(9));
+        verify(repository).findById(io.github.maxim.TestIds.id(8));
         verify(repository).save(profile);
     }
 
     @Test void deleteProfile_shouldDeleteById() {
-        when(repository.findById(8L)).thenReturn(Optional.of(new BusinessProfile()));
-        service.deleteProfile(8L);
-        verify(repository).findById(8L);
-        verify(repository).deleteById(8L);
+        when(repository.findById(io.github.maxim.TestIds.id(8))).thenReturn(Optional.of(new BusinessProfile()));
+        service.deleteProfile(io.github.maxim.TestIds.id(8));
+        verify(repository).findById(io.github.maxim.TestIds.id(8));
+        verify(repository).deleteById(io.github.maxim.TestIds.id(8));
     }
 }

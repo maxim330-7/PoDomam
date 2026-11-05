@@ -1,5 +1,7 @@
 package io.github.maxim.service;
 
+import java.util.UUID;
+
 import io.github.maxim.dto.BusinessProfileDto;
 import io.github.maxim.dto.CreateBusinessProfileDto;
 import io.github.maxim.dto.PublicBusinessProfileDto;
@@ -8,9 +10,9 @@ import java.util.List;
 
 public interface BusinessProfileService {
     BusinessProfileDto create(CreateBusinessProfileDto dto);
-    PublicBusinessProfileDto getProfile(Long id);
+    PublicBusinessProfileDto getProfile(UUID id);
     List<PublicBusinessProfileDto> getAllProfiles();
-    BusinessProfileDto update(Long id, UpdateBusinessProfileDto dto);
-    void deleteProfile(Long id);
-    BusinessProfileDto verify(Long id, Long adminId);
+    BusinessProfileDto update(UUID id, UpdateBusinessProfileDto dto);
+    void deleteProfile(UUID id);
+    BusinessProfileDto verify(UUID id, UUID adminId);
 }

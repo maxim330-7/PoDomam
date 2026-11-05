@@ -1,5 +1,7 @@
 package io.github.maxim.repository.dao;
 
+import java.util.UUID;
+
 import io.github.maxim.AbstractDao;
 import io.github.maxim.repository.FavoriteRepository;
 import io.github.maxim.entity.Favorite;
@@ -22,7 +24,7 @@ public class FavoriteRepositoryJpaImpl
     }
 
     @Override
-    public boolean existsById(Long listingId, String viewerEmail) {
+    public boolean existsById(UUID listingId, String viewerEmail) {
         if (viewerEmail == null) return false;
         Long count = entityManager.createQuery("""
             SELECT COUNT(f)
@@ -47,7 +49,7 @@ public class FavoriteRepositoryJpaImpl
     }
 
     @Override
-    public Optional<Favorite> findByListingIdAndUserId(Long listingId, Long userId) {
+    public Optional<Favorite> findByListingIdAndUserId(UUID listingId, UUID userId) {
         return entityManager
                 .createQuery("SELECT f FROM Favorite f WHERE f.listing.listingId = :listingId AND f.user.userId = :userId",
                         Favorite.class)
@@ -58,7 +60,7 @@ public class FavoriteRepositoryJpaImpl
     }
 
     @Override
-    public List<Favorite> findByUserId(Long userId) {
+    public List<Favorite> findByUserId(UUID userId) {
         return entityManager
                 .createQuery("SELECT f FROM Favorite f WHERE f.user.userId = :userId", Favorite.class)
                 .setParameter("userId", userId)
@@ -66,7 +68,7 @@ public class FavoriteRepositoryJpaImpl
     }
 
     @Override
-    public void deleteByListingIdAndUserId(Long listingId, Long userId) {
+    public void deleteByListingIdAndUserId(UUID listingId, UUID userId) {
         entityManager.createQuery("DELETE FROM Favorite f WHERE f.listing.listingId = :listingId AND f.user.userId = :userId")
                 .setParameter("listingId", listingId)
                 .setParameter("userId", userId)
@@ -74,7 +76,7 @@ public class FavoriteRepositoryJpaImpl
     }
 
     @Override
-    public long countByListingId(Long listingId) {
+    public long countByListingId(UUID listingId) {
         return entityManager.createQuery("""
             SELECT COUNT(f)
               FROM Favorite f

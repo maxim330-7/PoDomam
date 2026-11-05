@@ -53,8 +53,8 @@ class FavoriteControllerContextTest {
     @Autowired private PlatformTransactionManager transactionManager;
 
     private MockMvc mockMvc;
-    private Long userId;
-    private Long listingId;
+    private UUID userId;
+    private UUID listingId;
     private String buyerEmail;
 
     @BeforeEach

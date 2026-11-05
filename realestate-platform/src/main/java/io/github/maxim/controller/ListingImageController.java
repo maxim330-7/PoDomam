@@ -1,5 +1,7 @@
 package io.github.maxim.controller;
 
+import java.util.UUID;
+
 import io.github.maxim.dto.CreateListingImageDto;
 import io.github.maxim.dto.ListingImageDto;
 import io.github.maxim.dto.UpdateListingImageDto;
@@ -40,26 +42,26 @@ public class ListingImageController {
 
     @GetMapping("/{id}")
     @PreAuthorize("@authorization.canReadImage(#p0, authentication.name)")
-    public ListingImageDto read(@PathVariable Long id) {
+    public ListingImageDto read(@PathVariable UUID id) {
         return service.getImage(id);
     }
 
     @GetMapping("/listings/{listingId}")
     @PreAuthorize("@authorization.canReadPublicListing(#p0, authentication.name)")
-    public List<ListingImageDto> readByListing(@PathVariable Long listingId) {
+    public List<ListingImageDto> readByListing(@PathVariable UUID listingId) {
         return service.getImagesByListing(listingId);
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("@authorization.canManageListingImage(#p0, authentication.name) and @authorization.isAccountWritable(authentication.name)")
-    public ListingImageDto update(@PathVariable Long id, @RequestBody UpdateListingImageDto dto) {
+    public ListingImageDto update(@PathVariable UUID id, @RequestBody UpdateListingImageDto dto) {
         return service.update(id, dto);
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("@authorization.canManageListingImage(#p0, authentication.name) and @authorization.isAccountWritable(authentication.name)")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Long id) {
+    public void delete(@PathVariable UUID id) {
         service.deleteImage(id);
     }
 }

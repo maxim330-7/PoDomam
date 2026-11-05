@@ -1,5 +1,7 @@
 package io.github.maxim.entity;
 
+import java.util.UUID;
+
 import io.github.maxim.converter.UserEventTypeConverter;
 import io.github.maxim.enums.UserEventType;
 import jakarta.persistence.Column;
@@ -28,9 +30,9 @@ import java.time.LocalDateTime;
 public class UserModerationLog {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.UUID)
     @Column(name = "log_id")
-    private Long logId;
+    private UUID logId;
 
     @Convert(converter = UserEventTypeConverter.class)
     @Column(name = "event_type_id", nullable = false)

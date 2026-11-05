@@ -55,11 +55,11 @@ class BuildingServiceImplTest {
     @Test void getBuilding_shouldFindAndMapById() {
         Building entity = new Building();
         BuildingDto expected = new BuildingDto();
-        when(repository.findById(4L)).thenReturn(Optional.of(entity));
+        when(repository.findById(io.github.maxim.TestIds.id(4))).thenReturn(Optional.of(entity));
         when(mapper.toDto(entity)).thenReturn(expected);
 
-        assertSame(expected, service.getBuilding(4L));
-        verify(repository).findById(4L);
+        assertSame(expected, service.getBuilding(io.github.maxim.TestIds.id(4)));
+        verify(repository).findById(io.github.maxim.TestIds.id(4));
         verify(mapper).toDto(entity);
     }
 
@@ -67,33 +67,33 @@ class BuildingServiceImplTest {
         Building entity = new Building();
         UpdateBuildingDto input = new UpdateBuildingDto();
         BuildingDto expected = new BuildingDto();
-        when(repository.findById(5L)).thenReturn(Optional.of(entity));
+        when(repository.findById(io.github.maxim.TestIds.id(5))).thenReturn(Optional.of(entity));
         when(repository.save(entity)).thenReturn(entity);
         when(mapper.toDto(entity)).thenReturn(expected);
 
-        assertSame(expected, service.update(5L, input));
+        assertSame(expected, service.update(io.github.maxim.TestIds.id(5), input));
         verify(mapper).updateEntityFromDto(input, entity);
         verify(repository).save(entity);
     }
 
     @Test void update_shouldFailWhenBuildingDoesNotExist() {
-        when(repository.findById(99L)).thenReturn(Optional.empty());
+        when(repository.findById(io.github.maxim.TestIds.id(99))).thenReturn(Optional.empty());
 
         assertThrows(java.util.NoSuchElementException.class,
-                () -> service.update(99L, new UpdateBuildingDto()));
+                () -> service.update(io.github.maxim.TestIds.id(99), new UpdateBuildingDto()));
         verify(repository, never()).save(any());
     }
 
     @Test void deleteBuilding_shouldDeleteById() {
-        when(repository.findById(7L)).thenReturn(Optional.of(new Building()));
-        service.deleteBuilding(7L);
-        verify(repository).findById(7L);
-        verify(repository).deleteById(7L);
+        when(repository.findById(io.github.maxim.TestIds.id(7))).thenReturn(Optional.of(new Building()));
+        service.deleteBuilding(io.github.maxim.TestIds.id(7));
+        verify(repository).findById(io.github.maxim.TestIds.id(7));
+        verify(repository).deleteById(io.github.maxim.TestIds.id(7));
     }
 
     @Test void deleteBuilding_shouldFailWhenBuildingDoesNotExist() {
-        when(repository.findById(99L)).thenReturn(Optional.empty());
-        assertThrows(java.util.NoSuchElementException.class, () -> service.deleteBuilding(99L));
+        when(repository.findById(io.github.maxim.TestIds.id(99))).thenReturn(Optional.empty());
+        assertThrows(java.util.NoSuchElementException.class, () -> service.deleteBuilding(io.github.maxim.TestIds.id(99)));
         verify(repository, never()).deleteById(any());
     }
 }

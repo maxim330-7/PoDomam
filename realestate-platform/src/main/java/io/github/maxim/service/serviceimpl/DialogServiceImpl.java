@@ -1,4 +1,6 @@
 package io.github.maxim.service.serviceimpl;
+
+import java.util.UUID;
 import io.github.maxim.exception.ApiException;
 import org.springframework.http.HttpStatus;
 
@@ -21,6 +23,8 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import io.github.maxim.dto.PageResponse;
+import io.github.maxim.util.Pagination;
 
 @Service
 public class DialogServiceImpl implements DialogService {
@@ -94,7 +98,7 @@ public class DialogServiceImpl implements DialogService {
 
     @Override
     @Transactional
-    public DialogDto getDialog(Long id, String actorEmail) {
+    public DialogDto getDialog(UUID id, String actorEmail) {
         if (!authorization.canReadDialog(id, actorEmail)) {
             throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "Only a dialog participant can read it");
         }
@@ -108,31 +112,33 @@ public class DialogServiceImpl implements DialogService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<DialogDto> getAllSupportDialogs(String actorEmail) {
+    public PageResponse<DialogDto> getAllSupportDialogs(String actorEmail, int page, int size) {
         if (!authorization.isStaff(actorEmail)) {
             throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "Only support staff can read the support queue");
         }
-        List<DialogDto> dialogs = dao.findAllSupportDialogs().stream()
+        int offset = Pagination.offset(page, size);
+        List<DialogDto> dialogs = dao.findAllSupportDialogs(offset, size).stream()
                 .map(mapping::toDto)
                 .toList();
         logger.debug("Fetched {} support dialogs", dialogs.size());
-        return dialogs;
+        return new PageResponse<>(dialogs, page, size, dao.countAllSupportDialogs());
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<DialogDto> getDialogsForUser(Long id, String actorEmail) {
+    public PageResponse<DialogDto> getDialogsForUser(UUID id, String actorEmail, int page, int size) {
         if (!authorization.isCurrentUser(id, actorEmail)) {
             throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "Users can only read their own dialogs");
         }
-        List<DialogDto> dialogs = dao.findAccessibleByUserId(id).stream().map(mapping::toDto).toList();
+        int offset = Pagination.offset(page, size);
+        List<DialogDto> dialogs = dao.findAccessibleByUserId(id, offset, size).stream().map(mapping::toDto).toList();
         logger.debug("Fetched {} dialogs for user: id={}", dialogs.size(), id);
-        return dialogs;
+        return new PageResponse<>(dialogs, page, size, dao.countAccessibleByUserId(id));
     }
 
     @Override
     @Transactional
-    public DialogDto update(Long id, String actorEmail) {
+    public DialogDto update(UUID id, String actorEmail) {
         if (!authorization.canClaimSupportDialog(id, actorEmail)) {
             throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "Only support staff can claim a free support dialog");
         }
@@ -155,7 +161,7 @@ public class DialogServiceImpl implements DialogService {
 
     @Override
     @Transactional
-    public void deleteDialog(Long id, String actorEmail) {
+    public void deleteDialog(UUID id, String actorEmail) {
         if (!authorization.canReadDialog(id, actorEmail)) {
             throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "Only a dialog participant can delete it");
         }

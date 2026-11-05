@@ -1,5 +1,6 @@
 package io.github.maxim.config;
 
+
 import io.github.maxim.dto.AppSettingsProperties;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;

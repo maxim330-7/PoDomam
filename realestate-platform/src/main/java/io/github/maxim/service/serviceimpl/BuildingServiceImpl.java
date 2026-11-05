@@ -1,4 +1,6 @@
 package io.github.maxim.service.serviceimpl;
+
+import java.util.UUID;
 import io.github.maxim.exception.ApiException;
 import org.springframework.http.HttpStatus;
 
@@ -44,7 +46,7 @@ public class BuildingServiceImpl implements BuildingService {
 
     @Override
     @Transactional
-    public BuildingDto getBuilding(Long id) {
+    public BuildingDto getBuilding(UUID id) {
         return dao.findById(id)
                 .map(mapping::toDto)
                 .orElseThrow(() -> {
@@ -63,7 +65,7 @@ public class BuildingServiceImpl implements BuildingService {
 
     @Override
     @Transactional
-    public BuildingDto update(Long id, UpdateBuildingDto dto) {
+    public BuildingDto update(UUID id, UpdateBuildingDto dto) {
         Building existing = dao.findById(id)
                 .orElseThrow(() -> {
                     logger.warn("Building not found for update: id={}", id);
@@ -77,7 +79,7 @@ public class BuildingServiceImpl implements BuildingService {
 
     @Override
     @Transactional
-    public void deleteBuilding(Long id) {
+    public void deleteBuilding(UUID id) {
         if (dao.findById(id).isEmpty()) {
             logger.warn("Building not found for deletion: id={}", id);
             throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Building not found: id=" + id);

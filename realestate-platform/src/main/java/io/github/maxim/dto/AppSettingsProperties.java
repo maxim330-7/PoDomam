@@ -1,5 +1,6 @@
 package io.github.maxim.dto;
 
+
 public record AppSettingsProperties(
         String databaseDriver,
         String databaseUrl,

@@ -36,34 +36,34 @@ class ListingStatsServiceImplTest {
     }
 
     @Test void getResponses_shouldCountDialogsForListing() {
-        when(dialogRepository.countByListingId(11L)).thenReturn(5L);
-        assertEquals(5L, service.getResponses(11L));
-        verify(dialogRepository).countByListingId(11L);
+        when(dialogRepository.countByListingId(io.github.maxim.TestIds.id(11))).thenReturn(5L);
+        assertEquals(5L, service.getResponses(io.github.maxim.TestIds.id(11)));
+        verify(dialogRepository).countByListingId(io.github.maxim.TestIds.id(11));
     }
 
     @Test void getStats_shouldFindAndMapListingStats() {
         ListingStats entity = new ListingStats();
         ListingStatsDto dto = new ListingStatsDto();
-        when(repository.findById(11L)).thenReturn(java.util.Optional.of(entity));
+        when(repository.findById(io.github.maxim.TestIds.id(11))).thenReturn(java.util.Optional.of(entity));
         when(mapper.toDto(entity)).thenReturn(dto);
-        assertEquals(dto, service.getStats(11L));
-        verify(repository).findById(11L);
+        assertEquals(dto, service.getStats(io.github.maxim.TestIds.id(11)));
+        verify(repository).findById(io.github.maxim.TestIds.id(11));
         verify(mapper).toDto(entity);
     }
 
     @Test void getStats_shouldFailWhenNoStatsExist() {
-        when(repository.findById(11L)).thenReturn(java.util.Optional.empty());
-        assertThrows(java.util.NoSuchElementException.class, () -> service.getStats(11L));
+        when(repository.findById(io.github.maxim.TestIds.id(11))).thenReturn(java.util.Optional.empty());
+        assertThrows(java.util.NoSuchElementException.class, () -> service.getStats(io.github.maxim.TestIds.id(11)));
     }
 
     @Test void getViews_returnsMappedViewCount() {
         ListingStats entity = new ListingStats();
         ListingStatsDto dto = new ListingStatsDto();
         dto.setViews(23L);
-        when(repository.findById(11L)).thenReturn(java.util.Optional.of(entity));
+        when(repository.findById(io.github.maxim.TestIds.id(11))).thenReturn(java.util.Optional.of(entity));
         when(mapper.toDto(entity)).thenReturn(dto);
-        assertEquals(23L, service.getViews(11L));
-        verify(repository).findById(11L);
+        assertEquals(23L, service.getViews(io.github.maxim.TestIds.id(11)));
+        verify(repository).findById(io.github.maxim.TestIds.id(11));
     }
 
     @Test void getCtr_calculatesPercentageFromViewsAndImpressions() {
@@ -71,9 +71,9 @@ class ListingStatsServiceImplTest {
         ListingStatsDto dto = new ListingStatsDto();
         dto.setViews(25L);
         dto.setImpressions(100L);
-        when(repository.findById(11L)).thenReturn(java.util.Optional.of(entity));
+        when(repository.findById(io.github.maxim.TestIds.id(11))).thenReturn(java.util.Optional.of(entity));
         when(mapper.toDto(entity)).thenReturn(dto);
-        assertEquals(25.0, service.getCTR(11L));
+        assertEquals(25.0, service.getCTR(io.github.maxim.TestIds.id(11)));
     }
 
     @Test void getCtr_returnsZeroWhenThereAreNoImpressions() {
@@ -81,8 +81,8 @@ class ListingStatsServiceImplTest {
         ListingStatsDto dto = new ListingStatsDto();
         dto.setViews(3L);
         dto.setImpressions(0L);
-        when(repository.findById(11L)).thenReturn(java.util.Optional.of(entity));
+        when(repository.findById(io.github.maxim.TestIds.id(11))).thenReturn(java.util.Optional.of(entity));
         when(mapper.toDto(entity)).thenReturn(dto);
-        assertEquals(0.0, service.getCTR(11L));
+        assertEquals(0.0, service.getCTR(io.github.maxim.TestIds.id(11)));
     }
 }

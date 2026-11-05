@@ -1,5 +1,7 @@
 package io.github.maxim.dto;
 
+import java.util.UUID;
+
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -12,7 +14,7 @@ import lombok.Setter;
 @AllArgsConstructor
 public class CreateListingImageDto {
     @NotNull
-    private Long listingId;
+    private UUID listingId;
     @NotNull
     private String imageUrl;
     @NotNull

@@ -1,5 +1,7 @@
 package io.github.maxim.controller;
 
+import java.util.UUID;
+
 import io.github.maxim.dto.UpdateUserDto;
 import io.github.maxim.dto.UserDto;
 import io.github.maxim.dto.PublicUserDto;
@@ -17,9 +19,11 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
+import io.github.maxim.dto.PageResponse;
+import io.github.maxim.util.Pagination;
 
 @RestController
 @RequestMapping("/api/users")
@@ -36,42 +40,43 @@ public class UserController {
 
     @GetMapping
     @Secured("ROLE_ADMIN")
-    public List<UserDto> readAll() {
-        return service.getAllUsers();
+    public PageResponse<UserDto> readAll(@RequestParam(defaultValue = "0") int page,
+                                         @RequestParam(defaultValue = "20") int size) {
+        return service.getAllUsers(Pagination.validatePage(page), Pagination.validateSize(size));
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("@authorization.isCurrentUser(#p0, authentication.name)")
-    public UserDto read(@PathVariable Long id) {
+    public UserDto read(@PathVariable UUID id) {
         return service.getUser(id);
     }
 
     @GetMapping("/{id}/public")
-    public PublicUserDto readPublic(@PathVariable Long id) {
+    public PublicUserDto readPublic(@PathVariable UUID id) {
         return service.getPublicUser(id);
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("@authorization.isCurrentUser(#p0, authentication.name)")
-    public UserDto update(@PathVariable Long id, @Valid @RequestBody UpdateUserDto dto) {
+    public UserDto update(@PathVariable UUID id, @Valid @RequestBody UpdateUserDto dto) {
         return service.update(id, dto);
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN') or @authorization.isCurrentUser(#p0, authentication.name)")
-    public void delete(@PathVariable Long id, Authentication authentication) {
+    public void delete(@PathVariable UUID id, Authentication authentication) {
         service.deleteUser(id, authorization.getCurrentUserId(authentication.getName()));
     }
 
     @PutMapping("/{id}/block")
     @Secured("ROLE_ADMIN")
-    public UserDto block(@PathVariable Long id, Authentication authentication) {
+    public UserDto block(@PathVariable UUID id, Authentication authentication) {
         return service.setBlocked(id, true, authorization.getCurrentUserId(authentication.getName()));
     }
 
     @PutMapping("/{id}/unblock")
     @Secured("ROLE_ADMIN")
-    public UserDto unblock(@PathVariable Long id, Authentication authentication) {
+    public UserDto unblock(@PathVariable UUID id, Authentication authentication) {
         return service.setBlocked(id, false, authorization.getCurrentUserId(authentication.getName()));
     }
 

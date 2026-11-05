@@ -1,5 +1,7 @@
 package io.github.maxim.controller;
 
+import java.util.UUID;
+
 import io.github.maxim.dto.BuildingDto;
 import io.github.maxim.dto.CreateBuildingDto;
 import io.github.maxim.dto.UpdateBuildingDto;
@@ -45,20 +47,20 @@ public class BuildingController {
     }
 
     @GetMapping("/{id}")
-    public BuildingDto read(@PathVariable Long id) {
+    public BuildingDto read(@PathVariable UUID id) {
         return service.getBuilding(id);
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'MODERATOR')")
-    public BuildingDto update(@PathVariable Long id, @Valid @RequestBody UpdateBuildingDto dto) {
+    public BuildingDto update(@PathVariable UUID id, @Valid @RequestBody UpdateBuildingDto dto) {
         return service.update(id, dto);
     }
 
     @DeleteMapping("/{id}")
     @Secured("ROLE_ADMIN")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Long id) {
+    public void delete(@PathVariable UUID id) {
         service.deleteBuilding(id);
     }
 }

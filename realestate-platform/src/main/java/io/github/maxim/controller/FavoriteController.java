@@ -1,5 +1,7 @@
 package io.github.maxim.controller;
 
+import java.util.UUID;
+
 import io.github.maxim.dto.FavoriteDto;
 import io.github.maxim.service.FavoriteService;
 import jakarta.validation.Valid;
@@ -42,15 +44,15 @@ public class FavoriteController {
 
     @GetMapping("/users/{userId}")
     @PreAuthorize("@authorization.canReadFavorites(#p0, authentication.name)")
-    public List<FavoriteDto> readByUser(@PathVariable Long userId) {
+    public List<FavoriteDto> readByUser(@PathVariable UUID userId) {
         return service.getFavoritesByUser(userId);
     }
 
     @DeleteMapping("/listings/{listingId}")
     @PreAuthorize("@authorization.isAccountNotDeleted(authentication.name)")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Long listingId, Authentication authentication) {
-        Long userId = authorization.getCurrentUserId(authentication.getName());
+    public void delete(@PathVariable UUID listingId, Authentication authentication) {
+        UUID userId = authorization.getCurrentUserId(authentication.getName());
         service.deleteFavorite(listingId, userId);
     }
 }

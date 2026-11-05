@@ -25,6 +25,8 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
+import io.github.maxim.dto.PageResponse;
+import io.github.maxim.util.Pagination;
 
 @Service
 public class UserServiceImpl implements UserService {
@@ -72,7 +74,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public UserDto getUser(Long id) {
+    public UserDto getUser(UUID id) {
         return dao.findById(id)
                 .map(userMapping::toDto)
                 .orElseThrow(() -> {
@@ -83,7 +85,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional(readOnly = true)
-    public PublicUserDto getPublicUser(Long id) {
+    public PublicUserDto getPublicUser(UUID id) {
         return dao.findById(id)
                 .map(userMapping::toPublicUserDto)
                 .orElseThrow(() -> {
@@ -94,17 +96,19 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public List<UserDto> getAllUsers() {
-        List<UserDto> users = dao.findAll().stream()
+    public PageResponse<UserDto> getAllUsers(int page, int size) {
+        int offset = Pagination.offset(page, size);
+        List<UserDto> users = dao.findAll(offset, size).stream()
                 .map(userMapping::toDto)
                 .toList();
-        logger.info("Fetched {} users", users.size());
-        return users;
+        long total = dao.countAll();
+        logger.info("Fetched {} users on page {} of {}", users.size(), page, total);
+        return new PageResponse<>(users, page, size, total);
     }
 
     @Override
     @Transactional
-    public UserDto update(Long id, UpdateUserDto dto) {
+    public UserDto update(UUID id, UpdateUserDto dto) {
         User existing = dao.findById(id)
                 .orElseThrow(() -> {
                     logger.warn("User not found for update: id={}", id);
@@ -118,7 +122,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public void deleteUser(Long id, Long performedById) {
+    public void deleteUser(UUID id, UUID performedById) {
         User user = dao.findById(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "User not found: id=" + id));
         dao.deleteById(user.getUserId());
         logger.info("User deleted: id={}", id);
@@ -126,7 +130,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public UserDto setBlocked(Long id, boolean blocked, Long performedById) {
+    public UserDto setBlocked(UUID id, boolean blocked, UUID performedById) {
         User user = dao.findById(id)
                 .orElseThrow(() -> {
                     logger.warn("User not found for block operation: id={}", id);

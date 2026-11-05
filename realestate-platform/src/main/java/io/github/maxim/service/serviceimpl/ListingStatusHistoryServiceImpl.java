@@ -1,4 +1,6 @@
 package io.github.maxim.service.serviceimpl;
+
+import java.util.UUID;
 import io.github.maxim.exception.ApiException;
 import org.springframework.http.HttpStatus;
 
@@ -27,7 +29,7 @@ public class ListingStatusHistoryServiceImpl implements ListingStatusHistoryServ
 
     @Override
     @Transactional(readOnly = true)
-    public ListingStatusHistoryDto getEntry(Long id) {
+    public ListingStatusHistoryDto getEntry(UUID id) {
         return dao.findById(id)
                 .map(mapping::toDto)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Entry not found: id=" + id));
@@ -41,7 +43,7 @@ public class ListingStatusHistoryServiceImpl implements ListingStatusHistoryServ
 
     @Override
     @Transactional(readOnly = true)
-    public List<ListingStatusHistoryDto> getByListing(Long listingId) {
+    public List<ListingStatusHistoryDto> getByListing(UUID listingId) {
         return dao.findByListingId(listingId).stream().map(mapping::toDto).toList();
     }
 }

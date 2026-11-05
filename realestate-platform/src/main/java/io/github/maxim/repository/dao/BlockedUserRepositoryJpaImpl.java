@@ -1,5 +1,7 @@
 package io.github.maxim.repository.dao;
 
+import java.util.UUID;
+
 import io.github.maxim.AbstractDao;
 import io.github.maxim.repository.BlockedUserRepository;
 import io.github.maxim.entity.BlockedUser;
@@ -23,7 +25,7 @@ public class BlockedUserRepositoryJpaImpl
     }
 
     @Override
-    public Optional<BlockedUser> findByBlockedByUserIdAndBlockedUserId(Long blockedByUserId, Long blockedUserId) {
+    public Optional<BlockedUser> findByBlockedByUserIdAndBlockedUserId(UUID blockedByUserId, UUID blockedUserId) {
         return entityManager
                 .createQuery("""
                         SELECT b FROM BlockedUser b
@@ -42,7 +44,7 @@ public class BlockedUserRepositoryJpaImpl
     }
 
     @Override
-    public List<BlockedUser> findByBlockedByUserId(Long blockedByUserId) {
+    public List<BlockedUser> findByBlockedByUserId(UUID blockedByUserId) {
         return entityManager
                 .createQuery("""
                         SELECT b FROM BlockedUser b
@@ -53,7 +55,7 @@ public class BlockedUserRepositoryJpaImpl
     }
 
     @Override
-    public List<BlockedUser> findBlockersOf(Long blockedUserId) {
+    public List<BlockedUser> findBlockersOf(UUID blockedUserId) {
         return entityManager
                 .createQuery("""
                         SELECT b FROM BlockedUser b
@@ -64,7 +66,7 @@ public class BlockedUserRepositoryJpaImpl
     }
 
     @Override
-    public void deleteByBlockedByUserIdAndBlockedUserId(Long blockedByUserId, Long blockedUserId) {
+    public void deleteByBlockedByUserIdAndBlockedUserId(UUID blockedByUserId, UUID blockedUserId) {
         entityManager
                 .createQuery("""
                         DELETE FROM BlockedUser b

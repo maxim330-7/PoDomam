@@ -1,5 +1,6 @@
 package io.github.maxim.exception;
 
+
 import lombok.Getter;
 import java.time.Instant;
 import java.util.List;

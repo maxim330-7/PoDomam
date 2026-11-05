@@ -1,4 +1,6 @@
 package io.github.maxim.service.serviceimpl;
+
+import java.util.UUID;
 import io.github.maxim.exception.ApiException;
 import org.springframework.http.HttpStatus;
 
@@ -65,7 +67,7 @@ public class ListingImageServiceImpl implements ListingImageService {
 
     @Override
     @Transactional
-    public ListingImageDto getImage(Long id) {
+    public ListingImageDto getImage(UUID id) {
         return dao.findById(id)
                 .map(mapping::toDto)
                 .orElseThrow(() -> {
@@ -76,7 +78,7 @@ public class ListingImageServiceImpl implements ListingImageService {
 
     @Override
     @Transactional
-    public List<ListingImageDto> getImagesByListing(Long listingId) {
+    public List<ListingImageDto> getImagesByListing(UUID listingId) {
         List<ListingImageDto> images = dao.findByListingId(listingId).stream().map(mapping::toDto).toList();
         logger.debug("Fetched {} images for listing: listingId={}", images.size(), listingId);
         return images;
@@ -84,7 +86,7 @@ public class ListingImageServiceImpl implements ListingImageService {
 
     @Override
     @Transactional
-    public ListingImageDto update(Long id, UpdateListingImageDto dto) {
+    public ListingImageDto update(UUID id, UpdateListingImageDto dto) {
         ListingImage existing = dao.findById(id)
                 .orElseThrow(() -> {
                     logger.warn("Image not found for update: id={}", id);
@@ -108,7 +110,7 @@ public class ListingImageServiceImpl implements ListingImageService {
 
     @Override
     @Transactional
-    public void deleteImage(Long id) {
+    public void deleteImage(UUID id) {
         if (dao.findById(id).isEmpty()) {
             logger.warn("Image not found for deletion: id={}", id);
             throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Image not found: id=" + id);
@@ -132,7 +134,7 @@ public class ListingImageServiceImpl implements ListingImageService {
         }
     }
 
-    private boolean isSortOrderTaken(Long listingId, Integer sortOrder, Long excludeImageId) {
+    private boolean isSortOrderTaken(UUID listingId, Integer sortOrder, UUID excludeImageId) {
         return dao.findByListingId(listingId).stream()
                 .anyMatch(img -> Objects.equals(img.getSortOrder(), sortOrder)
                         && !Objects.equals(img.getImageId(), excludeImageId));

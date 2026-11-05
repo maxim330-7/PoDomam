@@ -1,5 +1,7 @@
 package io.github.maxim.entity;
 
+import java.util.UUID;
+
 import io.github.maxim.converter.MessageTextEncryptor;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
@@ -27,9 +29,9 @@ import java.time.LocalDateTime;
 public class Message {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.UUID)
     @Column(name = "message_id")
-    private Long messageId;
+    private UUID messageId;
 
     @Column(name = "encrypted_text", nullable = false)
     @Convert(converter = MessageTextEncryptor.class)

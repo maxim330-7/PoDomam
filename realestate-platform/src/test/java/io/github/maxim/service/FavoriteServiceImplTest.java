@@ -1,5 +1,7 @@
 package io.github.maxim.service;
 
+import java.util.UUID;
+
 import io.github.maxim.repository.FavoriteRepository;
 import io.github.maxim.repository.ListingRepository;
 import io.github.maxim.repository.UserRepository;
@@ -41,8 +43,8 @@ class FavoriteServiceImplTest {
 
     @Test
     void create_shouldSaveFavoriteWithListingUserAndCreatedAt() {
-        Long listingId = 1L;
-        Long userId = 2L;
+        UUID listingId = io.github.maxim.TestIds.id(1);
+        UUID userId = io.github.maxim.TestIds.id(2);
 
         FavoriteDto dto = new FavoriteDto();
         dto.setListingId(listingId);
@@ -98,23 +100,23 @@ class FavoriteServiceImplTest {
     void getFavoritesByUser_usesUserSpecificRepositoryQuery() {
         Favorite favorite = new Favorite();
         FavoriteDto dto = new FavoriteDto();
-        when(favoriteRepository.findByUserId(12L)).thenReturn(java.util.List.of(favorite));
+        when(favoriteRepository.findByUserId(io.github.maxim.TestIds.id(12))).thenReturn(java.util.List.of(favorite));
         when(favoriteMapper.toDto(favorite)).thenReturn(dto);
-        assertEquals(java.util.List.of(dto), favoriteService.getFavoritesByUser(12L));
-        verify(favoriteRepository).findByUserId(12L);
+        assertEquals(java.util.List.of(dto), favoriteService.getFavoritesByUser(io.github.maxim.TestIds.id(12)));
+        verify(favoriteRepository).findByUserId(io.github.maxim.TestIds.id(12));
         verify(favoriteMapper).toDto(favorite);
     }
 
     @Test
     void deleteFavorite_deletesByListingAndUserIds() {
-        favoriteService.deleteFavorite(3L, 12L);
-        verify(favoriteRepository).deleteByListingIdAndUserId(3L, 12L);
+        favoriteService.deleteFavorite(io.github.maxim.TestIds.id(3), io.github.maxim.TestIds.id(12));
+        verify(favoriteRepository).deleteByListingIdAndUserId(io.github.maxim.TestIds.id(3), io.github.maxim.TestIds.id(12));
     }
 
     @Test
     void getFavoriteCount_usesListingCountQuery() {
-        when(favoriteRepository.countByListingId(3L)).thenReturn(7L);
-        assertEquals(7L, favoriteService.getFavoriteCount(3L));
-        verify(favoriteRepository).countByListingId(3L);
+        when(favoriteRepository.countByListingId(io.github.maxim.TestIds.id(3))).thenReturn(7L);
+        assertEquals(7L, favoriteService.getFavoriteCount(io.github.maxim.TestIds.id(3)));
+        verify(favoriteRepository).countByListingId(io.github.maxim.TestIds.id(3));
     }
 }

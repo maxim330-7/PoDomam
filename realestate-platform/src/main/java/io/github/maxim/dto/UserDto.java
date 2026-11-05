@@ -1,5 +1,7 @@
 package io.github.maxim.dto;
 
+import java.util.UUID;
+
 import io.github.maxim.enums.RoleType;
 
 import java.time.LocalDate;
@@ -15,7 +17,7 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class UserDto {
-    private Long userId;
+    private UUID userId;
     private String firstName;
     private String lastName;
     private String middleName;

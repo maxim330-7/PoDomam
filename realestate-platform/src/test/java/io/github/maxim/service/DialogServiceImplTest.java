@@ -41,14 +41,14 @@ class DialogServiceImplTest {
     @Test
     void createSupportDialog_usesAuthenticatedBuyerAndReturnsMappedResult() {
         User buyer = new User();
-        buyer.setUserId(7L);
-        CreateDialogDto request = new CreateDialogDto(null, 999L, 500L);
+        buyer.setUserId(io.github.maxim.TestIds.id(7));
+        CreateDialogDto request = new CreateDialogDto(null, io.github.maxim.TestIds.id(999), io.github.maxim.TestIds.id(500));
         Dialog saved = new Dialog();
-        saved.setDialogId(12L);
+        saved.setDialogId(io.github.maxim.TestIds.id(12));
         DialogDto expected = new DialogDto();
 
         when(userRepository.findByEmail("buyer@example.com")).thenReturn(Optional.of(buyer));
-        when(repository.findSupportDialogByBuyerId(7L)).thenReturn(Optional.empty());
+        when(repository.findSupportDialogByBuyerId(io.github.maxim.TestIds.id(7))).thenReturn(Optional.empty());
         when(repository.save(any(Dialog.class))).thenReturn(saved);
         when(mapper.toDto(saved)).thenReturn(expected);
 
@@ -56,54 +56,54 @@ class DialogServiceImplTest {
 
         ArgumentCaptor<Dialog> captor = ArgumentCaptor.forClass(Dialog.class);
         verify(repository).save(captor.capture());
-        assertEquals(7L, captor.getValue().getBuyer().getUserId());
+        assertEquals(io.github.maxim.TestIds.id(7), captor.getValue().getBuyer().getUserId());
         assertEquals(null, captor.getValue().getAssignedAdmin());
-        verify(repository).findSupportDialogByBuyerId(7L);
+        verify(repository).findSupportDialogByBuyerId(io.github.maxim.TestIds.id(7));
     }
 
     @Test
     void createListingDialog_deniesBlockedPairBeforeLookingForExistingDialog() {
         User buyer = new User();
-        buyer.setUserId(7L);
+        buyer.setUserId(io.github.maxim.TestIds.id(7));
         io.github.maxim.entity.Listing listing = new io.github.maxim.entity.Listing();
-        listing.setListingId(19L);
-        CreateDialogDto request = new CreateDialogDto(19L, 999L, null);
+        listing.setListingId(io.github.maxim.TestIds.id(19));
+        CreateDialogDto request = new CreateDialogDto(io.github.maxim.TestIds.id(19), io.github.maxim.TestIds.id(999), null);
         when(userRepository.findByEmail("buyer@example.com")).thenReturn(Optional.of(buyer));
-        when(listingRepository.findById(19L)).thenReturn(Optional.of(listing));
-        when(authorization.canCreateDialog(7L, 19L, "buyer@example.com")).thenReturn(false);
+        when(listingRepository.findById(io.github.maxim.TestIds.id(19))).thenReturn(Optional.of(listing));
+        when(authorization.canCreateDialog(io.github.maxim.TestIds.id(7), io.github.maxim.TestIds.id(19), "buyer@example.com")).thenReturn(false);
 
         assertThrows(AccessDeniedException.class,
                 () -> service.create(request, "buyer@example.com"));
 
-        verify(repository, org.mockito.Mockito.never()).findByListingIdAndBuyerId(19L, 7L);
+        verify(repository, org.mockito.Mockito.never()).findByListingIdAndBuyerId(io.github.maxim.TestIds.id(19), io.github.maxim.TestIds.id(7));
     }
 
     @Test
     void getDialogsForUser_usesTheRequestedUsersRepositoryQuery() {
-        when(authorization.isCurrentUser(7L, "buyer@example.com")).thenReturn(true);
-        when(repository.findAccessibleByUserId(7L)).thenReturn(List.of());
+        when(authorization.isCurrentUser(io.github.maxim.TestIds.id(7), "buyer@example.com")).thenReturn(true);
+        when(repository.findAccessibleByUserId(io.github.maxim.TestIds.id(7), 0, 20)).thenReturn(List.of());
 
-        assertEquals(List.of(), service.getDialogsForUser(7L, "buyer@example.com"));
-        verify(repository).findAccessibleByUserId(7L);
+        assertEquals(List.of(), service.getDialogsForUser(io.github.maxim.TestIds.id(7), "buyer@example.com", 0, 20).getContent());
+        verify(repository).findAccessibleByUserId(io.github.maxim.TestIds.id(7), 0, 20);
     }
 
     @Test
     void getSupportQueue_checksStaffAuthorizationAndUsesSupportQuery() {
         when(authorization.isStaff("staff@example.com")).thenReturn(true);
-        when(repository.findAllSupportDialogs()).thenReturn(List.of());
+        when(repository.findAllSupportDialogs(0, 20)).thenReturn(List.of());
 
-        assertEquals(List.of(), service.getAllSupportDialogs("staff@example.com"));
-        verify(repository).findAllSupportDialogs();
+        assertEquals(List.of(), service.getAllSupportDialogs("staff@example.com", 0, 20).getContent());
+        verify(repository).findAllSupportDialogs(0, 20);
     }
 
     @Test
     void deleteDialog_checksParticipationAndDeletesById() {
-        when(authorization.canReadDialog(9L, "buyer@example.com")).thenReturn(true);
-        when(repository.findById(9L)).thenReturn(Optional.of(new Dialog()));
+        when(authorization.canReadDialog(io.github.maxim.TestIds.id(9), "buyer@example.com")).thenReturn(true);
+        when(repository.findById(io.github.maxim.TestIds.id(9))).thenReturn(Optional.of(new Dialog()));
 
-        service.deleteDialog(9L, "buyer@example.com");
+        service.deleteDialog(io.github.maxim.TestIds.id(9), "buyer@example.com");
 
-        verify(repository).findById(9L);
-        verify(repository).deleteById(9L);
+        verify(repository).findById(io.github.maxim.TestIds.id(9));
+        verify(repository).deleteById(io.github.maxim.TestIds.id(9));
     }
 }

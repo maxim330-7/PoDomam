@@ -1,4 +1,6 @@
 package io.github.maxim.service.serviceimpl;
+
+import java.util.UUID;
 import io.github.maxim.exception.ApiException;
 import org.springframework.http.HttpStatus;
 
@@ -67,7 +69,7 @@ public class UserModerationLogServiceImpl implements UserModerationLogService {
 
     @Override
     @Transactional
-    public UserModerationLogDto getUserModerationLog(Long id) {
+    public UserModerationLogDto getUserModerationLog(UUID id) {
         return dao.findById(id)
                 .map(mapping::toDto)
                 .orElseThrow(() -> {

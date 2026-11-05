@@ -1,5 +1,7 @@
 package io.github.maxim.controller;
 
+import java.util.UUID;
+
 import io.github.maxim.dto.BlockedUserDto;
 import io.github.maxim.service.BlockedUserService;
 import io.github.maxim.security.AuthorizationService;
@@ -36,7 +38,7 @@ public class BlockedUserController {
     @PreAuthorize("isAuthenticated() and @authorization.isAccountNotDeleted(authentication.name)")
     @ResponseStatus(HttpStatus.CREATED)
     public BlockedUserDto create(@Valid  @RequestBody BlockedUserDto dto, Authentication authentication) {
-        Long currentUserId = authorization.getCurrentUserId(authentication.getName());
+        UUID currentUserId = authorization.getCurrentUserId(authentication.getName());
         return service.create(currentUserId, dto.getBlockedUserId());
     }
 
@@ -48,26 +50,26 @@ public class BlockedUserController {
 
     @GetMapping("/blocked-by/{blockedByUserId}/blocked/{blockedUserId}")
     @PreAuthorize("@authorization.isBlockInitiator(#p0, authentication.name)")
-    public BlockedUserDto read(@PathVariable Long blockedByUserId, @PathVariable Long blockedUserId) {
+    public BlockedUserDto read(@PathVariable UUID blockedByUserId, @PathVariable UUID blockedUserId) {
         return service.getBlock(blockedByUserId, blockedUserId);
     }
 
     @GetMapping("/by-user/{blockedByUserId}")
     @PreAuthorize("@authorization.isBlockInitiator(#p0, authentication.name)")
-    public List<BlockedUserDto> readBlockedByUser(@PathVariable Long blockedByUserId) {
+    public List<BlockedUserDto> readBlockedByUser(@PathVariable UUID blockedByUserId) {
         return service.getBlockedUsersOf(blockedByUserId);
     }
 
     @GetMapping("/of-user/{blockedUserId}")
     @PreAuthorize("@authorization.isBlockedUser(#p0, authentication.name)")
-    public List<BlockedUserDto> readBlockersOfUser(@PathVariable Long blockedUserId) {
+    public List<BlockedUserDto> readBlockersOfUser(@PathVariable UUID blockedUserId) {
         return service.getBlockersOf(blockedUserId);
     }
 
     @DeleteMapping("/blocked-by/{blockedByUserId}/blocked/{blockedUserId}")
     @PreAuthorize("@authorization.isBlockInitiator(#p0, authentication.name)")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Long blockedByUserId, @PathVariable Long blockedUserId) {
+    public void delete(@PathVariable UUID blockedByUserId, @PathVariable UUID blockedUserId) {
         service.deleteBlock(blockedByUserId, blockedUserId);
     }
 }

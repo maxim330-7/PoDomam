@@ -28,10 +28,10 @@ class ListingStatusHistoryServiceImplTest {
     void getEntry_usesHistoryRepositoryAndMapsEntity() {
         ListingStatusHistory entity = new ListingStatusHistory();
         ListingStatusHistoryDto dto = new ListingStatusHistoryDto();
-        when(repository.findById(12L)).thenReturn(Optional.of(entity));
+        when(repository.findById(io.github.maxim.TestIds.id(12))).thenReturn(Optional.of(entity));
         when(mapper.toDto(entity)).thenReturn(dto);
-        assertEquals(dto, service.getEntry(12L));
-        verify(repository).findById(12L);
+        assertEquals(dto, service.getEntry(io.github.maxim.TestIds.id(12)));
+        verify(repository).findById(io.github.maxim.TestIds.id(12));
         verify(mapper).toDto(entity);
     }
 
@@ -50,10 +50,10 @@ class ListingStatusHistoryServiceImplTest {
     void getByListing_usesListingSpecificRepositoryMethod() {
         ListingStatusHistory entity = new ListingStatusHistory();
         ListingStatusHistoryDto dto = new ListingStatusHistoryDto();
-        when(repository.findByListingId(4L)).thenReturn(List.of(entity));
+        when(repository.findByListingId(io.github.maxim.TestIds.id(4))).thenReturn(List.of(entity));
         when(mapper.toDto(entity)).thenReturn(dto);
-        assertEquals(List.of(dto), service.getByListing(4L));
-        verify(repository).findByListingId(4L);
+        assertEquals(List.of(dto), service.getByListing(io.github.maxim.TestIds.id(4)));
+        verify(repository).findByListingId(io.github.maxim.TestIds.id(4));
         verify(mapper).toDto(entity);
     }
 }

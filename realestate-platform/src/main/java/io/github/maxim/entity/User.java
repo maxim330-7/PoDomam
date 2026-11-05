@@ -1,5 +1,7 @@
 package io.github.maxim.entity;
 
+import java.util.UUID;
+
 import io.github.maxim.converter.RoleTypeConverter;
 import io.github.maxim.enums.RoleType;
 import jakarta.persistence.CascadeType;
@@ -11,8 +13,6 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.JoinTable;
-import jakarta.persistence.ManyToMany;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
@@ -41,9 +41,9 @@ import java.util.List;
 public class User {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.UUID)
     @Column(name = "user_id")
-    private Long userId;
+    private UUID userId;
 
     @Column(name = "first_name")
     private String firstName;
@@ -105,10 +105,4 @@ public class User {
     @OneToMany(mappedBy = "targetUser", fetch = FetchType.LAZY)
     private List<UserModerationLog> moderationLogsAsTarget = new ArrayList<>();
 
-    @ManyToMany(fetch = FetchType.LAZY)
-    @JoinTable(
-            name = "favorites",
-            joinColumns = @JoinColumn(name = "user_id", insertable = false, updatable = false),
-            inverseJoinColumns = @JoinColumn(name = "listing_id", insertable = false, updatable = false))
-    private List<Listing> favoriteListings = new ArrayList<>();
 }

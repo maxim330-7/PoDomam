@@ -1,5 +1,7 @@
 package io.github.maxim.repository.dao;
 
+import java.util.UUID;
+
 import io.github.maxim.AbstractDao;
 import io.github.maxim.repository.DialogRepository;
 import io.github.maxim.entity.Dialog;
@@ -8,7 +10,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public class DialogRepositoryJpaImpl extends AbstractDao<Dialog, Long> implements DialogRepository {
+public class DialogRepositoryJpaImpl extends AbstractDao<Dialog, UUID> implements DialogRepository {
 
     public DialogRepositoryJpaImpl() {
         super(Dialog.class);
@@ -23,12 +25,12 @@ public class DialogRepositoryJpaImpl extends AbstractDao<Dialog, Long> implement
     }
 
     @Override
-    public Optional<Dialog> findById(Long id) {
+    public Optional<Dialog> findById(UUID id) {
         return Optional.ofNullable(find(id));
     }
 
     @Override
-    public List<Dialog> findAccessibleByUserId(Long id) {
+    public List<Dialog> findAccessibleByUserId(UUID id) {
         return entityManager.createQuery("""
                     SELECT d FROM Dialog d
                      WHERE d.buyer.userId = :userId
@@ -38,6 +40,22 @@ public class DialogRepositoryJpaImpl extends AbstractDao<Dialog, Long> implement
                     """, Dialog.class)
                 .setParameter("userId", id)
                 .getResultList();
+    }
+
+    @Override
+    public List<Dialog> findAccessibleByUserId(UUID id, int offset, int size) {
+        return entityManager.createQuery("""
+                    SELECT d FROM Dialog d
+                     WHERE d.buyer.userId = :userId OR d.assignedAdmin.userId = :userId OR d.listing.seller.userId = :userId
+                     ORDER BY d.createdAt DESC, d.dialogId DESC
+                    """, Dialog.class)
+                .setParameter("userId", id).setFirstResult(offset).setMaxResults(size).getResultList();
+    }
+
+    @Override
+    public long countAccessibleByUserId(UUID id) {
+        return entityManager.createQuery("SELECT COUNT(d) FROM Dialog d WHERE d.buyer.userId = :userId OR d.assignedAdmin.userId = :userId OR d.listing.seller.userId = :userId", Long.class)
+                .setParameter("userId", id).getSingleResult();
     }
 
     @Override
@@ -51,7 +69,18 @@ public class DialogRepositoryJpaImpl extends AbstractDao<Dialog, Long> implement
     }
 
     @Override
-    public long countByListingId(Long listingId) {
+    public List<Dialog> findAllSupportDialogs(int offset, int size) {
+        return entityManager.createQuery("SELECT d FROM Dialog d WHERE d.listing IS NULL ORDER BY d.createdAt DESC, d.dialogId DESC", Dialog.class)
+                .setFirstResult(offset).setMaxResults(size).getResultList();
+    }
+
+    @Override
+    public long countAllSupportDialogs() {
+        return entityManager.createQuery("SELECT COUNT(d) FROM Dialog d WHERE d.listing IS NULL", Long.class).getSingleResult();
+    }
+
+    @Override
+    public long countByListingId(UUID listingId) {
         return entityManager.createQuery("""
                         SELECT COUNT(d) FROM Dialog d
                          WHERE d.listing.listingId = :listingId
@@ -61,7 +90,7 @@ public class DialogRepositoryJpaImpl extends AbstractDao<Dialog, Long> implement
     }
 
     @Override
-    public Optional<Dialog> findByListingIdAndBuyerId(Long listingId, Long buyerId) {
+    public Optional<Dialog> findByListingIdAndBuyerId(UUID listingId, UUID buyerId) {
         return entityManager
                 .createQuery("SELECT d FROM Dialog d WHERE d.listing.listingId = :listingId AND d.buyer.userId = :buyerId",
                         Dialog.class)
@@ -72,7 +101,7 @@ public class DialogRepositoryJpaImpl extends AbstractDao<Dialog, Long> implement
     }
 
     @Override
-    public Optional<Dialog> findSupportDialogByBuyerId(Long buyerId) {
+    public Optional<Dialog> findSupportDialogByBuyerId(UUID buyerId) {
         return entityManager.createQuery("SELECT d FROM Dialog d "
                         + "WHERE d.listing IS NULL AND d.buyer.userId = :buyerId", Dialog.class)
                 .setParameter("buyerId", buyerId)
@@ -81,7 +110,7 @@ public class DialogRepositoryJpaImpl extends AbstractDao<Dialog, Long> implement
     }
 
     @Override
-    public void deleteById(Long id) {
+    public void deleteById(UUID id) {
         super.delete(id);
     }
 }

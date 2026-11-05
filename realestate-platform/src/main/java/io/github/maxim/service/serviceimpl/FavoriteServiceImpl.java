@@ -1,4 +1,6 @@
 package io.github.maxim.service.serviceimpl;
+
+import java.util.UUID;
 import io.github.maxim.exception.ApiException;
 import org.springframework.http.HttpStatus;
 
@@ -74,7 +76,7 @@ public class FavoriteServiceImpl implements FavoriteService {
 
     @Override
     @Transactional
-    public List<FavoriteDto> getFavoritesByUser(Long userId) {
+    public List<FavoriteDto> getFavoritesByUser(UUID userId) {
         List<FavoriteDto> favorites = dao.findByUserId(userId).stream().map(mapping::toDto).toList();
         logger.debug("Fetched {} favorites for user: userId={}", favorites.size(), userId);
         return favorites;
@@ -82,7 +84,7 @@ public class FavoriteServiceImpl implements FavoriteService {
 
     @Override
     @Transactional
-    public void deleteFavorite(Long listingId, Long userId) {
+    public void deleteFavorite(UUID listingId, UUID userId) {
         dao.deleteByListingIdAndUserId(listingId, userId);
         logger.info("Favorite deleted: listingId={}, userId={}", listingId, userId);
     }

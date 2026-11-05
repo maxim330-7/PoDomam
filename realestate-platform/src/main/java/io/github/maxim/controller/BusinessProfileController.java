@@ -1,5 +1,7 @@
 package io.github.maxim.controller;
 
+import java.util.UUID;
+
 import io.github.maxim.dto.BusinessProfileDto;
 import io.github.maxim.dto.CreateBusinessProfileDto;
 import io.github.maxim.dto.PublicBusinessProfileDto;
@@ -51,26 +53,26 @@ public class BusinessProfileController {
     }
 
     @GetMapping("/{id}")
-    public PublicBusinessProfileDto read(@PathVariable Long id) {
+    public PublicBusinessProfileDto read(@PathVariable UUID id) {
         return service.getProfile(id);
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("@authorization.isCurrentUser(#p0, authentication.name) and @authorization.isAccountWritable(authentication.name)")
-    public BusinessProfileDto update(@PathVariable Long id, @Valid @RequestBody UpdateBusinessProfileDto dto) {
+    public BusinessProfileDto update(@PathVariable UUID id, @Valid @RequestBody UpdateBusinessProfileDto dto) {
         return service.update(id, dto);
     }
 
     @PatchMapping("/{id}/verify")
     @Secured("ROLE_ADMIN")
-    public BusinessProfileDto verify(@PathVariable Long id, Authentication authentication) {
+    public BusinessProfileDto verify(@PathVariable UUID id, Authentication authentication) {
         return service.verify(id, authorization.getCurrentUserId(authentication.getName()));
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN') or @authorization.isCurrentUser(#p0, authentication.name)")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Long id) {
+    public void delete(@PathVariable UUID id) {
         service.deleteProfile(id);
     }
 }

@@ -63,7 +63,7 @@ class UserServiceImplTest {
         when(passwordEncoder.encode("pass")).thenReturn("encoded-pass");
         when(userRepository.save(any(User.class))).thenAnswer(inv -> {
             User u = inv.getArgument(0);
-            u.setUserId(1L);
+            u.setUserId(io.github.maxim.TestIds.id(1));
             return u;
         });
         when(userMapper.toDto(any(User.class))).thenReturn(new UserDto());
@@ -78,26 +78,26 @@ class UserServiceImplTest {
     @Test
     void setBlocked_shouldUpdateBlockedFlagOnUserFromRepository() {
         User existing = new User();
-        existing.setUserId(7L);
-        when(userRepository.findById(7L)).thenReturn(Optional.of(existing));
+        existing.setUserId(io.github.maxim.TestIds.id(7));
+        when(userRepository.findById(io.github.maxim.TestIds.id(7))).thenReturn(Optional.of(existing));
         when(userRepository.save(existing)).thenReturn(existing);
         UserDto expected = new UserDto();
         expected.setBlocked(true);
         when(userMapper.toDto(existing)).thenReturn(expected);
 
-        UserDto result = userService.setBlocked(7L, true, 99L);
+        UserDto result = userService.setBlocked(io.github.maxim.TestIds.id(7), true, io.github.maxim.TestIds.id(99));
 
         assertEquals(true, existing.isBlocked());
         assertEquals(true, result.isBlocked());
-        verify(userRepository).findById(7L);
+        verify(userRepository).findById(io.github.maxim.TestIds.id(7));
         verify(userRepository).save(existing);
         verify(userMapper).toDto(existing);
         org.mockito.ArgumentCaptor<io.github.maxim.dto.UserModerationLogDto> logCaptor =
                 org.mockito.ArgumentCaptor.forClass(io.github.maxim.dto.UserModerationLogDto.class);
         verify(moderationLogService).create(logCaptor.capture());
-        verify(softDeleteService).hideActiveListingsBySeller(7L);
-        assertEquals(7L, logCaptor.getValue().getTargetUser());
-        assertEquals(99L, logCaptor.getValue().getPerformedBy());
+        verify(softDeleteService).hideActiveListingsBySeller(io.github.maxim.TestIds.id(7));
+        assertEquals(io.github.maxim.TestIds.id(7), logCaptor.getValue().getTargetUser());
+        assertEquals(io.github.maxim.TestIds.id(99), logCaptor.getValue().getPerformedBy());
         assertEquals(io.github.maxim.enums.UserEventType.BLOCKED, logCaptor.getValue().getEventType());
         verifyNoInteractions(passwordEncoder);
     }
@@ -106,10 +106,10 @@ class UserServiceImplTest {
     void getUser_usesUserRepositoryAndMapsPrivateDto() {
         User user = new User();
         UserDto expected = new UserDto();
-        when(userRepository.findById(14L)).thenReturn(Optional.of(user));
+        when(userRepository.findById(io.github.maxim.TestIds.id(14))).thenReturn(Optional.of(user));
         when(userMapper.toDto(user)).thenReturn(expected);
-        assertSame(expected, userService.getUser(14L));
-        verify(userRepository).findById(14L);
+        assertSame(expected, userService.getUser(io.github.maxim.TestIds.id(14)));
+        verify(userRepository).findById(io.github.maxim.TestIds.id(14));
         verify(userMapper).toDto(user);
     }
 
@@ -117,10 +117,10 @@ class UserServiceImplTest {
     void getPublicUser_usesPublicMapper() {
         User user = new User();
         PublicUserDto expected = new PublicUserDto();
-        when(userRepository.findById(14L)).thenReturn(Optional.of(user));
+        when(userRepository.findById(io.github.maxim.TestIds.id(14))).thenReturn(Optional.of(user));
         when(userMapper.toPublicUserDto(user)).thenReturn(expected);
-        assertSame(expected, userService.getPublicUser(14L));
-        verify(userRepository).findById(14L);
+        assertSame(expected, userService.getPublicUser(io.github.maxim.TestIds.id(14)));
+        verify(userRepository).findById(io.github.maxim.TestIds.id(14));
         verify(userMapper).toPublicUserDto(user);
         verify(userMapper, never()).toDto(user);
     }
@@ -129,10 +129,11 @@ class UserServiceImplTest {
     void getAllUsers_usesRepositoryAndMapsEveryUser() {
         User user = new User();
         UserDto dto = new UserDto();
-        when(userRepository.findAll()).thenReturn(java.util.List.of(user));
+        when(userRepository.findAll(0, 20)).thenReturn(java.util.List.of(user));
+        when(userRepository.countAll()).thenReturn(1L);
         when(userMapper.toDto(user)).thenReturn(dto);
-        assertEquals(java.util.List.of(dto), userService.getAllUsers());
-        verify(userRepository).findAll();
+        assertEquals(java.util.List.of(dto), userService.getAllUsers(0, 20).getContent());
+        verify(userRepository).findAll(0, 20);
         verify(userMapper).toDto(user);
     }
 
@@ -141,31 +142,31 @@ class UserServiceImplTest {
         User user = new User();
         UpdateUserDto input = new UpdateUserDto();
         UserDto expected = new UserDto();
-        when(userRepository.findById(14L)).thenReturn(Optional.of(user));
+        when(userRepository.findById(io.github.maxim.TestIds.id(14))).thenReturn(Optional.of(user));
         when(userRepository.save(user)).thenReturn(user);
         when(userMapper.toDto(user)).thenReturn(expected);
-        assertSame(expected, userService.update(14L, input));
+        assertSame(expected, userService.update(io.github.maxim.TestIds.id(14), input));
         verify(userMapper).updateEntityFromDto(input, user);
         verify(userRepository).save(user);
     }
 
     @Test
     void deleteUser_delegatesSoftDeletionWithActorId() {
-        userService.deleteUser(14L, 2L);
-        verify(softDeleteService).deleteUser(14L, 2L);
+        userService.deleteUser(io.github.maxim.TestIds.id(14), io.github.maxim.TestIds.id(2));
+        verify(softDeleteService).deleteUser(io.github.maxim.TestIds.id(14), io.github.maxim.TestIds.id(2));
         verifyNoInteractions(userRepository);
     }
 
     @Test
     void setBlocked_unchangedStateDoesNotWriteLogOrSave() {
         User existing = new User();
-        existing.setUserId(14L);
+        existing.setUserId(io.github.maxim.TestIds.id(14));
         existing.setBlocked(true);
         UserDto expected = new UserDto();
-        when(userRepository.findById(14L)).thenReturn(Optional.of(existing));
+        when(userRepository.findById(io.github.maxim.TestIds.id(14))).thenReturn(Optional.of(existing));
         when(userMapper.toDto(existing)).thenReturn(expected);
 
-        assertSame(expected, userService.setBlocked(14L, true, 2L));
+        assertSame(expected, userService.setBlocked(io.github.maxim.TestIds.id(14), true, io.github.maxim.TestIds.id(2)));
         verify(userRepository, never()).save(any());
         verifyNoInteractions(moderationLogService, softDeleteService);
     }
@@ -173,13 +174,13 @@ class UserServiceImplTest {
     @Test
     void setBlocked_unblockingWritesStateAndUnblockedLogWithoutHidingListings() {
         User existing = new User();
-        existing.setUserId(14L);
+        existing.setUserId(io.github.maxim.TestIds.id(14));
         existing.setBlocked(true);
-        when(userRepository.findById(14L)).thenReturn(Optional.of(existing));
+        when(userRepository.findById(io.github.maxim.TestIds.id(14))).thenReturn(Optional.of(existing));
         when(userRepository.save(existing)).thenReturn(existing);
         when(userMapper.toDto(existing)).thenReturn(new UserDto());
 
-        userService.setBlocked(14L, false, 2L);
+        userService.setBlocked(io.github.maxim.TestIds.id(14), false, io.github.maxim.TestIds.id(2));
 
         assertEquals(false, existing.isBlocked());
         verify(userRepository).save(existing);
@@ -210,8 +211,8 @@ class UserServiceImplTest {
 
     @Test
     void getUser_throwsForUnknownId() {
-        when(userRepository.findById(404L)).thenReturn(Optional.empty());
-        assertThrows(java.util.NoSuchElementException.class, () -> userService.getUser(404L));
+        when(userRepository.findById(io.github.maxim.TestIds.id(404))).thenReturn(Optional.empty());
+        assertThrows(java.util.NoSuchElementException.class, () -> userService.getUser(io.github.maxim.TestIds.id(404)));
         verify(userMapper, never()).toDto(any());
     }
 }

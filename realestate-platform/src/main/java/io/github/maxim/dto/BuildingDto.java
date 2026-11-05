@@ -1,5 +1,7 @@
 package io.github.maxim.dto;
 
+import java.util.UUID;
+
 import io.github.maxim.enums.ElevatorType;
 import io.github.maxim.enums.ParkingType;
 import io.github.maxim.enums.WallMaterialType;
@@ -15,7 +17,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 public class BuildingDto {
-    private Long buildingId;
+    private UUID buildingId;
     private WallMaterialType wallMaterial;
     private Integer floorsTotal;
     private Integer yearBuilt;

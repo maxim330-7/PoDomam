@@ -42,7 +42,7 @@ class DialogControllerContextTest {
     private PlatformTransactionManager transactionManager;
 
     private MockMvc mockMvc;
-    private Long buyerId;
+    private UUID buyerId;
     private String buyerEmail;
 
     @BeforeEach
@@ -96,6 +96,8 @@ class DialogControllerContextTest {
                         .with(user(buyerEmail).roles("USER")))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
-                .andExpect(jsonPath("$").isArray());
+                .andExpect(jsonPath("$.content").isArray())
+                .andExpect(jsonPath("$.page").value(0))
+                .andExpect(jsonPath("$.size").value(20));
     }
 }

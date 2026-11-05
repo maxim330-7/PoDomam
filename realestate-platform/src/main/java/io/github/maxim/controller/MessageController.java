@@ -1,5 +1,7 @@
 package io.github.maxim.controller;
 
+import java.util.UUID;
+
 import io.github.maxim.dto.CreateMessageDto;
 import io.github.maxim.dto.MessageDto;
 import io.github.maxim.dto.UpdateMessageDto;
@@ -14,12 +16,14 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 
-import java.util.List;
+import io.github.maxim.dto.PageResponse;
+import io.github.maxim.util.Pagination;
 
 @RestController
 @RequestMapping("/api/messages")
@@ -41,19 +45,23 @@ public class MessageController {
 
     @GetMapping("/{id}")
     @PreAuthorize("@authorization.canReadMessage(#p0, authentication.name)")
-    public MessageDto read(@PathVariable Long id, Authentication authentication) {
+    public MessageDto read(@PathVariable UUID id, Authentication authentication) {
         return service.getMessage(id, authentication.getName());
     }
 
     @GetMapping("/dialogs/{dialogId}")
     @PreAuthorize("@authorization.canReadMessagesInDialog(#p0, authentication.name)")
-    public List<MessageDto> readByDialog(@PathVariable Long dialogId, Authentication authentication) {
-        return service.getMessagesByDialog(dialogId, authentication.getName());
+    public PageResponse<MessageDto> readByDialog(@PathVariable UUID dialogId,
+                                                  @RequestParam(defaultValue = "0") int page,
+                                                  @RequestParam(defaultValue = "20") int size,
+                                                  Authentication authentication) {
+        return service.getMessagesByDialog(dialogId, authentication.getName(),
+                Pagination.validatePage(page), Pagination.validateSize(size));
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("@authorization.canEditMessage(#p0, authentication.name)")
-    public MessageDto update(@PathVariable Long id, @Valid @RequestBody UpdateMessageDto dto,
+    public MessageDto update(@PathVariable UUID id, @Valid @RequestBody UpdateMessageDto dto,
                              Authentication authentication) {
         return service.update(id, dto, authentication.getName());
     }
@@ -61,7 +69,7 @@ public class MessageController {
     @DeleteMapping("/{id}")
     @PreAuthorize("@authorization.canDeleteMessage(#p0, authentication.name)")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Long id, Authentication authentication) {
+    public void delete(@PathVariable UUID id, Authentication authentication) {
         service.deleteMessage(id, authentication.getName());
     }
 }

@@ -50,8 +50,8 @@ class BlockedUserControllerContextTest {
     private PlatformTransactionManager transactionManager;
 
     private MockMvc mockMvc;
-    private Long user1Id;
-    private Long user2Id;
+    private UUID user1Id;
+    private UUID user2Id;
     private String user1Email;
 
     @BeforeEach

@@ -1,4 +1,6 @@
 package io.github.maxim.service.serviceimpl;
+
+import java.util.UUID;
 import io.github.maxim.exception.ApiException;
 import org.springframework.http.HttpStatus;
 
@@ -35,7 +37,7 @@ public class BlockedUserServiceImpl implements BlockedUserService {
 
     @Override
     @Transactional
-    public BlockedUserDto create(Long blockedByUserId, Long blockedUserId) {
+    public BlockedUserDto create(UUID blockedByUserId, UUID blockedUserId) {
         if (blockedByUserId.equals(blockedUserId)) {
             logger.warn("User tried to block themselves: userId={}", blockedByUserId);
             throw new ApiException(HttpStatus.BAD_REQUEST, "BAD_REQUEST", "A user cannot block themselves");
@@ -66,7 +68,7 @@ public class BlockedUserServiceImpl implements BlockedUserService {
 
     @Override
     @Transactional
-    public BlockedUserDto getBlock(Long blockedByUserId, Long blockedUserId) {
+    public BlockedUserDto getBlock(UUID blockedByUserId, UUID blockedUserId) {
         return dao.findByBlockedByUserIdAndBlockedUserId(blockedByUserId, blockedUserId)
                 .map(mapping::toDto)
                 .orElseThrow(() -> {
@@ -88,7 +90,7 @@ public class BlockedUserServiceImpl implements BlockedUserService {
 
     @Override
     @Transactional
-    public List<BlockedUserDto> getBlockedUsersOf(Long blockedByUserId) {
+    public List<BlockedUserDto> getBlockedUsersOf(UUID blockedByUserId) {
         List<BlockedUserDto> users = dao.findByBlockedByUserId(blockedByUserId).stream().map(mapping::toDto).toList();
         logger.debug("Fetched {} blocked users by user: blockedByUserId={}", users.size(), blockedByUserId);
         return users;
@@ -96,7 +98,7 @@ public class BlockedUserServiceImpl implements BlockedUserService {
 
     @Override
     @Transactional
-    public List<BlockedUserDto> getBlockersOf(Long blockedUserId) {
+    public List<BlockedUserDto> getBlockersOf(UUID blockedUserId) {
         List<BlockedUserDto> users = dao.findBlockersOf(blockedUserId).stream().map(mapping::toDto).toList();
         logger.debug("Fetched {} blockers for user: blockedUserId={}", users.size(), blockedUserId);
         return users;
@@ -104,7 +106,7 @@ public class BlockedUserServiceImpl implements BlockedUserService {
 
     @Override
     @Transactional
-    public void deleteBlock(Long blockedByUserId, Long blockedUserId) {
+    public void deleteBlock(UUID blockedByUserId, UUID blockedUserId) {
         dao.deleteByBlockedByUserIdAndBlockedUserId(blockedByUserId, blockedUserId);
         logger.info("User unblocked: blockedBy={}, blockedUser={}",
                 blockedByUserId, blockedUserId);

@@ -1,4 +1,6 @@
 package io.github.maxim.service.serviceimpl;
+
+import java.util.UUID;
 import io.github.maxim.exception.ApiException;
 import org.springframework.http.HttpStatus;
 
@@ -59,7 +61,7 @@ public class BusinessProfileServiceImpl implements BusinessProfileService {
 
     @Override
     @Transactional
-    public PublicBusinessProfileDto getProfile(Long id) {
+    public PublicBusinessProfileDto getProfile(UUID id) {
         return dao.findById(id)
                 .map(mapping::toPublicDto)
                 .orElseThrow(() -> {
@@ -78,7 +80,7 @@ public class BusinessProfileServiceImpl implements BusinessProfileService {
 
     @Override
     @Transactional
-    public BusinessProfileDto update(Long id, UpdateBusinessProfileDto dto) {
+    public BusinessProfileDto update(UUID id, UpdateBusinessProfileDto dto) {
         BusinessProfile existing = dao.findById(id)
                 .orElseThrow(() -> {
                     logger.warn("Business profile not found for update: id={}", id);
@@ -95,7 +97,7 @@ public class BusinessProfileServiceImpl implements BusinessProfileService {
 
     @Override
     @Transactional
-    public void deleteProfile(Long id) {
+    public void deleteProfile(UUID id) {
         if (dao.findById(id).isEmpty()) {
             logger.warn("Business profile not found for deletion: id={}", id);
             throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Profile not found: id=" + id);
@@ -106,7 +108,7 @@ public class BusinessProfileServiceImpl implements BusinessProfileService {
 
     @Override
     @Transactional
-    public BusinessProfileDto verify(Long id, Long adminId) {
+    public BusinessProfileDto verify(UUID id, UUID adminId) {
         User admin = userRepository.findById(adminId)
                 .orElseThrow(() -> {
                     logger.warn("Admin not found for business profile verification: adminId={}", adminId);

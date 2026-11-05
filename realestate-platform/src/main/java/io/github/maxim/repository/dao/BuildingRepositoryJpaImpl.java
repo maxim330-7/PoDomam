@@ -1,5 +1,7 @@
 package io.github.maxim.repository.dao;
 
+import java.util.UUID;
+
 import io.github.maxim.AbstractDao;
 import io.github.maxim.repository.BuildingRepository;
 import io.github.maxim.entity.Building;
@@ -8,7 +10,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public class BuildingRepositoryJpaImpl extends AbstractDao<Building, Long> implements BuildingRepository {
+public class BuildingRepositoryJpaImpl extends AbstractDao<Building, UUID> implements BuildingRepository {
 
     public BuildingRepositoryJpaImpl() {
         super(Building.class);
@@ -23,7 +25,7 @@ public class BuildingRepositoryJpaImpl extends AbstractDao<Building, Long> imple
     }
 
     @Override
-    public Optional<Building> findById(Long id) {
+    public Optional<Building> findById(UUID id) {
         return Optional.ofNullable(find(id));
     }
 
@@ -33,7 +35,7 @@ public class BuildingRepositoryJpaImpl extends AbstractDao<Building, Long> imple
     }
 
     @Override
-    public void deleteById(Long id) {
+    public void deleteById(UUID id) {
         super.delete(id);
     }
 }

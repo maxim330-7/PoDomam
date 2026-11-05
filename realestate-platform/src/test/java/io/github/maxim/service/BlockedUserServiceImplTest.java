@@ -1,5 +1,7 @@
 package io.github.maxim.service;
 
+import java.util.UUID;
+
 import io.github.maxim.repository.BlockedUserRepository;
 import io.github.maxim.repository.UserRepository;
 import io.github.maxim.dto.BlockedUserDto;
@@ -46,8 +48,8 @@ class BlockedUserServiceImplTest {
 
     @Test
     void create_shouldSaveBlockedUserWithBlockedByBlockedAndBlockingAt() {
-        Long blockedById = 1L;
-        Long blockedId = 2L;
+        UUID blockedById = io.github.maxim.TestIds.id(1);
+        UUID blockedId = io.github.maxim.TestIds.id(2);
 
         BlockedUserDto dto = new BlockedUserDto();
         dto.setBlockedUserId(blockedId);
@@ -86,7 +88,7 @@ class BlockedUserServiceImplTest {
 
     @Test
     void create_shouldThrowException_whenUserBlocksHimself() {
-        Long userId = 1L;
+        UUID userId = io.github.maxim.TestIds.id(1);
         IllegalArgumentException exception = assertThrows(
                 IllegalArgumentException.class,
                 () -> blockedUserService.create(userId, userId)

@@ -42,8 +42,8 @@ class UserModerationLogControllerContextTest {
     @Autowired private PlatformTransactionManager transactionManager;
 
     private MockMvc mockMvc;
-    private Long targetUserId;
-    private Long performedById;
+    private UUID targetUserId;
+    private UUID performedById;
     private String adminEmail;
 
     @BeforeEach

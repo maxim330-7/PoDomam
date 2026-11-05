@@ -1,10 +1,12 @@
 package io.github.maxim.service;
 
+import java.util.UUID;
+
 public interface SoftDeleteService {
-    void deleteUser(Long userId, Long performedById);
-    void deleteListing(Long listingId);
-    void hideActiveListingsBySeller(Long sellerId);
-    void restoreUser(Long userId, Long performedById);
-    void restoreListing(Long listingId, String actorEmail);
+    void deleteUser(UUID userId, UUID performedById);
+    void deleteListing(UUID listingId);
+    void hideActiveListingsBySeller(UUID sellerId);
+    void restoreUser(UUID userId, UUID performedById);
+    void restoreListing(UUID listingId, String actorEmail);
     void purgeExpired();
 }

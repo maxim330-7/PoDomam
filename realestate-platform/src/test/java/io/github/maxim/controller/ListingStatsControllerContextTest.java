@@ -56,7 +56,7 @@ class ListingStatsControllerContextTest {
     @Autowired private PlatformTransactionManager transactionManager;
 
     private MockMvc mockMvc;
-    private Long listingId;
+    private UUID listingId;
     private String sellerEmail;
 
     @BeforeEach

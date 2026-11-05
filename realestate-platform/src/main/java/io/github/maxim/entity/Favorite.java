@@ -1,5 +1,7 @@
 package io.github.maxim.entity;
 
+import java.util.UUID;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.EmbeddedId;
@@ -50,8 +52,8 @@ public class Favorite {
     @EqualsAndHashCode
     public static class FavoriteId implements Serializable {
         @Column(name = "listing_id")
-        private Long listingId;
+        private UUID listingId;
         @Column(name = "user_id")
-        private Long userId;
+        private UUID userId;
     }
 }

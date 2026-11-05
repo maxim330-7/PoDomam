@@ -1,5 +1,7 @@
 package io.github.maxim.dto;
 
+import java.util.UUID;
+
 import io.github.maxim.enums.PropertyType;
 import io.github.maxim.enums.RenovationType;
 import java.math.BigDecimal;
@@ -16,9 +18,9 @@ import lombok.Setter;
 @AllArgsConstructor
 public class CreateListingDto {
     @NotNull
-    private Long sellerId;
+    private UUID sellerId;
     @NotNull
-    private Long buildingId;
+    private UUID buildingId;
     private String title;
     private String description;
     private BigDecimal price;

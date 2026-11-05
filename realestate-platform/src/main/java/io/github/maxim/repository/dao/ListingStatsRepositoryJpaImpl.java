@@ -1,5 +1,7 @@
 package io.github.maxim.repository.dao;
 
+import java.util.UUID;
+
 import io.github.maxim.AbstractDao;
 import io.github.maxim.repository.ListingStatsRepository;
 import io.github.maxim.entity.ListingStats;
@@ -11,7 +13,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public class ListingStatsRepositoryJpaImpl extends AbstractDao<ListingStats, Long>  implements ListingStatsRepository {
+public class ListingStatsRepositoryJpaImpl extends AbstractDao<ListingStats, UUID>  implements ListingStatsRepository {
 
     public ListingStatsRepositoryJpaImpl() {
         super(ListingStats.class);
@@ -26,7 +28,7 @@ public class ListingStatsRepositoryJpaImpl extends AbstractDao<ListingStats, Lon
     }
 
     @Override
-    public Optional<ListingStats> findById(Long listingId) {
+    public Optional<ListingStats> findById(UUID listingId) {
         return Optional.ofNullable(find(listingId));
     }
 
@@ -36,12 +38,12 @@ public class ListingStatsRepositoryJpaImpl extends AbstractDao<ListingStats, Lon
     }
 
     @Override
-    public void deleteById(Long listingId) {
+    public void deleteById(UUID listingId) {
         super.delete(listingId);
     }
 
     @Override
-    public void incrementViews(Long listingId) {
+    public void incrementViews(UUID listingId) {
         entityManager.createQuery("""
             UPDATE ListingStats s
                SET s.views = s.views + 1, s.updatedAt = :now
@@ -53,7 +55,7 @@ public class ListingStatsRepositoryJpaImpl extends AbstractDao<ListingStats, Lon
     }
 
     @Override
-    public void incrementImpressions(Collection<Long> listingIds) {
+    public void incrementImpressions(Collection<UUID> listingIds) {
         if (listingIds.isEmpty()) return;
         entityManager.createQuery("""
             UPDATE ListingStats s

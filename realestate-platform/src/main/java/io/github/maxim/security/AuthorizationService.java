@@ -1,5 +1,7 @@
 package io.github.maxim.security;
 
+import java.util.UUID;
+
 import io.github.maxim.entity.Dialog;
 import io.github.maxim.entity.Listing;
 import io.github.maxim.entity.ListingImage;
@@ -46,13 +48,13 @@ public class AuthorizationService {
         this.history = history;
     }
 
-    public Long getCurrentUserId(String email) {
+    public UUID getCurrentUserId(String email) {
         return users.findByEmail(email)
                 .map(User::getUserId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Пользователь не найден"));
     }
 
-    public boolean isCurrentUser(Long userId, String email) {
+    public boolean isCurrentUser(UUID userId, String email) {
         return findUser(email).map(user -> user.getUserId().equals(userId)).orElse(false);
     }
 
@@ -64,37 +66,37 @@ public class AuthorizationService {
         return findUser(email).map(user -> user.getDeletedAt() == null).orElse(false);
     }
 
-    public boolean isListingOwner(Long listingId, String email) {
+    public boolean isListingOwner(UUID listingId, String email) {
         return findUser(email).flatMap(user -> listings.findById(listingId)
                         .map(listing -> listing.getSeller().getUserId().equals(user.getUserId())))
                 .orElse(false);
     }
 
-    public boolean canReadListing(Long listingId, String email) {
+    public boolean canReadListing(UUID listingId, String email) {
         Optional<Listing> listing = listings.findById(listingId);
         if (listing.isEmpty()) return false;
         if (isStaff(email) || isListingOwner(listingId, email)) return true;
         return isPublicListing(listing.get());
     }
 
-    public boolean canManageListingImage(Long imageId, String email) {
+    public boolean canManageListingImage(UUID imageId, String email) {
         return findImage(imageId).map(image -> isStaff(email)
                         || isListingOwner(image.getListing().getListingId(), email))
                 .orElse(false);
     }
 
-    public boolean canReadImage(Long imageId, String email) {
+    public boolean canReadImage(UUID imageId, String email) {
         Optional<ListingImage> image = findImage(imageId);
         if (image.isEmpty()) return false;
         if (isStaff(email) || isListingOwner(image.get().getListing().getListingId(), email)) return true;
         return isPublicListing(image.get().getListing());
     }
 
-    public boolean canReadListingStats(Long listingId, String email) {
+    public boolean canReadListingStats(UUID listingId, String email) {
         return isAdmin(email) || isListingOwner(listingId, email);
     }
 
-    public boolean canReadStatusHistoryEntry(Long entryId, String email) {
+    public boolean canReadStatusHistoryEntry(UUID entryId, String email) {
         Optional<ListingStatusHistory> entry = history.findById(entryId);
         return entry.map(item -> isStaff(email)
                         || (item.getListing() != null
@@ -102,26 +104,26 @@ public class AuthorizationService {
                 .orElse(false);
     }
 
-    public boolean canReadListingStatusHistory(Long listingId, String email) {
+    public boolean canReadListingStatusHistory(UUID listingId, String email) {
         return isStaff(email) || isListingOwner(listingId, email);
     }
 
-    public boolean isBlockInitiator(Long blockedByUserId, String email) {
+    public boolean isBlockInitiator(UUID blockedByUserId, String email) {
         return isCurrentUser(blockedByUserId, email);
     }
 
-    public boolean isBlockedUser(Long blockedUserId, String email) {
+    public boolean isBlockedUser(UUID blockedUserId, String email) {
         return isCurrentUser(blockedUserId, email);
     }
 
-    public boolean canReadDialog(Long dialogId, String email) {
+    public boolean canReadDialog(UUID dialogId, String email) {
         Optional<Dialog> dialog = dialogs.findById(dialogId);
         Optional<User> actor = findUser(email);
         if (dialog.isEmpty() || actor.isEmpty()) return false;
         return isDialogParticipant(dialog.get(), actor.get());
     }
 
-    public boolean canClaimSupportDialog(Long dialogId, String email) {
+    public boolean canClaimSupportDialog(UUID dialogId, String email) {
         Optional<Dialog> dialog = dialogs.findById(dialogId);
         Optional<User> actor = findUser(email);
         return dialog.isPresent() && actor.isPresent()
@@ -129,7 +131,7 @@ public class AuthorizationService {
                 && dialog.get().getListing() == null && dialog.get().getAssignedAdmin() == null;
     }
 
-    public boolean canCreateDialog(Long buyerId, Long listingId, String email) {
+    public boolean canCreateDialog(UUID buyerId, UUID listingId, String email) {
         Optional<User> buyer = findUser(email);
         if (buyer.isEmpty() || !buyer.get().getUserId().equals(buyerId)
                 || buyer.get().getDeletedAt() != null) return false;
@@ -140,57 +142,57 @@ public class AuthorizationService {
                 && !areBlocked(buyerId, listing.get().getSeller().getUserId());
     }
 
-    public boolean canStartDialogWith(Long buyerId, Long sellerId) {
+    public boolean canStartDialogWith(UUID buyerId, UUID sellerId) {
         return buyerId != null && sellerId != null && !buyerId.equals(sellerId)
                 && !areBlocked(buyerId, sellerId);
     }
 
-    public boolean canReadMessage(Long messageId, String email) {
+    public boolean canReadMessage(UUID messageId, String email) {
         return messages.findById(messageId)
                 .map(message -> canReadDialog(message.getDialog().getDialogId(), email))
                 .orElse(false);
     }
 
-    public boolean canReadMessagesInDialog(Long dialogId, String email) {
+    public boolean canReadMessagesInDialog(UUID dialogId, String email) {
         return canReadDialog(dialogId, email);
     }
 
-    public boolean canSendMessage(Long dialogId, String email) {
+    public boolean canSendMessage(UUID dialogId, String email) {
         Optional<User> actor = findUser(email);
         Optional<Dialog> dialog = dialogs.findById(dialogId);
         if (actor.isEmpty() || dialog.isEmpty() || actor.get().isBlocked()
                 || actor.get().getDeletedAt() != null
                 || !isDialogParticipant(dialog.get(), actor.get())) return false;
 
-        Long otherUserId = otherParticipantId(dialog.get(), actor.get().getUserId());
+        UUID otherUserId = otherParticipantId(dialog.get(), actor.get().getUserId());
         return otherUserId == null || !areBlocked(actor.get().getUserId(), otherUserId);
     }
 
-    public boolean canEditMessage(Long messageId, String email) {
+    public boolean canEditMessage(UUID messageId, String email) {
         Optional<Message> message = messages.findById(messageId);
         Optional<User> actor = findUser(email);
         if (message.isEmpty() || actor.isEmpty()
                 || !message.get().getSender().getUserId().equals(actor.get().getUserId())
                 || actor.get().isBlocked() || actor.get().getDeletedAt() != null) return false;
-        Long otherUserId = otherParticipantId(message.get().getDialog(), actor.get().getUserId());
+        UUID otherUserId = otherParticipantId(message.get().getDialog(), actor.get().getUserId());
         return otherUserId == null || !areBlocked(actor.get().getUserId(), otherUserId);
     }
 
-    public boolean canDeleteMessage(Long messageId, String email) {
+    public boolean canDeleteMessage(UUID messageId, String email) {
         Optional<Message> message = messages.findById(messageId);
         Optional<User> actor = findUser(email);
         if (message.isEmpty() || actor.isEmpty()
                 || !message.get().getSender().getUserId().equals(actor.get().getUserId())
                 || actor.get().getDeletedAt() != null) return false;
-        Long otherUserId = otherParticipantId(message.get().getDialog(), actor.get().getUserId());
+        UUID otherUserId = otherParticipantId(message.get().getDialog(), actor.get().getUserId());
         return otherUserId == null || !areBlocked(actor.get().getUserId(), otherUserId);
     }
 
-    public boolean canReadFavorites(Long userId, String email) {
+    public boolean canReadFavorites(UUID userId, String email) {
         return isStaff(email) || isCurrentUser(userId, email);
     }
 
-    public boolean canDeleteFavorite(Long userId, String email) {
+    public boolean canDeleteFavorite(UUID userId, String email) {
         return isCurrentUser(userId, email);
     }
 
@@ -204,7 +206,7 @@ public class AuthorizationService {
     }
 
     private boolean isDialogParticipant(Dialog dialog, User actor) {
-        Long actorId = actor.getUserId();
+        UUID actorId = actor.getUserId();
         if (dialog.getBuyer() != null && dialog.getBuyer().getUserId().equals(actorId)) return true;
         if (dialog.getListing() != null) {
             return dialog.getListing().getSeller() != null
@@ -214,21 +216,21 @@ public class AuthorizationService {
                 && dialog.getAssignedAdmin().getUserId().equals(actorId);
     }
 
-    private Long otherParticipantId(Dialog dialog, Long actorId) {
+    private UUID otherParticipantId(Dialog dialog, UUID actorId) {
         if (dialog.getListing() == null) {
             if (dialog.getBuyer() != null && !dialog.getBuyer().getUserId().equals(actorId)) {
                 return dialog.getBuyer().getUserId();
             }
             return null;
         }
-        Long buyerId = dialog.getBuyer().getUserId();
-        Long sellerId = dialog.getListing().getSeller().getUserId();
+        UUID buyerId = dialog.getBuyer().getUserId();
+        UUID sellerId = dialog.getListing().getSeller().getUserId();
         if (buyerId.equals(actorId)) return sellerId;
         if (sellerId.equals(actorId)) return buyerId;
         return null;
     }
 
-    private boolean areBlocked(Long firstUserId, Long secondUserId) {
+    private boolean areBlocked(UUID firstUserId, UUID secondUserId) {
         return blocks.findByBlockedByUserIdAndBlockedUserId(firstUserId, secondUserId).isPresent()
                 || blocks.findByBlockedByUserIdAndBlockedUserId(secondUserId, firstUserId).isPresent();
     }
@@ -251,7 +253,7 @@ public class AuthorizationService {
         return users.findByEmail(email);
     }
 
-    private Optional<ListingImage> findImage(Long imageId) {
+    private Optional<ListingImage> findImage(UUID imageId) {
         return images.findById(imageId);
     }
 }

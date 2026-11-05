@@ -1,5 +1,7 @@
 package io.github.maxim.dto;
 
+import java.util.UUID;
+
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
@@ -13,7 +15,7 @@ import lombok.Setter;
 @AllArgsConstructor
 public class CreateBusinessProfileDto {
     @NotNull
-    private Long userId;
+    private UUID userId;
     @NotNull
     private String companyName;
     private String avatarCompanyUrl;

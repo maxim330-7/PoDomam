@@ -47,14 +47,14 @@ class MessageServiceImplTest {
     @Test
     void create_usesAuthenticatedSenderAndCorrectRepositories() {
         Dialog dialog = new Dialog();
-        dialog.setDialogId(4L);
+        dialog.setDialogId(io.github.maxim.TestIds.id(4));
         User sender = new User();
-        sender.setUserId(8L);
+        sender.setUserId(io.github.maxim.TestIds.id(8));
         Message message = new Message();
         MessageDto expected = new MessageDto();
-        CreateMessageDto request = new CreateMessageDto(4L, 999L, "text");
-        when(authorization.canSendMessage(4L, "buyer@example.com")).thenReturn(true);
-        when(dialogRepository.findById(4L)).thenReturn(Optional.of(dialog));
+        CreateMessageDto request = new CreateMessageDto(io.github.maxim.TestIds.id(4), io.github.maxim.TestIds.id(999), "text");
+        when(authorization.canSendMessage(io.github.maxim.TestIds.id(4), "buyer@example.com")).thenReturn(true);
+        when(dialogRepository.findById(io.github.maxim.TestIds.id(4))).thenReturn(Optional.of(dialog));
         when(userRepository.findByEmail("buyer@example.com")).thenReturn(Optional.of(sender));
         when(mapper.toEntity(request)).thenReturn(message);
         when(repository.save(message)).thenReturn(message);
@@ -64,18 +64,18 @@ class MessageServiceImplTest {
 
         ArgumentCaptor<Message> captor = ArgumentCaptor.forClass(Message.class);
         verify(repository).save(captor.capture());
-        assertEquals(4L, captor.getValue().getDialog().getDialogId());
-        assertEquals(8L, captor.getValue().getSender().getUserId());
+        assertEquals(io.github.maxim.TestIds.id(4), captor.getValue().getDialog().getDialogId());
+        assertEquals(io.github.maxim.TestIds.id(8), captor.getValue().getSender().getUserId());
         assertTrue(captor.getValue().getSentAt().isBefore(LocalDateTime.now().plusSeconds(1)));
-        verify(dialogRepository).findById(4L);
+        verify(dialogRepository).findById(io.github.maxim.TestIds.id(4));
         verify(userRepository).findByEmail("buyer@example.com");
     }
 
     @Test
     void create_deniesWhenUserCannotSend() {
-        when(authorization.canSendMessage(4L, "blocked@example.com")).thenReturn(false);
+        when(authorization.canSendMessage(io.github.maxim.TestIds.id(4), "blocked@example.com")).thenReturn(false);
         assertThrows(AccessDeniedException.class,
-                () -> service.create(new CreateMessageDto(4L, 8L, "text"), "blocked@example.com"));
+                () -> service.create(new CreateMessageDto(io.github.maxim.TestIds.id(4), io.github.maxim.TestIds.id(8), "text"), "blocked@example.com"));
         verify(dialogRepository, never()).findById(any());
         verify(repository, never()).save(any());
     }
@@ -83,13 +83,13 @@ class MessageServiceImplTest {
     @Test
     void getMessage_marksReadOnlyAfterCheckingAccess() {
         Message message = new Message();
-        message.setMessageId(2L);
-        when(authorization.canReadMessage(2L, "buyer@example.com")).thenReturn(true);
-        when(repository.findById(2L)).thenReturn(Optional.of(message));
+        message.setMessageId(io.github.maxim.TestIds.id(2));
+        when(authorization.canReadMessage(io.github.maxim.TestIds.id(2), "buyer@example.com")).thenReturn(true);
+        when(repository.findById(io.github.maxim.TestIds.id(2))).thenReturn(Optional.of(message));
         when(repository.save(message)).thenReturn(message);
         when(mapper.toDto(message)).thenReturn(new MessageDto());
 
-        service.getMessage(2L, "buyer@example.com");
+        service.getMessage(io.github.maxim.TestIds.id(2), "buyer@example.com");
 
         assertTrue(message.getIsRead());
         verify(repository).save(message);
@@ -97,24 +97,24 @@ class MessageServiceImplTest {
 
     @Test
     void getMessagesByDialog_usesDialogRepositoryOnlyForAuthorizedParticipant() {
-        when(authorization.canReadMessagesInDialog(6L, "buyer@example.com")).thenReturn(true);
-        when(repository.findByDialogId(6L)).thenReturn(List.of());
+        when(authorization.canReadMessagesInDialog(io.github.maxim.TestIds.id(6), "buyer@example.com")).thenReturn(true);
+        when(repository.findByDialogId(io.github.maxim.TestIds.id(6), 0, 20)).thenReturn(List.of());
 
-        assertEquals(List.of(), service.getMessagesByDialog(6L, "buyer@example.com"));
-        verify(repository).findByDialogId(6L);
+        assertEquals(List.of(), service.getMessagesByDialog(io.github.maxim.TestIds.id(6), "buyer@example.com", 0, 20).getContent());
+        verify(repository).findByDialogId(io.github.maxim.TestIds.id(6), 0, 20);
     }
 
     @Test
     void update_changesTextButDoesNotAcceptReadFlagFromRequest() {
         Message message = new Message();
-        message.setMessageId(3L);
+        message.setMessageId(io.github.maxim.TestIds.id(3));
         message.setIsRead(false);
-        when(authorization.canEditMessage(3L, "author@example.com")).thenReturn(true);
-        when(repository.findById(3L)).thenReturn(Optional.of(message));
+        when(authorization.canEditMessage(io.github.maxim.TestIds.id(3), "author@example.com")).thenReturn(true);
+        when(repository.findById(io.github.maxim.TestIds.id(3))).thenReturn(Optional.of(message));
         when(repository.save(message)).thenReturn(message);
         when(mapper.toDto(message)).thenReturn(new MessageDto());
 
-        service.update(3L, new UpdateMessageDto("changed", true), "author@example.com");
+        service.update(io.github.maxim.TestIds.id(3), new UpdateMessageDto("changed", true), "author@example.com");
 
         assertEquals("changed", message.getEncryptedText());
         assertFalse(message.getIsRead());
@@ -123,11 +123,11 @@ class MessageServiceImplTest {
 
     @Test
     void deleteMessage_usesMessageRepositoryForDeletion() {
-        when(authorization.canDeleteMessage(13L, "author@example.com")).thenReturn(true);
-        when(repository.findById(13L)).thenReturn(Optional.of(new Message()));
+        when(authorization.canDeleteMessage(io.github.maxim.TestIds.id(13), "author@example.com")).thenReturn(true);
+        when(repository.findById(io.github.maxim.TestIds.id(13))).thenReturn(Optional.of(new Message()));
 
-        service.deleteMessage(13L, "author@example.com");
+        service.deleteMessage(io.github.maxim.TestIds.id(13), "author@example.com");
 
-        verify(repository).deleteById(13L);
+        verify(repository).deleteById(io.github.maxim.TestIds.id(13));
     }
 }

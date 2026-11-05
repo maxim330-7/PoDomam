@@ -56,7 +56,7 @@ class ListingServiceImplStatusTest {
 
     private Listing listing(ListingStatusType status, User seller) {
         Listing l = new Listing();
-        l.setListingId(10L);
+        l.setListingId(io.github.maxim.TestIds.id(10));
         l.setStatus(status);
         l.setSeller(seller);
         return l;
@@ -68,14 +68,14 @@ class ListingServiceImplStatusTest {
 
     @Test
     void ownerSubmitsDraft_statusChangedAndHistorySaved() {
-        User owner = user(1L, "o@t.com", RoleType.USER);
+        User owner = user(io.github.maxim.TestIds.id(1), "o@t.com", RoleType.USER);
         Listing l = listing(ListingStatusType.DRAFT, owner);
-        when(dao.findById(10L)).thenReturn(Optional.of(l));
+        when(dao.findById(io.github.maxim.TestIds.id(10))).thenReturn(Optional.of(l));
         when(users.findByEmail("o@t.com")).thenReturn(Optional.of(owner));
         when(dao.save(l)).thenReturn(l);
         when(mapping.toDto(l)).thenReturn(new ListingDto());
 
-        service.changeStatus(10L, request(ListingStatusType.MODERATION, null), "o@t.com");
+        service.changeStatus(io.github.maxim.TestIds.id(10), request(ListingStatusType.MODERATION, null), "o@t.com");
 
         assertEquals(ListingStatusType.MODERATION, l.getStatus());
         ArgumentCaptor<ListingStatusHistory> captor = ArgumentCaptor.forClass(ListingStatusHistory.class);
@@ -87,14 +87,14 @@ class ListingServiceImplStatusTest {
 
     @Test
     void strangerCannotChange_noHistoryWritten() {
-        User owner = user(1L, "o@t.com", RoleType.USER);
-        User stranger = user(2L, "s@t.com", RoleType.USER);
+        User owner = user(io.github.maxim.TestIds.id(1), "o@t.com", RoleType.USER);
+        User stranger = user(io.github.maxim.TestIds.id(2), "s@t.com", RoleType.USER);
         Listing l = listing(ListingStatusType.DRAFT, owner);
-        when(dao.findById(10L)).thenReturn(Optional.of(l));
+        when(dao.findById(io.github.maxim.TestIds.id(10))).thenReturn(Optional.of(l));
         when(users.findByEmail("s@t.com")).thenReturn(Optional.of(stranger));
 
         assertThrows(AccessDeniedException.class, () ->
-                service.changeStatus(10L, request(ListingStatusType.MODERATION, null), "s@t.com"));
+                service.changeStatus(io.github.maxim.TestIds.id(10), request(ListingStatusType.MODERATION, null), "s@t.com"));
 
         assertEquals(ListingStatusType.DRAFT, l.getStatus());
         verify(history, never()).save(any());
@@ -102,14 +102,14 @@ class ListingServiceImplStatusTest {
 
     @Test
     void moderatorCannotBlockListingEvenWhenProvidingReason() {
-        User owner = user(1L, "o@t.com", RoleType.USER);
-        User moderator = user(3L, "m@t.com", RoleType.MODERATOR);
+        User owner = user(io.github.maxim.TestIds.id(1), "o@t.com", RoleType.USER);
+        User moderator = user(io.github.maxim.TestIds.id(3), "m@t.com", RoleType.MODERATOR);
         Listing l = listing(ListingStatusType.ACTIVE, owner);
-        when(dao.findById(10L)).thenReturn(Optional.of(l));
+        when(dao.findById(io.github.maxim.TestIds.id(10))).thenReturn(Optional.of(l));
         when(users.findByEmail("m@t.com")).thenReturn(Optional.of(moderator));
 
         assertThrows(AccessDeniedException.class, () ->
-                service.changeStatus(10L, request(ListingStatusType.BLOCKED, "reason"), "m@t.com"));
+                service.changeStatus(io.github.maxim.TestIds.id(10), request(ListingStatusType.BLOCKED, "reason"), "m@t.com"));
 
         assertEquals(ListingStatusType.ACTIVE, l.getStatus());
         verify(history, never()).save(any());

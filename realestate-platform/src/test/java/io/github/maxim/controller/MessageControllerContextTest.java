@@ -43,8 +43,8 @@ class MessageControllerContextTest {
     @Autowired private PlatformTransactionManager transactionManager;
 
     private MockMvc mockMvc;
-    private Long dialogId;
-    private Long senderId;
+    private UUID dialogId;
+    private UUID senderId;
     private String senderEmail;
 
     @BeforeEach
@@ -103,7 +103,7 @@ class MessageControllerContextTest {
                         .accept(MediaType.APPLICATION_JSON)
                         .with(user(senderEmail).roles("USER")))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].senderId").value(senderId));
+                .andExpect(jsonPath("$.content[0].senderId").value(senderId));
     }
 
     @Test
@@ -113,6 +113,8 @@ class MessageControllerContextTest {
                         .with(user(senderEmail).roles("USER")))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
-                .andExpect(jsonPath("$").isArray());
+                .andExpect(jsonPath("$.content").isArray())
+                .andExpect(jsonPath("$.page").value(0))
+                .andExpect(jsonPath("$.size").value(20));
     }
 }

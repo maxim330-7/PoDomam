@@ -1,5 +1,7 @@
 package io.github.maxim.repository.dao;
 
+import java.util.UUID;
+
 import io.github.maxim.AbstractDao;
 import io.github.maxim.repository.UserModerationLogRepository;
 import io.github.maxim.entity.UserModerationLog;
@@ -8,7 +10,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public class UserModerationLogRepositoryJpaImpl extends AbstractDao<UserModerationLog, Long> implements UserModerationLogRepository {
+public class UserModerationLogRepositoryJpaImpl extends AbstractDao<UserModerationLog, UUID> implements UserModerationLogRepository {
 
     public UserModerationLogRepositoryJpaImpl() {
         super(UserModerationLog.class);
@@ -23,7 +25,7 @@ public class UserModerationLogRepositoryJpaImpl extends AbstractDao<UserModerati
     }
 
     @Override
-    public Optional<UserModerationLog> findById(Long id) {
+    public Optional<UserModerationLog> findById(UUID id) {
         return Optional.ofNullable(find(id));
     }
 
@@ -33,7 +35,7 @@ public class UserModerationLogRepositoryJpaImpl extends AbstractDao<UserModerati
     }
 
     @Override
-    public void deleteById(Long id) {
+    public void deleteById(UUID id) {
         super.delete(id);
     }
 }
