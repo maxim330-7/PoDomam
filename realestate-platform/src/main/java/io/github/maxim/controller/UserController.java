@@ -3,7 +3,6 @@ package io.github.maxim.controller;
 import io.github.maxim.dto.UpdateUserDto;
 import io.github.maxim.dto.UserDto;
 import io.github.maxim.dto.PublicUserDto;
-import io.github.maxim.service.SoftDeleteService;
 import io.github.maxim.service.UserService;
 import io.github.maxim.security.AuthorizationService;
 import jakarta.validation.Valid;
@@ -28,15 +27,11 @@ public class UserController {
 
     private final UserService service;
     private final AuthorizationService authorization;
-    private final SoftDeleteService softDeleteService;
 
     @Autowired
-    public UserController(UserService service,
-                          AuthorizationService authorization,
-                          SoftDeleteService softDeleteService) {
+    public UserController(UserService service, AuthorizationService authorization) {
         this.service = service;
         this.authorization = authorization;
-        this.softDeleteService = softDeleteService;
     }
 
     @GetMapping
@@ -80,9 +75,4 @@ public class UserController {
         return service.setBlocked(id, false, authorization.getCurrentUserId(authentication.getName()));
     }
 
-    @PostMapping("/{id}/restore")
-    @Secured("ROLE_ADMIN")
-    public void restore(@PathVariable Long id, Authentication authentication) {
-        softDeleteService.restoreUser(id, authorization.getCurrentUserId(authentication.getName()));
-    }
 }

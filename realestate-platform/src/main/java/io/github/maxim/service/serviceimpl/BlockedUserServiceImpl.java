@@ -1,4 +1,6 @@
 package io.github.maxim.service.serviceimpl;
+import io.github.maxim.exception.ApiException;
+import org.springframework.http.HttpStatus;
 
 import io.github.maxim.repository.BlockedUserRepository;
 import io.github.maxim.repository.UserRepository;
@@ -14,7 +16,6 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.NoSuchElementException;
 
 @Service
 public class BlockedUserServiceImpl implements BlockedUserService {
@@ -37,18 +38,18 @@ public class BlockedUserServiceImpl implements BlockedUserService {
     public BlockedUserDto create(Long blockedByUserId, Long blockedUserId) {
         if (blockedByUserId.equals(blockedUserId)) {
             logger.warn("User tried to block themselves: userId={}", blockedByUserId);
-            throw new IllegalArgumentException("A user cannot block themselves");
+            throw new ApiException(HttpStatus.BAD_REQUEST, "BAD_REQUEST", "A user cannot block themselves");
         }
 
         User blockedBy = userRepository.findById(blockedByUserId)
                 .orElseThrow(() -> {
                     logger.warn("User not found for blocking (initiator): userId={}", blockedByUserId);
-                    return new NoSuchElementException("User not found");
+                    return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "User not found");
                 });
         User blocked = userRepository.findById(blockedUserId)
                 .orElseThrow(() -> {
                     logger.warn("User not found for blocking (target): userId={}", blockedUserId);
-                    return new NoSuchElementException("User not found");
+                    return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "User not found");
                 });
 
         BlockedUser entity = new BlockedUser();
@@ -71,7 +72,7 @@ public class BlockedUserServiceImpl implements BlockedUserService {
                 .orElseThrow(() -> {
                     logger.warn("Block not found: blockedByUserId={}, blockedUserId={}",
                             blockedByUserId, blockedUserId);
-                    return new NoSuchElementException(
+                    return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", 
                             "Block not found: blockedByUserId=" + blockedByUserId
                                     + ", blockedUserId=" + blockedUserId);
                 });

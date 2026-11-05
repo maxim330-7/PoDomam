@@ -1,4 +1,6 @@
 package io.github.maxim.service.serviceimpl;
+import io.github.maxim.exception.ApiException;
+import org.springframework.http.HttpStatus;
 
 import io.github.maxim.dto.ListingStatusHistoryDto;
 import io.github.maxim.dto.mapper.ListingStatusHistoryMapper;
@@ -9,7 +11,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.NoSuchElementException;
 
 @Service
 public class ListingStatusHistoryServiceImpl implements ListingStatusHistoryService {
@@ -29,7 +30,7 @@ public class ListingStatusHistoryServiceImpl implements ListingStatusHistoryServ
     public ListingStatusHistoryDto getEntry(Long id) {
         return dao.findById(id)
                 .map(mapping::toDto)
-                .orElseThrow(() -> new NoSuchElementException("Entry not found: id=" + id));
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Entry not found: id=" + id));
     }
 
     @Override

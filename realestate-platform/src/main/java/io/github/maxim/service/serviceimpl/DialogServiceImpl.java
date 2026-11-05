@@ -1,4 +1,6 @@
 package io.github.maxim.service.serviceimpl;
+import io.github.maxim.exception.ApiException;
+import org.springframework.http.HttpStatus;
 
 import io.github.maxim.entity.Listing;
 import io.github.maxim.repository.DialogRepository;
@@ -11,7 +13,6 @@ import io.github.maxim.entity.Dialog;
 import io.github.maxim.entity.User;
 import io.github.maxim.service.DialogService;
 import io.github.maxim.security.AuthorizationService;
-import org.springframework.security.access.AccessDeniedException;
 import org.slf4j.Logger;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,7 +20,6 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.Optional;
 
 @Service
@@ -52,7 +52,7 @@ public class DialogServiceImpl implements DialogService {
         User buyer = userRepository.findByEmail(actorEmail)
                 .orElseThrow(() -> {
                     logger.warn("Buyer not found for dialog creation: email={}", actorEmail);
-                    return new NoSuchElementException("Buyer not found");
+                    return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Buyer not found");
                 });
 
         Listing listing = null;
@@ -60,15 +60,15 @@ public class DialogServiceImpl implements DialogService {
             listing = listingRepository.findById(dto.getListingId())
                     .orElseThrow(() -> {
                         logger.warn("Listing not found for dialog creation: listingId={}", dto.getListingId());
-                        return new NoSuchElementException("Listing not found: id=" + dto.getListingId());
+                        return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Listing not found: id=" + dto.getListingId());
                     });
             if (!authorization.canCreateDialog(buyer.getUserId(), listing.getListingId(), actorEmail)) {
                 logger.warn("Dialog creation denied: buyerId={}, listingId={}",
                         buyer.getUserId(), listing.getListingId());
-                throw new AccessDeniedException("Dialog cannot be created for this listing");
+                throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "Dialog cannot be created for this listing");
             }
         } else if (buyer.getDeletedAt() != null) {
-            throw new AccessDeniedException("Deleted accounts cannot create dialogs");
+            throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "Deleted accounts cannot create dialogs");
         }
 
         Optional<Dialog> existing = listing == null
@@ -96,13 +96,13 @@ public class DialogServiceImpl implements DialogService {
     @Transactional
     public DialogDto getDialog(Long id, String actorEmail) {
         if (!authorization.canReadDialog(id, actorEmail)) {
-            throw new AccessDeniedException("Only a dialog participant can read it");
+            throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "Only a dialog participant can read it");
         }
         return dao.findById(id)
                 .map(mapping::toDto)
                 .orElseThrow(() -> {
                     logger.warn("Dialog not found: id={}", id);
-                    return new NoSuchElementException("Dialog not found: id=" + id);
+                    return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Dialog not found: id=" + id);
                 });
     }
 
@@ -110,7 +110,7 @@ public class DialogServiceImpl implements DialogService {
     @Transactional(readOnly = true)
     public List<DialogDto> getAllSupportDialogs(String actorEmail) {
         if (!authorization.isStaff(actorEmail)) {
-            throw new AccessDeniedException("Only support staff can read the support queue");
+            throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "Only support staff can read the support queue");
         }
         List<DialogDto> dialogs = dao.findAllSupportDialogs().stream()
                 .map(mapping::toDto)
@@ -123,7 +123,7 @@ public class DialogServiceImpl implements DialogService {
     @Transactional(readOnly = true)
     public List<DialogDto> getDialogsForUser(Long id, String actorEmail) {
         if (!authorization.isCurrentUser(id, actorEmail)) {
-            throw new AccessDeniedException("Users can only read their own dialogs");
+            throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "Users can only read their own dialogs");
         }
         List<DialogDto> dialogs = dao.findAccessibleByUserId(id).stream().map(mapping::toDto).toList();
         logger.debug("Fetched {} dialogs for user: id={}", dialogs.size(), id);
@@ -134,18 +134,18 @@ public class DialogServiceImpl implements DialogService {
     @Transactional
     public DialogDto update(Long id, String actorEmail) {
         if (!authorization.canClaimSupportDialog(id, actorEmail)) {
-            throw new AccessDeniedException("Only support staff can claim a free support dialog");
+            throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "Only support staff can claim a free support dialog");
         }
         Dialog existing = dao.findById(id)
                 .orElseThrow(() -> {
                     logger.warn("Dialog not found for update: id={}", id);
-                    return new NoSuchElementException("Dialog not found: id=" + id);
+                    return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Dialog not found: id=" + id);
                 });
 
         User admin = userRepository.findByEmail(actorEmail)
-                .orElseThrow(() -> new NoSuchElementException("User not found"));
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "User not found"));
         if (existing.getListing() != null || existing.getAssignedAdmin() != null) {
-            throw new AccessDeniedException("Only a free support dialog can be claimed");
+            throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "Only a free support dialog can be claimed");
         }
         existing.setAssignedAdmin(admin);
         logger.info("Support dialog claimed: dialogId={}, staffId={}", id, admin.getUserId());
@@ -157,17 +157,17 @@ public class DialogServiceImpl implements DialogService {
     @Transactional
     public void deleteDialog(Long id, String actorEmail) {
         if (!authorization.canReadDialog(id, actorEmail)) {
-            throw new AccessDeniedException("Only a dialog participant can delete it");
+            throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "Only a dialog participant can delete it");
         }
         if (dao.findById(id).isEmpty()) {
             logger.warn("Dialog not found for deletion: id={}", id);
-            throw new NoSuchElementException("Dialog not found: id=" + id);
+            throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Dialog not found: id=" + id);
         }
         dao.deleteById(id);
         logger.info("Dialog deleted: id={}", id);
     }
 
     private void validate(CreateDialogDto dto) {
-        if (dto == null) throw new IllegalArgumentException("Dialog request is required");
+        if (dto == null) throw new ApiException(HttpStatus.BAD_REQUEST, "BAD_REQUEST", "Dialog request is required");
     }
 }

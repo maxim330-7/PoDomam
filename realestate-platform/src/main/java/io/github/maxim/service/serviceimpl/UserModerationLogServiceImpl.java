@@ -1,4 +1,6 @@
 package io.github.maxim.service.serviceimpl;
+import io.github.maxim.exception.ApiException;
+import org.springframework.http.HttpStatus;
 
 import io.github.maxim.repository.UserModerationLogRepository;
 import io.github.maxim.repository.UserRepository;
@@ -14,7 +16,6 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.NoSuchElementException;
 
 @Service
 public class UserModerationLogServiceImpl implements UserModerationLogService {
@@ -40,12 +41,12 @@ public class UserModerationLogServiceImpl implements UserModerationLogService {
         User targetUser = userRepository.findById(dto.getTargetUser())
                 .orElseThrow(() -> {
                     logger.warn("Target user not found for moderation log: id={}", dto.getTargetUser());
-                    return new NoSuchElementException("User not found: id=" + dto.getTargetUser());
+                    return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "User not found: id=" + dto.getTargetUser());
                 });
         User performedBy = userRepository.findById(dto.getPerformedBy())
                 .orElseThrow(() -> {
                     logger.warn("Performing user not found for moderation log: id={}", dto.getPerformedBy());
-                    return new NoSuchElementException("User not found: id=" + dto.getPerformedBy());
+                    return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "User not found: id=" + dto.getPerformedBy());
                 });
 
         UserModerationLog entity = mapping.toEntity(dto);
@@ -71,7 +72,7 @@ public class UserModerationLogServiceImpl implements UserModerationLogService {
                 .map(mapping::toDto)
                 .orElseThrow(() -> {
                     logger.warn("Moderation log not found: id={}", id);
-                    return new NoSuchElementException("Log not found: id=" + id);
+                    return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Log not found: id=" + id);
                 });
     }
 

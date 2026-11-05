@@ -6,7 +6,6 @@ import io.github.maxim.dto.ListingDto;
 import io.github.maxim.dto.UpdateListingDto;
 import io.github.maxim.service.ListingService;
 import io.github.maxim.security.AuthorizationService;
-import io.github.maxim.service.SoftDeleteService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -33,13 +32,11 @@ public class ListingController {
 
     private final ListingService service;
     private final AuthorizationService authorization;
-    private final SoftDeleteService softDeleteService;
 
     @Autowired
-    public ListingController(ListingService service, AuthorizationService authorization, SoftDeleteService softDeleteService) {
+    public ListingController(ListingService service, AuthorizationService authorization) {
         this.service = service;
         this.authorization = authorization;
-        this.softDeleteService = softDeleteService;
     }
 
     @PostMapping
@@ -58,6 +55,12 @@ public class ListingController {
         String viewer = authentication == null || !authentication.isAuthenticated()
                 ? null : authentication.getName();
         return service.getAllListings(viewer, minPrice, maxPrice);
+    }
+
+    @GetMapping("/owner/{ownerId}")
+    @PreAuthorize("@authorization.isCurrentUser(#p0, authentication.name)")
+    public List<ListingDto> readByOwner(@PathVariable Long ownerId) {
+        return service.getListingsByOwner(ownerId);
     }
 
     @GetMapping("/{id}")
@@ -92,9 +95,4 @@ public class ListingController {
         service.deleteListing(id);
     }
 
-    @PostMapping("/{id}/restore")
-    @PreAuthorize("hasRole('ADMIN') or (@authorization.isListingOwner(#p0, authentication.name) and @authorization.isAccountWritable(authentication.name))")
-    public void restore(@PathVariable Long id, Authentication authentication) {
-        softDeleteService.restoreListing(id, authentication.getName());
-    }
 }

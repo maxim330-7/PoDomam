@@ -1,6 +1,7 @@
 package io.github.maxim.service.serviceimpl;
-
 import io.github.maxim.exception.ApiException;
+import org.springframework.http.HttpStatus;
+
 import io.github.maxim.repository.FavoriteRepository;
 import io.github.maxim.repository.ListingRepository;
 import io.github.maxim.repository.UserRepository;
@@ -11,14 +12,12 @@ import io.github.maxim.entity.Listing;
 import io.github.maxim.entity.User;
 import io.github.maxim.service.FavoriteService;
 import org.slf4j.Logger;
-import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.NoSuchElementException;
 
 @Service
 public class FavoriteServiceImpl implements FavoriteService {
@@ -47,12 +46,12 @@ public class FavoriteServiceImpl implements FavoriteService {
         Listing listing = listingRepository.findById(dto.getListingId())
                 .orElseThrow(() -> {
                     logger.warn("Listing not found for favorite creation: listingId={}", dto.getListingId());
-                    return new NoSuchElementException("Listing not found");
+                    return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Listing not found");
                 });
         User user = userRepository.findById(dto.getUserId())
                 .orElseThrow(() -> {
                     logger.warn("User not found for favorite creation: userId={}", dto.getUserId());
-                    return new NoSuchElementException("User not found");
+                    return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "User not found");
                 });
 
         Favorite entity = new Favorite();

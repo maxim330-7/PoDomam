@@ -1,8 +1,9 @@
 package io.github.maxim.service.serviceimpl;
+import io.github.maxim.exception.ApiException;
+import org.springframework.http.HttpStatus;
 
 import io.github.maxim.dto.PublicListingStatsDto;
 import io.github.maxim.entity.ListingStats;
-import io.github.maxim.exception.ApiException;
 import io.github.maxim.repository.FavoriteRepository;
 import io.github.maxim.repository.ListingStatsRepository;
 import io.github.maxim.repository.DialogRepository;
@@ -11,7 +12,6 @@ import io.github.maxim.dto.mapper.ListingStatsMapper;
 import io.github.maxim.security.AuthorizationService;
 import io.github.maxim.service.ListingStatsService;
 import org.slf4j.Logger;
-import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;

@@ -6,6 +6,7 @@ import io.github.maxim.entity.ListingImage;
 import io.github.maxim.entity.ListingStatusHistory;
 import io.github.maxim.entity.Message;
 import io.github.maxim.entity.User;
+import io.github.maxim.exception.ApiException;
 import io.github.maxim.enums.ListingStatusType;
 import io.github.maxim.enums.RoleType;
 import io.github.maxim.repository.BlockedUserRepository;
@@ -15,11 +16,10 @@ import io.github.maxim.repository.ListingRepository;
 import io.github.maxim.repository.ListingStatusHistoryRepository;
 import io.github.maxim.repository.MessageRepository;
 import io.github.maxim.repository.UserRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
-import java.util.NoSuchElementException;
 import java.util.Optional;
 
 @Component("authorization")
@@ -49,7 +49,7 @@ public class AuthorizationService {
     public Long getCurrentUserId(String email) {
         return users.findByEmail(email)
                 .map(User::getUserId)
-                .orElseThrow(() -> new NoSuchElementException("User not found"));
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Пользователь не найден"));
     }
 
     public boolean isCurrentUser(Long userId, String email) {
@@ -171,9 +171,7 @@ public class AuthorizationService {
         Optional<User> actor = findUser(email);
         if (message.isEmpty() || actor.isEmpty()
                 || !message.get().getSender().getUserId().equals(actor.get().getUserId())
-                || actor.get().isBlocked() || actor.get().getDeletedAt() != null
-                || message.get().getSentAt() == null
-                || message.get().getSentAt().plusHours(24).isBefore(LocalDateTime.now())) return false;
+                || actor.get().isBlocked() || actor.get().getDeletedAt() != null) return false;
         Long otherUserId = otherParticipantId(message.get().getDialog(), actor.get().getUserId());
         return otherUserId == null || !areBlocked(actor.get().getUserId(), otherUserId);
     }

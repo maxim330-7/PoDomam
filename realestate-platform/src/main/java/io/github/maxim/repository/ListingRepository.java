@@ -9,10 +9,14 @@ import java.util.Optional;
 public interface ListingRepository {
 
     Listing save(Listing entity);
+    void deleteById(Long id);
 
     Optional<Listing> findById(Long id);
 
     List<Listing> findAll();
+
+    List<Listing> findBySellerId(Long sellerId);
+    int hideActiveBySeller(Long sellerId);
 
     List<Listing> findPublicListings();
 

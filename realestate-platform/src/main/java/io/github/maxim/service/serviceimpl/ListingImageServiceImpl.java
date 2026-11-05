@@ -1,4 +1,6 @@
 package io.github.maxim.service.serviceimpl;
+import io.github.maxim.exception.ApiException;
+import org.springframework.http.HttpStatus;
 
 import io.github.maxim.repository.ListingImageRepository;
 import io.github.maxim.repository.ListingRepository;
@@ -15,7 +17,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.Objects;
 
 @Service
@@ -45,13 +46,13 @@ public class ListingImageServiceImpl implements ListingImageService {
         if (isSortOrderTaken(dto.getListingId(), dto.getSortOrder(), null)) {
             logger.warn("Sort order already taken: listingId={}, sortOrder={}",
                     dto.getListingId(), dto.getSortOrder());
-            throw new IllegalArgumentException(
+            throw new ApiException(HttpStatus.BAD_REQUEST, "BAD_REQUEST", 
                     "sortOrder " + dto.getSortOrder() + " already used for listing " + dto.getListingId());
         }
         Listing listing = listingRepository.findById(dto.getListingId())
                 .orElseThrow(() -> {
                     logger.warn("Listing not found for image creation: listingId={}", dto.getListingId());
-                    return new NoSuchElementException("Listing not found");
+                    return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Listing not found");
                 });
 
         ListingImage entity = mapping.toEntity(dto);
@@ -69,7 +70,7 @@ public class ListingImageServiceImpl implements ListingImageService {
                 .map(mapping::toDto)
                 .orElseThrow(() -> {
                     logger.warn("Image not found: id={}", id);
-                    return new NoSuchElementException("Image not found: id=" + id);
+                    return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Image not found: id=" + id);
                 });
     }
 
@@ -87,7 +88,7 @@ public class ListingImageServiceImpl implements ListingImageService {
         ListingImage existing = dao.findById(id)
                 .orElseThrow(() -> {
                     logger.warn("Image not found for update: id={}", id);
-                    return new NoSuchElementException("Image not found: id=" + id);
+                    return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Image not found: id=" + id);
                 });
 
         if (dto.getSortOrder() != null
@@ -95,7 +96,7 @@ public class ListingImageServiceImpl implements ListingImageService {
                 && isSortOrderTaken(existing.getListing().getListingId(), dto.getSortOrder(), id)) {
             logger.warn("Sort order already taken on update: listingId={}, sortOrder={}, imageId={}",
                     existing.getListing().getListingId(), dto.getSortOrder(), id);
-            throw new IllegalArgumentException(
+            throw new ApiException(HttpStatus.BAD_REQUEST, "BAD_REQUEST", 
                     "sortOrder " + dto.getSortOrder() + " already used for listing " + existing.getListing().getListingId());
         }
 
@@ -110,7 +111,7 @@ public class ListingImageServiceImpl implements ListingImageService {
     public void deleteImage(Long id) {
         if (dao.findById(id).isEmpty()) {
             logger.warn("Image not found for deletion: id={}", id);
-            throw new NoSuchElementException("Image not found: id=" + id);
+            throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Image not found: id=" + id);
         }
         dao.deleteById(id);
         logger.info("Image deleted: id={}", id);
@@ -119,15 +120,15 @@ public class ListingImageServiceImpl implements ListingImageService {
     private void validate(CreateListingImageDto dto) {
         if (dto.getListingId() == null) {
             logger.warn("Image validation failed: listingId is required");
-            throw new IllegalArgumentException("listingId is required");
+            throw new ApiException(HttpStatus.BAD_REQUEST, "BAD_REQUEST", "listingId is required");
         }
         if (dto.getImageUrl() == null || dto.getImageUrl().isBlank()) {
             logger.warn("Image validation failed: imageUrl is required");
-            throw new IllegalArgumentException("imageUrl is required");
+            throw new ApiException(HttpStatus.BAD_REQUEST, "BAD_REQUEST", "imageUrl is required");
         }
         if (dto.getSortOrder() == null || dto.getSortOrder() < 1) {
             logger.warn("Image validation failed: sortOrder must be >= 1");
-            throw new IllegalArgumentException("sortOrder must be >= 1");
+            throw new ApiException(HttpStatus.BAD_REQUEST, "BAD_REQUEST", "sortOrder must be >= 1");
         }
     }
 

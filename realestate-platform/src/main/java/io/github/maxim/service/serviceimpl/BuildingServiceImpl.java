@@ -1,4 +1,6 @@
 package io.github.maxim.service.serviceimpl;
+import io.github.maxim.exception.ApiException;
+import org.springframework.http.HttpStatus;
 
 import io.github.maxim.repository.BuildingRepository;
 import io.github.maxim.dto.BuildingDto;
@@ -14,7 +16,6 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.NoSuchElementException;
 
 @Service
 public class BuildingServiceImpl implements BuildingService {
@@ -48,7 +49,7 @@ public class BuildingServiceImpl implements BuildingService {
                 .map(mapping::toDto)
                 .orElseThrow(() -> {
                     logger.warn("Building not found: id={}", id);
-                    return new NoSuchElementException("Building not found: id=" + id);
+                    return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Building not found: id=" + id);
                 });
     }
 
@@ -66,7 +67,7 @@ public class BuildingServiceImpl implements BuildingService {
         Building existing = dao.findById(id)
                 .orElseThrow(() -> {
                     logger.warn("Building not found for update: id={}", id);
-                    return new NoSuchElementException("Building not found: id=" + id);
+                    return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Building not found: id=" + id);
                 });
         mapping.updateEntityFromDto(dto, existing);
         BuildingDto result = mapping.toDto(dao.save(existing));
@@ -79,7 +80,7 @@ public class BuildingServiceImpl implements BuildingService {
     public void deleteBuilding(Long id) {
         if (dao.findById(id).isEmpty()) {
             logger.warn("Building not found for deletion: id={}", id);
-            throw new NoSuchElementException("Building not found: id=" + id);
+            throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Building not found: id=" + id);
         }
         dao.deleteById(id);
         logger.info("Building deleted: id={}", id);

@@ -31,6 +31,11 @@ public class ListingRepositoryJpaImpl extends AbstractDao<Listing, Long>  implem
     }
 
     @Override
+    public void deleteById(Long id) {
+        super.delete(id);
+    }
+
+    @Override
     public Optional<Listing> findById(Long id) {
         return Optional.ofNullable(find(id));
     }
@@ -38,6 +43,25 @@ public class ListingRepositoryJpaImpl extends AbstractDao<Listing, Long>  implem
     @Override
     public List<Listing> findAll() {
         return super.findAll();
+    }
+
+    @Override
+    public List<Listing> findBySellerId(Long sellerId) {
+        return entityManager.createQuery(
+                        "SELECT l FROM Listing l WHERE l.seller.userId = :sellerId ORDER BY l.createdAt DESC",
+                        Listing.class)
+                .setParameter("sellerId", sellerId)
+                .getResultList();
+    }
+
+    @Override
+    public int hideActiveBySeller(Long sellerId) {
+        return entityManager.createQuery(
+                        "UPDATE Listing l SET l.status = :hidden WHERE l.seller.userId = :sellerId AND l.status = :active")
+                .setParameter("hidden", ListingStatusType.HIDDEN)
+                .setParameter("active", ListingStatusType.ACTIVE)
+                .setParameter("sellerId", sellerId)
+                .executeUpdate();
     }
 
     @Override
