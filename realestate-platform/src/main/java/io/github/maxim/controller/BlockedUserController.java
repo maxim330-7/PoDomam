@@ -44,7 +44,7 @@ public class BlockedUserController {
 
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public List<BlockedUserDto> readAll() {
+    public List<BlockedUserDto> getAll() {
         return service.getAllBlocks();
     }
 

@@ -48,7 +48,7 @@ public class BusinessProfileController {
     }
 
     @GetMapping
-    public List<PublicBusinessProfileDto> readAll() {
+    public List<PublicBusinessProfileDto> getAll() {
         return service.getAllProfiles();
     }
 

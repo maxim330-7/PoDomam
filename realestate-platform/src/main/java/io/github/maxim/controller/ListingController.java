@@ -52,7 +52,7 @@ public class ListingController {
 
     @GetMapping
     @PreAuthorize("permitAll()")
-    public PageResponse<ListingDto> readAll(@RequestParam(required = false) BigDecimal minPrice,
+    public PageResponse<ListingDto> getAll(@RequestParam(required = false) BigDecimal minPrice,
                                     @RequestParam(required = false) BigDecimal maxPrice,
                                     @RequestParam(defaultValue = "0") int page,
                                     @RequestParam(defaultValue = "20") int size,
@@ -64,7 +64,7 @@ public class ListingController {
 
     @GetMapping("/owner/{ownerId}")
     @PreAuthorize("@authorization.isCurrentUser(#p0, authentication.name)")
-    public PageResponse<ListingDto> readByOwner(@PathVariable UUID ownerId,
+    public PageResponse<ListingDto> getByOwner(@PathVariable UUID ownerId,
                                                 @RequestParam(defaultValue = "0") int page,
                                                 @RequestParam(defaultValue = "20") int size) {
         return service.getListingsByOwner(ownerId, Pagination.validatePage(page), Pagination.validateSize(size));

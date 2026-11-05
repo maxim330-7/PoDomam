@@ -42,7 +42,7 @@ public class BuildingController {
     }
 
     @GetMapping
-    public List<BuildingDto> readAll() {
+    public List<BuildingDto> getAll() {
         return service.getAllBuildings();
     }
 
