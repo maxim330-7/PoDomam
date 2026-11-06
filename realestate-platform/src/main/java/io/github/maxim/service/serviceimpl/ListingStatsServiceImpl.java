@@ -1,8 +1,10 @@
 package io.github.maxim.service.serviceimpl;
 
+import io.github.maxim.database.ListingRepository;
 import io.github.maxim.database.ListingStatsRepository;
 import io.github.maxim.dto.ListingStatsDto;
 import io.github.maxim.dto.mapper.ListingStatsMapper;
+import io.github.maxim.entity.Listing;
 import io.github.maxim.entity.ListingStats;
 import io.github.maxim.service.ListingStatsService;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,20 +19,29 @@ import java.util.NoSuchElementException;
 public class ListingStatsServiceImpl implements ListingStatsService {
     private final ListingStatsRepository dao;
     private final ListingStatsMapper mapping;
+    private final ListingRepository listingRepository;
 
     @Autowired
-    public ListingStatsServiceImpl(ListingStatsRepository dao, ListingStatsMapper mapping) {
+    public ListingStatsServiceImpl(ListingStatsRepository dao,
+                                   ListingStatsMapper mapping,
+                                   ListingRepository listingRepository) {
         this.dao = dao;
         this.mapping = mapping;
+        this.listingRepository = listingRepository;
     }
 
     @Override
     @Transactional
     public ListingStatsDto create(ListingStatsDto dto) {
+        Listing listing = listingRepository.findById(dto.getListingId())
+                .orElseThrow(() -> new NoSuchElementException("Listing not found: id=" + dto.getListingId()));
+
         ListingStats entity = mapping.toEntity(dto);
+        entity.setListing(listing); 
         if (entity.getImpressions() == null) entity.setImpressions(0L);
         if (entity.getViews() == null) entity.setViews(0L);
         if (entity.getUpdatedAt() == null) entity.setUpdatedAt(LocalDateTime.now());
+
         ListingStats saved = dao.save(entity);
         return mapping.toDto(saved);
     }

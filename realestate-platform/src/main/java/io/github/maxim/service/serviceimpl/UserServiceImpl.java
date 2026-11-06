@@ -6,11 +6,13 @@ import io.github.maxim.dto.UpdateUserDto;
 import io.github.maxim.dto.UserDto;
 import io.github.maxim.dto.mapper.UserMapper;
 import io.github.maxim.entity.User;
+import io.github.maxim.enums.RoleType;
 import io.github.maxim.service.UserService;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.NoSuchElementException;
 
@@ -29,6 +31,9 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public UserDto create(CreateUserDto dto) {
         User entity = userMapping.toEntity(dto);
+        entity.setCreatedAt(LocalDateTime.now());
+        entity.setRole(RoleType.USER);
+        entity.setBlocked(false);
         User saved = dao.save(entity);
         return userMapping.toDto(saved);
     }

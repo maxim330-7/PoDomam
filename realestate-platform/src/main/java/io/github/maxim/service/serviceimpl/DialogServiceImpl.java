@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -37,13 +38,22 @@ public class DialogServiceImpl implements DialogService {
     public DialogDto create(CreateDialogDto dto) {
         validate(dto);
 
-        Optional<Dialog> existing = dao.findByListingIdAndBuyerId(dto.getListingId(), dto.getBuyerId());
-
-        if (existing.isPresent()) {
-            return mapping.toDto(existing.get());
+        if (dto.getListingId() != null) {
+            Optional<Dialog> existing = dao.findByListingIdAndBuyerId(
+                    dto.getListingId(), dto.getBuyerId());
+            if (existing.isPresent()) {
+                return mapping.toDto(existing.get());
+            }
         }
 
-        Dialog entity = mapping.toEntity(dto);
+        User buyer = userRepository.findById(dto.getBuyerId())
+                .orElseThrow(() -> new NoSuchElementException(
+                        "Buyer not found: id=" + dto.getBuyerId()));
+
+        Dialog entity = new Dialog();
+        entity.setBuyer(buyer);
+        entity.setCreatedAt(LocalDateTime.now());
+
         Dialog saved = dao.save(entity);
         return mapping.toDto(saved);
     }

@@ -88,6 +88,17 @@ public class HibernateConfig {
         SpringLiquibase liquibase = new SpringLiquibase();
         liquibase.setChangeLog(changeLogFile);
         liquibase.setDataSource(dataSource);
+
+        liquibase.setShouldRun(true);
+        liquibase.setDropFirst(false);
+        liquibase.setClearCheckSums(false);
+        liquibase.setDatabaseChangeLogTable("databasechangelog");
+        liquibase.setDatabaseChangeLogLockTable("databasechangeloglock");
+
+        java.util.Map<String, String> params = new java.util.HashMap<>();
+        params.put("duplicateFileMode", "WARN");
+        liquibase.setChangeLogParameters(params);
+
         return liquibase;
     }
 }

@@ -10,6 +10,8 @@ import io.github.maxim.service.BlockedUserService;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.NoSuchElementException;
 
@@ -38,9 +40,11 @@ public class BlockedUserServiceImpl implements BlockedUserService {
                 .orElseThrow(() -> new NoSuchElementException("User not found"));
         User blocked   = userRepository.findById(dto.getBlockedUserId())
                 .orElseThrow(() -> new NoSuchElementException("User not found"));
+
         BlockedUser entity = mapping.toEntity(dto);
         entity.setBlockedBy(blockedBy);
         entity.setBlocked(blocked);
+        entity.setBlockingAt(LocalDateTime.now());
 
         BlockedUser saved = dao.save(entity);
         return mapping.toDto(saved);

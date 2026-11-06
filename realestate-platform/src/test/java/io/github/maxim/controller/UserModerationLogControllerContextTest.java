@@ -1,0 +1,96 @@
+package io.github.maxim.controller;
+
+import io.github.maxim.config.TestJpaConfig;
+import io.github.maxim.config.WebConfig;
+import io.github.maxim.database.UserRepository;
+import io.github.maxim.entity.User;
+import io.github.maxim.enums.RoleType;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
+import org.springframework.test.context.web.WebAppConfiguration;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.web.context.WebApplicationContext;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@ExtendWith(SpringExtension.class)
+@ContextConfiguration(classes = {WebConfig.class, TestJpaConfig.class})
+@WebAppConfiguration
+class UserModerationLogControllerContextTest {
+
+    @Autowired private WebApplicationContext webApplicationContext;
+    @Autowired private UserRepository userRepository;
+    @Autowired private PlatformTransactionManager transactionManager;
+
+    private MockMvc mockMvc;
+    private Long targetUserId;
+    private Long performedById;
+
+    @BeforeEach
+    void setUp() {
+        this.mockMvc = MockMvcBuilders.webAppContextSetup(this.webApplicationContext).build();
+
+        TransactionTemplate tx = new TransactionTemplate(transactionManager);
+        tx.execute(status -> {
+            targetUserId = createUser("target_" + UUID.randomUUID()).getUserId();
+            performedById = createUser("admin_" + UUID.randomUUID()).getUserId();
+            return null;
+        });
+    }
+
+    private User createUser(String login) {
+        User user = new User();
+        user.setLogin(login);
+        user.setEmail(login + "@test.com");
+        user.setLastName("Test");
+        user.setPasswordHash("hash");
+        user.setCreatedAt(LocalDateTime.now());
+        user.setRole(RoleType.USER);
+        return userRepository.save(user);
+    }
+
+    @Test
+    void create_ShouldReturnCreatedLog() throws Exception {
+        String json = """
+                {
+                    "targetUser": %d,
+                    "performedBy": %d,
+                    "eventType": "BLOCKED",
+                    "description": "Blocked by admin"
+                }
+                """.formatted(targetUserId, performedById);
+
+        mockMvc.perform(post("/api/user-moderation-logs")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.targetUser").value(targetUserId))
+                .andExpect(jsonPath("$.performedBy").value(performedById))
+                .andExpect(jsonPath("$.eventType").value("BLOCKED"))
+                .andExpect(jsonPath("$.description").value("Blocked by admin"));
+    }
+
+    @Test
+    void readAll_ShouldReturnJsonArrayWithStatus200() throws Exception {
+        mockMvc.perform(get("/api/user-moderation-logs")
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
+                .andExpect(jsonPath("$").isArray());
+    }
+}

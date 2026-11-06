@@ -1,5 +1,6 @@
 package io.github.maxim.service.serviceimpl;
 
+import io.github.maxim.database.BuildingRepository;
 import io.github.maxim.database.ListingRepository;
 import io.github.maxim.database.ListingStatusHistoryRepository;
 import io.github.maxim.database.UserRepository;
@@ -7,6 +8,7 @@ import io.github.maxim.dto.CreateListingDto;
 import io.github.maxim.dto.ListingDto;
 import io.github.maxim.dto.UpdateListingDto;
 import io.github.maxim.dto.mapper.ListingMapper;
+import io.github.maxim.entity.Building;
 import io.github.maxim.entity.Listing;
 import io.github.maxim.entity.ListingStatusHistory;
 import io.github.maxim.entity.User;
@@ -29,22 +31,34 @@ public class ListingServiceImpl implements ListingService {
     private final ListingMapper mapping;
     private final ListingStatusHistoryRepository listingStatusHistoryRepository;
     private final UserRepository userRepository;
+    private final BuildingRepository buildingRepository;
 
     @Autowired
     public ListingServiceImpl(ListingRepository dao, ListingMapper mapping,
                               ListingStatusHistoryRepository listingStatusHistoryRepository,
-                              UserRepository userRepository) {
+                              UserRepository userRepository,
+                              BuildingRepository buildingRepository) {
         this.dao = dao;
         this.mapping = mapping;
         this.listingStatusHistoryRepository = listingStatusHistoryRepository;
         this.userRepository = userRepository;
+        this.buildingRepository = buildingRepository;
     }
 
     @Override
     @Transactional
     public ListingDto create(CreateListingDto dto) {
         validate(dto);
+
+        User seller = userRepository.findById(dto.getSellerId())
+                .orElseThrow(() -> new NoSuchElementException("Seller not found"));
+        Building building = buildingRepository.findById(dto.getBuildingId())
+                .orElseThrow(() -> new NoSuchElementException("Building not found"));
+
         Listing entity = mapping.toEntity(dto);
+        entity.setSeller(seller);
+        entity.setBuilding(building);
+        entity.setCreatedAt(LocalDateTime.now());
         Listing saved = dao.save(entity);
         return mapping.toDto(saved);
     }

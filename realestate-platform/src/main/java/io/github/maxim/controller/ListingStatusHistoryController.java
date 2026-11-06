@@ -1,52 +1,54 @@
 package io.github.maxim.controller;
 
 import io.github.maxim.dto.CreateListingStatusHistoryDto;
+import io.github.maxim.dto.ListingStatusHistoryDto;
 import io.github.maxim.dto.UpdateListingStatusHistoryDto;
 import io.github.maxim.service.ListingStatusHistoryService;
-import io.github.maxim.util.JsonHelper;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
 
-@Controller
+@RestController
+@RequestMapping("/api/status-history")
 public class ListingStatusHistoryController {
 
     private final ListingStatusHistoryService service;
-    private final JsonHelper jsonHelper;
 
     @Autowired
-    public ListingStatusHistoryController(ListingStatusHistoryService service, JsonHelper jsonHelper) {
+    public ListingStatusHistoryController(ListingStatusHistoryService service) {
         this.service = service;
-        this.jsonHelper = jsonHelper;
     }
 
-    public String create(CreateListingStatusHistoryDto dto) {
-        return jsonHelper.toJson(service.create(dto));
+    @PostMapping
+    public ListingStatusHistoryDto create(@RequestBody CreateListingStatusHistoryDto dto) {
+        return service.create(dto);
     }
 
-    public String create(String json) {
-        CreateListingStatusHistoryDto dto = jsonHelper.fromJson(json, CreateListingStatusHistoryDto.class);
-        return jsonHelper.toJson(service.create(dto));
+    @GetMapping
+    public List<ListingStatusHistoryDto> readAll() {
+        return service.getAllEntries();
     }
 
-    public String readAll() {
-        return jsonHelper.toJson(service.getAllEntries());
+    @GetMapping("/{id}")
+    public ListingStatusHistoryDto read(@PathVariable Long id) {
+        return service.getEntry(id);
     }
 
-    public String read(Long id) {
-        return jsonHelper.toJson(service.getEntry(id));
+    @PutMapping("/{id}")
+    public ListingStatusHistoryDto update(@PathVariable Long id, @RequestBody UpdateListingStatusHistoryDto dto) {
+        return service.update(id, dto);
     }
 
-    public String update(Long id, UpdateListingStatusHistoryDto dto) {
-        return jsonHelper.toJson(service.update(id, dto));
-    }
-
-    public String update(Long id, String json) {
-        UpdateListingStatusHistoryDto dto = jsonHelper.fromJson(json, UpdateListingStatusHistoryDto.class);
-        return jsonHelper.toJson(service.update(id, dto));
-    }
-
-    public String delete(Long id) {
+    @DeleteMapping("/{id}")
+    public String delete(@PathVariable Long id) {
         service.deleteEntry(id);
         return "Deleted id = " + id;
     }
