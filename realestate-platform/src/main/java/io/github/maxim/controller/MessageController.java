@@ -1,61 +1,64 @@
 package io.github.maxim.controller;
 
 import io.github.maxim.dto.CreateMessageDto;
+import io.github.maxim.dto.MessageDto;
 import io.github.maxim.dto.UpdateMessageDto;
 import io.github.maxim.service.MessageService;
-import io.github.maxim.util.JsonHelper;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 
+import java.util.List;
 
-@Controller
+@RestController
+@RequestMapping("/api/messages")
 public class MessageController {
 
     private final MessageService service;
-    private final JsonHelper jsonHelper;
 
     @Autowired
-    public MessageController(MessageService service, JsonHelper jsonHelper) {
+    public MessageController(MessageService service) {
         this.service = service;
-        this.jsonHelper = jsonHelper;
     }
 
-    public String create(CreateMessageDto dto) {
-        return jsonHelper.toJson(service.create(dto));
+    @PostMapping
+    @PreAuthorize("@authorization.canSendMessage(#p0.dialogId, authentication.name)")
+    public MessageDto create(@Valid @RequestBody CreateMessageDto dto, Authentication authentication) {
+        return service.create(dto, authentication.getName());
     }
 
-    public String create(String json) {
-        CreateMessageDto dto = jsonHelper.fromJson(json, CreateMessageDto.class);
-        return jsonHelper.toJson(service.create(dto));
+    @GetMapping("/{id}")
+    @PreAuthorize("@authorization.canReadMessage(#p0, authentication.name)")
+    public MessageDto read(@PathVariable Long id, Authentication authentication) {
+        return service.getMessage(id, authentication.getName());
     }
 
-    public String readAll() {
-        return jsonHelper.toJson(service.getAllMessages());
+    @GetMapping("/dialogs/{dialogId}")
+    @PreAuthorize("@authorization.canReadMessagesInDialog(#p0, authentication.name)")
+    public List<MessageDto> readByDialog(@PathVariable Long dialogId, Authentication authentication) {
+        return service.getMessagesByDialog(dialogId, authentication.getName());
     }
 
-    public String read(Long id) {
-        return jsonHelper.toJson(service.getMessage(id));
+    @PutMapping("/{id}")
+    @PreAuthorize("@authorization.canEditMessage(#p0, authentication.name)")
+    public MessageDto update(@PathVariable Long id, @Valid @RequestBody UpdateMessageDto dto,
+                             Authentication authentication) {
+        return service.update(id, dto, authentication.getName());
     }
 
-    public String readByDialog(Long dialogId) {
-        return jsonHelper.toJson(service.getMessagesByDialog(dialogId));
-    }
-
-    public String update(Long id, UpdateMessageDto dto) {
-        return jsonHelper.toJson(service.update(id, dto));
-    }
-
-    public String update(Long id, String json) {
-        UpdateMessageDto dto = jsonHelper.fromJson(json, UpdateMessageDto.class);
-        return jsonHelper.toJson(service.update(id, dto));
-    }
-
-    public String markAsRead(Long id) {
-        return jsonHelper.toJson(service.markAsRead(id));
-    }
-
-    public String delete(Long id) {
-        service.deleteMessage(id);
+    @DeleteMapping("/{id}")
+    @PreAuthorize("@authorization.canDeleteMessage(#p0, authentication.name)")
+    public String delete(@PathVariable Long id, Authentication authentication) {
+        service.deleteMessage(id, authentication.getName());
         return "Deleted id = " + id;
     }
 }

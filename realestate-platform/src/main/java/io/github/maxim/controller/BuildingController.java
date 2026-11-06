@@ -1,51 +1,60 @@
 package io.github.maxim.controller;
 
+import io.github.maxim.dto.BuildingDto;
 import io.github.maxim.dto.CreateBuildingDto;
 import io.github.maxim.dto.UpdateBuildingDto;
 import io.github.maxim.service.BuildingService;
-import io.github.maxim.util.JsonHelper;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Controller;
+import org.springframework.security.access.annotation.Secured;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.access.prepost.PreAuthorize;
 
+import java.util.List;
 
-@Controller
+@RestController
+@RequestMapping("/api/buildings")
 public class BuildingController {
+
     private final BuildingService service;
-    private final JsonHelper jsonHelper;
 
     @Autowired
-    public BuildingController(BuildingService service, JsonHelper jsonHelper) {
+    public BuildingController(BuildingService service) {
         this.service = service;
-        this.jsonHelper = jsonHelper;
     }
 
-    public String create(CreateBuildingDto dto) {
-        return jsonHelper.toJson(service.create(dto));
+    @PostMapping
+    @PreAuthorize("isAuthenticated() and @authorization.isAccountWritable(authentication.name)")
+    public BuildingDto create(@Valid  @RequestBody CreateBuildingDto dto) {
+        return service.create(dto);
     }
 
-    public String create(String json) {
-        CreateBuildingDto dto = jsonHelper.fromJson(json, CreateBuildingDto.class);
-        return jsonHelper.toJson(service.create(dto));
+    @GetMapping
+    public List<BuildingDto> readAll() {
+        return service.getAllBuildings();
     }
 
-    public String readAll() {
-        return jsonHelper.toJson(service.getAllBuildings());
+    @GetMapping("/{id}")
+    public BuildingDto read(@PathVariable Long id) {
+        return service.getBuilding(id);
     }
 
-    public String read(Long id) {
-        return jsonHelper.toJson(service.getBuilding(id));
+    @PutMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MODERATOR')")
+    public BuildingDto update(@PathVariable Long id, @RequestBody UpdateBuildingDto dto) {
+        return service.update(id, dto);
     }
 
-    public String update(Long id, UpdateBuildingDto dto) {
-        return jsonHelper.toJson(service.update(id, dto));
-    }
-
-    public String update(Long id, String json) {
-        UpdateBuildingDto dto = jsonHelper.fromJson(json, UpdateBuildingDto.class);
-        return jsonHelper.toJson(service.update(id, dto));
-    }
-
-    public String delete(Long id) {
+    @DeleteMapping("/{id}")
+    @Secured("ROLE_ADMIN")
+    public String delete(@PathVariable Long id) {
         service.deleteBuilding(id);
         return "Deleted id = " + id;
     }

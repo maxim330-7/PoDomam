@@ -5,7 +5,6 @@ import io.github.maxim.dto.CreateBuildingDto;
 import io.github.maxim.dto.UpdateBuildingDto;
 
 import java.util.List;
-import java.util.Optional;
 
 public interface BuildingService {
     BuildingDto create(CreateBuildingDto dto);

@@ -6,9 +6,8 @@ import java.util.List;
 
 public interface FavoriteService {
     FavoriteDto create(FavoriteDto dto);
-    FavoriteDto getFavorite(Long listingId, Long userId);
     List<FavoriteDto> getAllFavorites();
     List<FavoriteDto> getFavoritesByUser(Long userId);
-    List<FavoriteDto> getFavoritesByListing(Long listingId);
     void deleteFavorite(Long listingId, Long userId);
+    long getFavoriteCount(Long listingId);
 }

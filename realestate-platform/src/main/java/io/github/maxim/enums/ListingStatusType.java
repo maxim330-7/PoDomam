@@ -3,26 +3,16 @@ package io.github.maxim.enums;
 import lombok.Getter;
 
 @Getter
-public enum ListingStatusType {
-    DRAFT(1L, "Черновик"),
-    MODERATION(2L, "Модерация"),
-    ACTIVE(3L, "Активно"),
-    HIDDEN(4L, "Скрыто"),
-    BLOCKED(5L, "Заблокированно");
+public enum ListingStatusType implements HasId {
+    DRAFT(1L),
+    MODERATION(2L),
+    ACTIVE(3L),
+    HIDDEN(4L),
+    BLOCKED(5L);
 
     private final Long id;
-    private final String label;
 
-    ListingStatusType(Long id, String label) {
+    ListingStatusType(Long id) {
         this.id = id;
-        this.label = label;
-    }
-
-    public static ListingStatusType fromId(Long id){
-        if (id == null) return null;
-        for (ListingStatusType type: values()){
-            if (type.id.equals(id)) return type;
-        }
-        throw new IllegalArgumentException("Unknown PropertyType id: " + id);
     }
 }

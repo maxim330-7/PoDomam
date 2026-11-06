@@ -1,53 +1,68 @@
 package io.github.maxim.controller;
 
 import io.github.maxim.dto.CreateDialogDto;
-import io.github.maxim.dto.UpdateDialogDto;
+import io.github.maxim.dto.DialogDto;
 import io.github.maxim.service.DialogService;
-import io.github.maxim.util.JsonHelper;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 
+import java.util.List;
 
-@Controller
+@RestController
+@RequestMapping("/api/dialogs")
 public class DialogController {
 
     private final DialogService service;
-    private final JsonHelper jsonHelper;
 
     @Autowired
-    public DialogController(DialogService service, JsonHelper jsonHelper) {
+    public DialogController(DialogService service) {
         this.service = service;
-        this.jsonHelper = jsonHelper;
     }
 
-    public String create(CreateDialogDto dto) {
-        return jsonHelper.toJson(service.create(dto));
+    @PostMapping
+    @PreAuthorize("isAuthenticated()")
+    public DialogDto create(@Valid @RequestBody CreateDialogDto dto, Authentication authentication) {
+        return service.create(dto, authentication.getName());
     }
 
-    public String create(String json) {
-        CreateDialogDto dto = jsonHelper.fromJson(json, CreateDialogDto.class);
-        return jsonHelper.toJson(service.create(dto));
+    @GetMapping("/user/{id}")
+    @PreAuthorize("@authorization.isCurrentUser(#p0, authentication.name)")
+    public List<DialogDto> getDialogsForUser(@PathVariable Long id, Authentication authentication){
+        return service.getDialogsForUser(id, authentication.getName());
     }
 
-    public String readAll() {
-        return jsonHelper.toJson(service.getAllDialogs());
+    @GetMapping("/support")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MODERATOR')")
+    public List<DialogDto> getSupportDialogs(Authentication authentication) {
+        return service.getAllSupportDialogs(authentication.getName());
     }
 
-    public String read(Long id) {
-        return jsonHelper.toJson(service.getDialog(id));
+    @GetMapping("/{id}")
+    @PreAuthorize("@authorization.canReadDialog(#p0, authentication.name)")
+    public DialogDto read(@PathVariable Long id, Authentication authentication) {
+        return service.getDialog(id, authentication.getName());
     }
 
-    public String update(Long id, UpdateDialogDto dto) {
-        return jsonHelper.toJson(service.update(id, dto));
+    @PutMapping("/{id}")
+    @PreAuthorize("@authorization.canClaimSupportDialog(#p0, authentication.name)")
+    public DialogDto update(@PathVariable Long id, Authentication authentication) {
+        return service.update(id, authentication.getName());
     }
 
-    public String update(Long id, String json) {
-        UpdateDialogDto dto = jsonHelper.fromJson(json, UpdateDialogDto.class);
-        return jsonHelper.toJson(service.update(id, dto));
-    }
-
-    public String delete(Long id) {
-        service.deleteDialog(id);
+    @DeleteMapping("/{id}")
+    @PreAuthorize("@authorization.canReadDialog(#p0, authentication.name)")
+    public String delete(@PathVariable Long id, Authentication authentication) {
+        service.deleteDialog(id, authentication.getName());
         return "Deleted id = " + id;
     }
 }

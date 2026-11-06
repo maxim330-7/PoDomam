@@ -1,15 +1,16 @@
 package io.github.maxim.service.serviceimpl;
 
-import io.github.maxim.database.ListingStatsRepository;
+
+import io.github.maxim.repository.ListingStatsRepository;
+import io.github.maxim.repository.DialogRepository;
 import io.github.maxim.dto.ListingStatsDto;
 import io.github.maxim.dto.mapper.ListingStatsMapper;
-import io.github.maxim.entity.ListingStats;
 import io.github.maxim.service.ListingStatsService;
+import org.slf4j.Logger;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.NoSuchElementException;
 
@@ -17,61 +18,58 @@ import java.util.NoSuchElementException;
 public class ListingStatsServiceImpl implements ListingStatsService {
     private final ListingStatsRepository dao;
     private final ListingStatsMapper mapping;
+    private final Logger logger;
+    private final DialogRepository dialogRepository;
 
     @Autowired
-    public ListingStatsServiceImpl(ListingStatsRepository dao, ListingStatsMapper mapping) {
+    public ListingStatsServiceImpl(ListingStatsRepository dao,
+                                   ListingStatsMapper mapping,
+                                   Logger logger,
+                                   DialogRepository dialogRepository) {
         this.dao = dao;
         this.mapping = mapping;
+        this.logger = logger;
+        this.dialogRepository = dialogRepository;
     }
 
     @Override
-    @Transactional
-    public ListingStatsDto create(ListingStatsDto dto) {
-        ListingStats entity = mapping.toEntity(dto);
-        if (entity.getImpressions() == null) entity.setImpressions(0L);
-        if (entity.getViews() == null) entity.setViews(0L);
-        if (entity.getUpdatedAt() == null) entity.setUpdatedAt(LocalDateTime.now());
-        ListingStats saved = dao.save(entity);
-        return mapping.toDto(saved);
-    }
-
-    @Override
-    @Transactional
+    @Transactional(readOnly = true)
     public ListingStatsDto getStats(Long listingId) {
         return dao.findById(listingId)
                 .map(mapping::toDto)
-                .orElseThrow(() -> new NoSuchElementException("Stats not found: listingId=" + listingId));
+                .orElseThrow(() -> {
+                    logger.warn("Stats not found: listingId={}", listingId);
+                    return new NoSuchElementException("Stats not found: listingId=" + listingId);
+                });
     }
 
     @Override
     @Transactional
+    public Long getViews(Long listingId){
+        ListingStatsDto dto = getStats(listingId);
+        return dto.getViews();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<ListingStatsDto> getAllStats() {
-        return dao.findAll().stream().map(mapping::toDto).toList();
+        List<ListingStatsDto> stats = dao.findAll().stream().map(mapping::toDto).toList();
+        logger.debug("Fetched {} stats records", stats.size());
+        return stats;
     }
 
     @Override
-    @Transactional
-    public ListingStatsDto incrementImpressions(Long listingId) {
-        ListingStats existing = dao.findById(listingId)
-                .orElseThrow(() -> new NoSuchElementException("Stats not found: listingId=" + listingId));
-        existing.setImpressions(existing.getImpressions() + 1);
-        existing.setUpdatedAt(LocalDateTime.now());
-        return mapping.toDto(dao.save(existing));
+    @Transactional(readOnly = true)
+    public double getCTR(Long listingId){
+        ListingStatsDto dto = getStats(listingId);
+        long views = dto.getViews();
+        if (views == 0 || dto.getImpressions() == 0) return 0.0;
+        return ((double) views / dto.getImpressions()) * 100.0;
     }
 
     @Override
-    @Transactional
-    public ListingStatsDto incrementViews(Long listingId) {
-        ListingStats existing = dao.findById(listingId)
-                .orElseThrow(() -> new NoSuchElementException("Stats not found: listingId=" + listingId));
-        existing.setViews(existing.getViews() + 1);
-        existing.setUpdatedAt(LocalDateTime.now());
-        return mapping.toDto(dao.save(existing));
-    }
-
-    @Override
-    @Transactional
-    public void deleteStats(Long listingId) {
-        dao.deleteById(listingId);
+    @Transactional(readOnly = true)
+    public long getResponses(Long listingId) {
+        return dialogRepository.countByListingId(listingId);
     }
 }

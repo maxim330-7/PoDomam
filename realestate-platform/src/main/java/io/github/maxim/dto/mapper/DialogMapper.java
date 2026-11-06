@@ -2,7 +2,6 @@ package io.github.maxim.dto.mapper;
 
 import io.github.maxim.dto.CreateDialogDto;
 import io.github.maxim.dto.DialogDto;
-import io.github.maxim.dto.UpdateDialogDto;
 import io.github.maxim.entity.Dialog;
 import org.mapstruct.Mapper;
 
@@ -17,8 +16,12 @@ public interface DialogMapper {
                 e.getListing().getListingId():null);
         dto.setBuyerId(e.getBuyer() != null ?
                 e.getBuyer().getUserId() : null);
+        dto.setBuyer(PublicUserMapper.toDto(e.getBuyer()));
+        dto.setSeller(e.getListing() != null && e.getListing().getSeller() != null
+                ? PublicUserMapper.toDto(e.getListing().getSeller()) : null);
         dto.setAssignedAdminId(e.getAssignedAdmin() != null ?
                 e.getAssignedAdmin().getUserId() : null);
+        dto.setAssignedAgent(PublicUserMapper.toDto(e.getAssignedAdmin()));
         dto.setCreatedAt(e.getCreatedAt());
         return dto;
     }
@@ -27,4 +30,5 @@ public interface DialogMapper {
         if (dto == null) return null;
         return new Dialog();
     }
+
 }

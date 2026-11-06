@@ -1,1 +1,0 @@
-CREATE INDEX idx_buildings_street ON buildings(street); --46

@@ -1,10 +1,10 @@
 package io.github.maxim.entity;
 
+import io.github.maxim.converter.UserEventTypeConverter;
 import io.github.maxim.enums.UserEventType;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -32,7 +32,7 @@ public class UserModerationLog {
     @Column(name = "log_id")
     private Long logId;
 
-    @Enumerated(EnumType.ORDINAL)
+    @Convert(converter = UserEventTypeConverter.class)
     @Column(name = "event_type_id", nullable = false)
     private UserEventType eventType;
 

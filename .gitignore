@@ -3,3 +3,8 @@
 *.iml
 *.jar
 target/
+.smarttomcat/
+.obsidian/
+.env
+.postman/
+postman/

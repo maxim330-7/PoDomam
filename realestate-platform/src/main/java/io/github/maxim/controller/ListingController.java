@@ -1,67 +1,104 @@
 package io.github.maxim.controller;
 
+import io.github.maxim.dto.ChangeListingStatusDto;
 import io.github.maxim.dto.CreateListingDto;
+import io.github.maxim.dto.ListingDto;
 import io.github.maxim.dto.UpdateListingDto;
-import io.github.maxim.enums.ListingStatusType;
 import io.github.maxim.service.ListingService;
-import io.github.maxim.util.JsonHelper;
+import io.github.maxim.security.AuthorizationService;
+import io.github.maxim.service.SoftDeleteService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.math.BigDecimal;
+import java.util.List;
 
-@Controller
+@RestController
+@RequestMapping("/api/listings")
 public class ListingController {
 
     private final ListingService service;
-    private final JsonHelper jsonHelper;
+    private final AuthorizationService authorization;
+    private final SoftDeleteService softDeleteService;
 
     @Autowired
-    public ListingController(ListingService service, JsonHelper jsonHelper) {
+    public ListingController(ListingService service, AuthorizationService authorization, SoftDeleteService softDeleteService) {
         this.service = service;
-        this.jsonHelper = jsonHelper;
+        this.authorization = authorization;
+        this.softDeleteService = softDeleteService;
     }
 
-    public String create(CreateListingDto dto) {
-        return jsonHelper.toJson(service.create(dto));
+    @PostMapping
+    @PreAuthorize("isAuthenticated() and @authorization.isAccountWritable(authentication.name)")
+    public ListingDto create(@Valid @RequestBody CreateListingDto dto, Authentication authentication) {
+        dto.setSellerId(authorization.getCurrentUserId(authentication.getName()));
+        return service.create(dto);
     }
 
-    public String create(String json) {
-        CreateListingDto dto = jsonHelper.fromJson(json, CreateListingDto.class);
-        return jsonHelper.toJson(service.create(dto));
+    @GetMapping
+    @PreAuthorize("permitAll()")
+    public List<ListingDto> readAll(Authentication authentication) {
+        String viewer = authentication == null || !authentication.isAuthenticated()
+                ? null : authentication.getName();
+        return service.getAllListings(viewer);
     }
 
-    public String readAll() {
-        return jsonHelper.toJson(service.getAllListings());
+    @GetMapping("/{id}")
+    @PreAuthorize("@authorization.canReadListing(#p0, authentication.name)")
+    public ListingDto read(@PathVariable Long id, Authentication authentication) {
+        String viewer = authentication == null ? null : authentication.getName();
+        return service.getListing(id, viewer);
     }
 
-    public String read(Long id) {
-        return jsonHelper.toJson(service.getListing(id));
+    @PutMapping("/{id}/status")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MODERATOR') or (@authorization.isListingOwner(#p0, authentication.name) and @authorization.isAccountWritable(authentication.name))")
+    public ListingDto changeStatus(@PathVariable Long id,
+                                   @Valid @RequestBody ChangeListingStatusDto dto,
+                                   Authentication authentication) {
+        return service.changeStatus(id, dto, authentication.getName());
     }
 
-    public String update(Long id, UpdateListingDto dto) {
-        return jsonHelper.toJson(service.update(id, dto));
+    @GetMapping("/{id}/with-building")
+    @PreAuthorize("@authorization.canReadListing(#p0, authentication.name)")
+    public ListingDto readWithBuilding(@PathVariable Long id, Authentication authentication) {
+        String viewer = authentication == null || !authentication.isAuthenticated()
+                ? null : authentication.getName();
+        return service.getListingWithBuilding(id, viewer);
     }
 
-    public String update(Long id, String json) {
-        UpdateListingDto dto = jsonHelper.fromJson(json, UpdateListingDto.class);
-        return jsonHelper.toJson(service.update(id, dto));
+    @GetMapping("/by-price")
+    @PreAuthorize("permitAll()")
+    public List<ListingDto> readByPriceRange(@RequestParam BigDecimal min, @RequestParam BigDecimal max) {
+        return service.getListingsByPriceRange(min, max);
     }
 
-    public String changeStatus(Long id, ListingStatusType status, Long performedBy) {
-        return jsonHelper.toJson(service.changeStatus(id, status, performedBy));
+    @PutMapping("/{id}")
+    @PreAuthorize("@authorization.isListingOwner(#p0, authentication.name) and @authorization.isAccountWritable(authentication.name)")
+    public ListingDto update(@PathVariable Long id, @Valid @RequestBody UpdateListingDto dto) {
+        return service.update(id, dto);
     }
 
-    public String delete(Long id) {
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN') or @authorization.isListingOwner(#p0, authentication.name)")
+    public String delete(@PathVariable Long id) {
         service.deleteListing(id);
         return "Deleted id = " + id;
     }
 
-    public String readWithBuilding(Long id) {
-        return jsonHelper.toJson(service.getListingWithBuilding(id));
-    }
-
-    public String readByPriceRange(BigDecimal min, BigDecimal max) {
-        return jsonHelper.toJson(service.getListingsByPriceRange(min, max));
+    @PostMapping("/{id}/restore")
+    @PreAuthorize("hasRole('ADMIN') or (@authorization.isListingOwner(#p0, authentication.name) and @authorization.isAccountWritable(authentication.name))")
+    public void restore(@PathVariable Long id, Authentication authentication) {
+        softDeleteService.restoreListing(id, authentication.getName());
     }
 }

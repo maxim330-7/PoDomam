@@ -1,8 +1,6 @@
 package io.github.maxim.dto.mapper;
 
-import io.github.maxim.dto.CreateListingStatusHistoryDto;
 import io.github.maxim.dto.ListingStatusHistoryDto;
-import io.github.maxim.dto.UpdateListingStatusHistoryDto;
 import io.github.maxim.entity.ListingStatusHistory;
 import org.mapstruct.Mapper;
 
@@ -24,16 +22,4 @@ public interface ListingStatusHistoryMapper {
         return dto;
     }
 
-    default ListingStatusHistory toEntity(CreateListingStatusHistoryDto dto) {
-        if (dto == null) return null;
-        ListingStatusHistory history = new ListingStatusHistory();
-        history.setOldStatus(dto.getOldStatus());
-        history.setNewStatus(dto.getNewStatus());
-        history.setDescription(dto.getDescription());
-        return history;
-    }
-
-    default void updateEntityFromDto(UpdateListingStatusHistoryDto dto, ListingStatusHistory entity) {
-        if (dto.getDescription() != null) entity.setDescription(dto.getDescription());
-    }
 }
