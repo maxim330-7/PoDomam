@@ -1,6 +1,5 @@
 package io.github.maxim.util;
 
-
 import io.github.maxim.exception.ApiException;
 import org.springframework.http.HttpStatus;
 

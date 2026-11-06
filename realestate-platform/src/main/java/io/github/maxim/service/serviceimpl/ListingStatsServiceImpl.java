@@ -1,13 +1,13 @@
 package io.github.maxim.service.serviceimpl;
 
 import java.util.UUID;
+import io.github.maxim.repository.GenericDao;
 import io.github.maxim.exception.ApiException;
 import org.springframework.http.HttpStatus;
 
 import io.github.maxim.dto.PublicListingStatsDto;
 import io.github.maxim.entity.ListingStats;
 import io.github.maxim.repository.FavoriteRepository;
-import io.github.maxim.repository.ListingStatsRepository;
 import io.github.maxim.repository.DialogRepository;
 import io.github.maxim.dto.ListingStatsDto;
 import io.github.maxim.dto.mapper.ListingStatsMapper;
@@ -22,7 +22,7 @@ import java.util.List;
 
 @Service
 public class ListingStatsServiceImpl implements ListingStatsService {
-    private final ListingStatsRepository dao;
+    private final GenericDao<ListingStats, UUID> dao;
     private final ListingStatsMapper mapping;
     private final Logger logger;
     private final DialogRepository dialogRepository;
@@ -30,7 +30,7 @@ public class ListingStatsServiceImpl implements ListingStatsService {
     private final FavoriteRepository favoriteRepository;
 
     @Autowired
-    public ListingStatsServiceImpl(ListingStatsRepository dao,
+    public ListingStatsServiceImpl(GenericDao<ListingStats, UUID> dao,
                                    ListingStatsMapper mapping,
                                    Logger logger,
                                    DialogRepository dialogRepository,
@@ -47,11 +47,11 @@ public class ListingStatsServiceImpl implements ListingStatsService {
     @Override
     @Transactional(readOnly = true)
     public Object getStatsForViewer(UUID listingId, String email) {
-        ListingStats stats = dao.findById(listingId)
-                .orElseThrow(() -> {
+        ListingStats stats = dao.find(listingId);
+        if (stats == null) {
                     logger.warn("Stats not found: listingId={}", listingId);
-                    return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Статистика для объявления не найдена");
-                });
+                    throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Статистика для объявления не найдена");
+        }
 
         if (authorization.canReadListingStats(listingId, email)) {
             ListingStatsDto dto = mapping.toDto(stats);

@@ -1,11 +1,11 @@
 package io.github.maxim.service.serviceimpl;
 
 import java.util.UUID;
+import io.github.maxim.repository.GenericDao;
 import io.github.maxim.exception.ApiException;
 import org.springframework.http.HttpStatus;
 
 import io.github.maxim.repository.BlockedUserRepository;
-import io.github.maxim.repository.UserRepository;
 import io.github.maxim.dto.BlockedUserDto;
 import io.github.maxim.dto.mapper.BlockedUserMapper;
 import io.github.maxim.entity.BlockedUser;
@@ -23,15 +23,17 @@ import java.util.List;
 public class BlockedUserServiceImpl implements BlockedUserService {
     private final BlockedUserRepository dao;
     private final BlockedUserMapper mapping;
-    private final UserRepository userRepository;
+    private final GenericDao<BlockedUser, BlockedUser.BlockedUserId> blockDao;
+    private final GenericDao<User, UUID> userDao;
     private final Logger logger;
 
     @Autowired
-    public BlockedUserServiceImpl(BlockedUserRepository dao, BlockedUserMapper mapping,
-                                  UserRepository userRepository, Logger logger) {
+    public BlockedUserServiceImpl(BlockedUserRepository dao, GenericDao<BlockedUser, BlockedUser.BlockedUserId> blockDao,
+                                  GenericDao<User, UUID> userDao, BlockedUserMapper mapping, Logger logger) {
         this.dao = dao;
+        this.blockDao = blockDao;
+        this.userDao = userDao;
         this.mapping = mapping;
-        this.userRepository = userRepository;
         this.logger = logger;
     }
 
@@ -43,16 +45,16 @@ public class BlockedUserServiceImpl implements BlockedUserService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "BAD_REQUEST", "A user cannot block themselves");
         }
 
-        User blockedBy = userRepository.findById(blockedByUserId)
-                .orElseThrow(() -> {
+        User blockedBy = userDao.find(blockedByUserId);
+        if (blockedBy == null) {
                     logger.warn("User not found for blocking (initiator): userId={}", blockedByUserId);
-                    return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "User not found");
-                });
-        User blocked = userRepository.findById(blockedUserId)
-                .orElseThrow(() -> {
+                    throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "User not found");
+        }
+        User blocked = userDao.find(blockedUserId);
+        if (blocked == null) {
                     logger.warn("User not found for blocking (target): userId={}", blockedUserId);
-                    return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "User not found");
-                });
+                    throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "User not found");
+        }
 
         BlockedUser entity = new BlockedUser();
         entity.setId(new BlockedUser.BlockedUserId(blockedByUserId, blockedUserId));
@@ -60,7 +62,7 @@ public class BlockedUserServiceImpl implements BlockedUserService {
         entity.setBlocked(blocked);
         entity.setBlockingAt(LocalDateTime.now());
 
-        BlockedUser saved = dao.save(entity);
+        BlockedUser saved = blockDao.save(entity);
         logger.info("User blocked: blockedBy={}, blockedUser={}",
                 blockedByUserId, blockedUserId);
         return mapping.toDto(saved);
@@ -83,7 +85,7 @@ public class BlockedUserServiceImpl implements BlockedUserService {
     @Override
     @Transactional
     public List<BlockedUserDto> getAllBlocks() {
-        List<BlockedUserDto> blocks = dao.findAll().stream().map(mapping::toDto).toList();
+        List<BlockedUserDto> blocks = blockDao.findAll().stream().map(mapping::toDto).toList();
         logger.debug("Fetched {} blocks (all)", blocks.size());
         return blocks;
     }

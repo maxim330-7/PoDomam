@@ -1,6 +1,5 @@
 package io.github.maxim.dto;
 
-
 import java.util.List;
 import java.util.function.Function;
 
@@ -25,7 +24,7 @@ public class PageResponse<T> {
     public long getTotalElements() { return totalElements; }
     public int getTotalPages() { return totalPages; }
 
-    public <R> PageResponse<R> map(Function<? super T, ? extends R> mapper) {
+    public <R> PageResponse<? extends R> map(Function<? super T, ? extends R> mapper) {
         return new PageResponse<>(content.stream().map(mapper).toList(), page, size, totalElements);
     }
 }

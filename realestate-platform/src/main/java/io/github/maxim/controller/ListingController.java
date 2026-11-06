@@ -98,8 +98,8 @@ public class ListingController {
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN') or @authorization.isListingOwner(#p0, authentication.name)")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable UUID id) {
-        service.deleteListing(id);
+    public void delete(@PathVariable UUID id, Authentication authentication) {
+        service.deleteListing(id, authorization.getCurrentUserId(authentication.getName()));
     }
 
 }

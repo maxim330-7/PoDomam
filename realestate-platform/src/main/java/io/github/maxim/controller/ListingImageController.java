@@ -47,7 +47,7 @@ public class ListingImageController {
     }
 
     @GetMapping("/listings/{listingId}")
-    @PreAuthorize("@authorization.canReadPublicListing(#p0, authentication.name)")
+    @PreAuthorize("@authorization.canReadListing(#p0, authentication.name)")
     public List<ListingImageDto> readByListing(@PathVariable UUID listingId) {
         return service.getImagesByListing(listingId);
     }

@@ -33,7 +33,8 @@ import java.util.UUID;
         "io.github.maxim.controller",
         "io.github.maxim.exception",
         "io.github.maxim.util",
-        "io.github.maxim.security"
+        "io.github.maxim.security",
+        "io.github.maxim.converter"
 })
 @EnableTransactionManagement
 @PropertySource(value = "classpath:application.properties", encoding = "UTF-8")

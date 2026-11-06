@@ -1,11 +1,11 @@
 package io.github.maxim.service.serviceimpl;
 
 import java.util.UUID;
+import io.github.maxim.repository.GenericDao;
 import io.github.maxim.exception.ApiException;
 import org.springframework.http.HttpStatus;
 
 import io.github.maxim.repository.ListingImageRepository;
-import io.github.maxim.repository.ListingRepository;
 import io.github.maxim.dto.CreateListingImageDto;
 import io.github.maxim.dto.ListingImageDto;
 import io.github.maxim.dto.UpdateListingImageDto;
@@ -25,18 +25,21 @@ import java.util.Objects;
 public class ListingImageServiceImpl implements ListingImageService {
 
     private final ListingImageRepository dao;
+    private final GenericDao<ListingImage, UUID> imageDao;
+    private final GenericDao<Listing, UUID> listingDao;
     private final ListingImageMapper mapping;
-    private final ListingRepository listingRepository;
     private final Logger logger;
 
     @Autowired
     public ListingImageServiceImpl(ListingImageRepository dao,
+                                   GenericDao<ListingImage, UUID> imageDao,
+                                   GenericDao<Listing, UUID> listingDao,
                                    ListingImageMapper mapping,
-                                   ListingRepository listingRepository,
                                    Logger logger) {
         this.dao = dao;
+        this.imageDao = imageDao;
+        this.listingDao = listingDao;
         this.mapping = mapping;
-        this.listingRepository = listingRepository;
         this.logger = logger;
     }
 
@@ -51,15 +54,15 @@ public class ListingImageServiceImpl implements ListingImageService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "BAD_REQUEST", 
                     "sortOrder " + dto.getSortOrder() + " already used for listing " + dto.getListingId());
         }
-        Listing listing = listingRepository.findById(dto.getListingId())
-                .orElseThrow(() -> {
+        Listing listing = listingDao.find(dto.getListingId());
+        if (listing == null) {
                     logger.warn("Listing not found for image creation: listingId={}", dto.getListingId());
-                    return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Listing not found");
-                });
+                    throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Listing not found");
+        }
 
         ListingImage entity = mapping.toEntity(dto);
         entity.setListing(listing);
-        ListingImage saved = dao.save(entity);
+        ListingImage saved = imageDao.save(entity);
         logger.info("Image created: imageId={}, listingId={}, sortOrder={}",
                 saved.getImageId(), listing.getListingId(), saved.getSortOrder());
         return mapping.toDto(saved);
@@ -68,12 +71,12 @@ public class ListingImageServiceImpl implements ListingImageService {
     @Override
     @Transactional
     public ListingImageDto getImage(UUID id) {
-        return dao.findById(id)
-                .map(mapping::toDto)
-                .orElseThrow(() -> {
+        ListingImage image = imageDao.find(id);
+        if (image == null) {
                     logger.warn("Image not found: id={}", id);
-                    return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Image not found: id=" + id);
-                });
+                    throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Image not found: id=" + id);
+        }
+        return mapping.toDto(image);
     }
 
     @Override
@@ -87,11 +90,11 @@ public class ListingImageServiceImpl implements ListingImageService {
     @Override
     @Transactional
     public ListingImageDto update(UUID id, UpdateListingImageDto dto) {
-        ListingImage existing = dao.findById(id)
-                .orElseThrow(() -> {
+        ListingImage existing = imageDao.find(id);
+        if (existing == null) {
                     logger.warn("Image not found for update: id={}", id);
-                    return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Image not found: id=" + id);
-                });
+                    throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Image not found: id=" + id);
+        }
 
         if (dto.getSortOrder() != null
                 && !Objects.equals(dto.getSortOrder(), existing.getSortOrder())
@@ -103,7 +106,7 @@ public class ListingImageServiceImpl implements ListingImageService {
         }
 
         mapping.updateEntityFromDto(dto, existing);
-        ListingImageDto result = mapping.toDto(dao.save(existing));
+        ListingImageDto result = mapping.toDto(imageDao.update(existing));
         logger.info("Image updated: id={}", id);
         return result;
     }
@@ -111,11 +114,12 @@ public class ListingImageServiceImpl implements ListingImageService {
     @Override
     @Transactional
     public void deleteImage(UUID id) {
-        if (dao.findById(id).isEmpty()) {
+        ListingImage image = imageDao.find(id);
+        if (image == null) {
             logger.warn("Image not found for deletion: id={}", id);
             throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Image not found: id=" + id);
         }
-        dao.deleteById(id);
+        imageDao.delete(id);
         logger.info("Image deleted: id={}", id);
     }
 
@@ -137,6 +141,7 @@ public class ListingImageServiceImpl implements ListingImageService {
     private boolean isSortOrderTaken(UUID listingId, Integer sortOrder, UUID excludeImageId) {
         return dao.findByListingId(listingId).stream()
                 .anyMatch(img -> Objects.equals(img.getSortOrder(), sortOrder)
-                        && !Objects.equals(img.getImageId(), excludeImageId));
+                        && (excludeImageId == null
+                        || !Objects.equals(img.getImageId(), excludeImageId)));
     }
 }

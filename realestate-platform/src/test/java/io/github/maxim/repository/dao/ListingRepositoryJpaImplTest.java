@@ -1,7 +1,8 @@
 package io.github.maxim.repository.dao;
 
+import io.github.maxim.repository.GenericDao;
 import io.github.maxim.config.TestJpaConfig;
-import io.github.maxim.repository.ListingRepository;
+import io.github.maxim.controller.IntegrationTestContextInitializer;
 import io.github.maxim.entity.Building;
 import io.github.maxim.entity.Listing;
 import io.github.maxim.entity.User;
@@ -12,127 +13,196 @@ import io.github.maxim.enums.PropertyType;
 import io.github.maxim.enums.RenovationType;
 import io.github.maxim.enums.RoleType;
 import io.github.maxim.enums.WallMaterialType;
+import io.github.maxim.repository.ListingRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
+import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@SpringJUnitConfig(TestJpaConfig.class)
+@ExtendWith(SpringExtension.class)
+@ContextConfiguration(classes = TestJpaConfig.class, initializers = IntegrationTestContextInitializer.class)
+@TestPropertySource(properties = "encryption.key=unit-test-key-16")
 @Transactional
 class ListingRepositoryJpaImplTest {
+    @Autowired private ListingRepository listingRepository;
+    @Autowired private GenericDao<Listing, UUID> listingDao;
+    @Autowired private GenericDao<User, UUID> userDao;
+    @Autowired private GenericDao<Building, UUID> buildingDao;
+    @PersistenceContext private EntityManager entityManager;
 
-    @Autowired ListingRepository listingRepository;
-    @Autowired UserRepositoryJpaImpl userRepository;
-    @Autowired BuildingRepositoryJpaImpl buildingRepository;
+    @Test
+    void search_shouldReturnPublicListingsInPriceRange_whenOnlyPublicIsTrue() {
+        // Arrange
+        User seller = user("public-search-seller");
+        Building building = building();
+        listingDao.save(listing("active-in-range", "150000", ListingStatusType.ACTIVE, seller, building));
+        listingDao.save(listing("draft-in-range", "160000", ListingStatusType.DRAFT, seller, building));
+        listingDao.save(listing("active-out-of-range", "350000", ListingStatusType.ACTIVE, seller, building));
+        entityManager.flush();
 
-    @PersistenceContext EntityManager em;
+        // Act
+        List<Listing> result = listingRepository.search(
+                new BigDecimal("100000"), new BigDecimal("200000"), true, 0, 10);
 
-    private Listing buildListing(String title, BigDecimal price, User seller, Building building) {
-        Listing l = new Listing();
-        l.setTitle(title);
-        l.setPrice(price);
-        l.setSeller(seller);
-        l.setBuilding(building);
-        l.setIsPrimaryMarket(false);
-        l.setIsRent(false);
-        l.setRenovation(RenovationType.NONE);
-        l.setPropertyType(PropertyType.APARTMENT);
-        l.setStatus(ListingStatusType.DRAFT);
-        l.setCreatedAt(LocalDateTime.now());
-        return l;
-    }
-
-    private User newUser(String login) {
-        User u = new User();
-        u.setLogin(login);
-        u.setEmail(login + "@t.com");
-        u.setLastName("L");
-        u.setPasswordHash("h");
-        u.setCreatedAt(LocalDateTime.now());
-        u.setRole(RoleType.USER);
-        return userRepository.save(u);
-    }
-
-    private Building newBuilding() {
-        Building b = new Building();
-        b.setWallMaterial(WallMaterialType.BRICK);
-        b.setFloorsTotal(9);
-        b.setCountry("RU");
-        b.setRegion("R");
-        b.setLocality("L");
-        b.setStreet("S");
-        b.setHouseNumber("1");
-        b.setElevator(ElevatorType.NONE);
-        b.setParking(ParkingType.NONE);
-        b.setCreatedAt(LocalDateTime.now());
-        return buildingRepository.save(b);
+        // Assert
+        assertEquals(List.of("active-in-range"), result.stream().map(Listing::getTitle).toList());
     }
 
     @Test
-    void findByPriceBetween_criteria() {
-        User seller = newUser("s1");
-        Building b = newBuilding();
-        listingRepository.save(buildListing("a", new BigDecimal("100"), seller, b));
-        listingRepository.save(buildListing("b", new BigDecimal("500"), seller, b));
-        listingRepository.save(buildListing("c", new BigDecimal("1000"), seller, b));
+    void search_shouldIncludeNonPublicMatches_whenOnlyPublicIsFalse() {
+        // Arrange
+        User seller = user("staff-search-seller");
+        Building building = building();
+        listingDao.save(listing("active-match", "120000", ListingStatusType.ACTIVE, seller, building));
+        listingDao.save(listing("draft-match", "140000", ListingStatusType.DRAFT, seller, building));
+        entityManager.flush();
 
-        List<Listing> result = listingRepository.findByPriceBetween(
-                new BigDecimal("200"), new BigDecimal("900"));
+        // Act
+        List<Listing> result = listingRepository.search(
+                new BigDecimal("100000"), new BigDecimal("200000"), false, 0, 10);
 
-        assertEquals(1, result.size());
-        assertEquals("b", result.get(0).getTitle());
+        // Assert
+        assertEquals(2, result.size());
     }
 
     @Test
-    void findByIdWithBuilding_criteriaFetch() {
-        User seller = newUser("s2");
-        Building b = newBuilding();
-        Listing saved = listingRepository.save(buildListing("x", new BigDecimal("10"), seller, b));
+    void countSearch_shouldCountOnlyPublicMatches_whenOnlyPublicIsTrue() {
+        // Arrange
+        User seller = user("public-count-seller");
+        Building building = building();
+        listingDao.save(listing("count-active", "150000", ListingStatusType.ACTIVE, seller, building));
+        listingDao.save(listing("count-draft", "160000", ListingStatusType.DRAFT, seller, building));
+        entityManager.flush();
 
-        em.flush();
-        em.clear();
+        // Act
+        long result = listingRepository.countSearch(
+                new BigDecimal("100000"), new BigDecimal("200000"), true);
 
-        Optional<Listing> found = listingRepository.findByIdWithBuilding(saved.getListingId());
-        assertTrue(found.isPresent());
-
-        assertEquals("S", found.get().getBuilding().getStreet());
+        // Assert
+        assertEquals(1L, result);
     }
 
     @Test
-    void findByIdWithBuildingJpql() {
-        User seller = newUser("s3");
-        Building b = newBuilding();
-        Listing saved = listingRepository.save(buildListing("y", new BigDecimal("20"), seller, b));
+    void findBySellerId_shouldReturnRequestedSellerListings_whenSellerHasListings() {
+        // Arrange
+        User seller = user("owner-listings-seller");
+        User otherSeller = user("other-listings-seller");
+        Building building = building();
+        listingDao.save(listing("owner-listing", "250000", ListingStatusType.DRAFT, seller, building));
+        listingDao.save(listing("other-listing", "250000", ListingStatusType.ACTIVE, otherSeller, building));
+        entityManager.flush();
 
-        em.flush();
-        em.clear();
+        // Act
+        List<Listing> result = listingRepository.findBySellerId(seller.getUserId(), 0, 10);
 
-        Optional<Listing> found = listingRepository.findByIdWithBuildingJpql(saved.getListingId());
-        assertTrue(found.isPresent());
-        assertEquals("S", found.get().getBuilding().getStreet());
+        // Assert
+        assertEquals(List.of("owner-listing"), result.stream().map(Listing::getTitle).toList());
     }
 
     @Test
-    void findByIdWithBuildingGraph() {
-        User seller = newUser("s4");
-        Building b = newBuilding();
-        Listing saved = listingRepository.save(buildListing("z", new BigDecimal("30"), seller, b));
+    void countBySellerId_shouldCountListingsForSeller_whenListingsExist() {
+        // Arrange
+        User seller = user("owner-count-seller");
+        Building building = building();
+        listingDao.save(listing("owner-count-one", "100000", ListingStatusType.DRAFT, seller, building));
+        listingDao.save(listing("owner-count-two", "200000", ListingStatusType.HIDDEN, seller, building));
+        entityManager.flush();
 
-        em.flush();
-        em.clear();
+        // Act
+        long result = listingRepository.countBySellerId(seller.getUserId());
 
-        Optional<Listing> found = listingRepository.findByIdWithBuildingGraph(saved.getListingId());
-        assertTrue(found.isPresent());
-        assertEquals("S", found.get().getBuilding().getStreet());
+        // Assert
+        assertEquals(2L, result);
     }
+
+    @Test
+    void hideActiveBySeller_shouldHideOnlyActiveListings_whenSellerIsBlocked() {
+        // Arrange
+        User seller = user("hide-active-seller");
+        Building building = building();
+        Listing active = listing("active-to-hide", "100000", ListingStatusType.ACTIVE, seller, building);
+        listingDao.save(active);
+        listingDao.save(listing("draft-to-keep", "200000", ListingStatusType.DRAFT, seller, building));
+        entityManager.flush();
+
+        // Act
+        int updatedRows = listingRepository.hideActiveBySeller(seller.getUserId());
+
+        // Assert
+        entityManager.clear();
+        assertEquals(new HideOutcome(1, ListingStatusType.HIDDEN),
+                new HideOutcome(updatedRows, listingDao.find(active.getListingId()).getStatus()));
+    }
+
+    @Test
+    void findByIdWithBuilding_shouldReturnListingWithBuilding_whenListingExists() {
+        // Arrange
+        User seller = user("fetch-building-seller");
+        Building building = building();
+        Listing saved = listingDao.save(listing("building-fetch", "175000", ListingStatusType.DRAFT, seller, building));
+        entityManager.flush();
+        entityManager.clear();
+
+        // Act
+        Listing result = listingRepository.findByIdWithBuilding(saved.getListingId()).orElseThrow();
+
+        // Assert
+        assertEquals("Тверская", result.getBuilding().getStreet());
+    }
+
+    private User user(String login) {
+        User user = new User();
+        user.setLogin(login);
+        user.setEmail(login + "@example.com");
+        user.setLastName("Смирнов");
+        user.setPasswordHash("encoded-password");
+        user.setCreatedAt(LocalDateTime.now());
+        user.setRole(RoleType.USER);
+        user.setBlocked(false);
+        return userDao.save(user);
+    }
+
+    private Building building() {
+        Building building = new Building();
+        building.setWallMaterial(WallMaterialType.BRICK);
+        building.setFloorsTotal(9);
+        building.setCountry("Россия");
+        building.setRegion("Московская область");
+        building.setLocality("Москва");
+        building.setStreet("Тверская");
+        building.setHouseNumber("12");
+        building.setElevator(ElevatorType.NONE);
+        building.setParking(ParkingType.NONE);
+        building.setCreatedAt(LocalDateTime.now());
+        return buildingDao.save(building);
+    }
+
+    private static Listing listing(String title, String price, ListingStatusType status, User seller, Building building) {
+        Listing listing = new Listing();
+        listing.setTitle(title);
+        listing.setPrice(new BigDecimal(price));
+        listing.setSeller(seller);
+        listing.setBuilding(building);
+        listing.setIsPrimaryMarket(false);
+        listing.setIsRent(false);
+        listing.setRenovation(RenovationType.NONE);
+        listing.setPropertyType(PropertyType.APARTMENT);
+        listing.setStatus(status);
+        listing.setCreatedAt(LocalDateTime.now());
+        return listing;
+    }
+
+    private record HideOutcome(int updatedRows, ListingStatusType status) { }
 }

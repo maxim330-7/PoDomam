@@ -2,45 +2,17 @@ package io.github.maxim.repository.dao;
 
 import java.util.UUID;
 
-import io.github.maxim.AbstractDao;
 import io.github.maxim.repository.ListingStatsRepository;
 import io.github.maxim.entity.ListingStats;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
 import java.util.Collection;
-import java.util.List;
-import java.util.Optional;
 
 @Repository
-public class ListingStatsRepositoryJpaImpl extends AbstractDao<ListingStats, UUID>  implements ListingStatsRepository {
+public class ListingStatsRepositoryJpaImpl extends AbstractDao<ListingStats, UUID> implements ListingStatsRepository {
 
-    public ListingStatsRepositoryJpaImpl() {
-        super(ListingStats.class);
-    }
-
-    @Override
-    public ListingStats save(ListingStats entity) {
-        if (entity.getListingId() == null) {
-            return super.save(entity);
-        }
-        return super.update(entity);
-    }
-
-    @Override
-    public Optional<ListingStats> findById(UUID listingId) {
-        return Optional.ofNullable(find(listingId));
-    }
-
-    @Override
-    public List<ListingStats> findAll() {
-        return super.findAll();
-    }
-
-    @Override
-    public void deleteById(UUID listingId) {
-        super.delete(listingId);
-    }
+    public ListingStatsRepositoryJpaImpl() { super(ListingStats.class); }
 
     @Override
     public void incrementViews(UUID listingId) {

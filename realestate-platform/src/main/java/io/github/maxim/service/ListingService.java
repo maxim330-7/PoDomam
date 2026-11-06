@@ -8,7 +8,6 @@ import io.github.maxim.dto.ListingDto;
 import io.github.maxim.dto.UpdateListingDto;
 
 import java.math.BigDecimal;
-import java.util.List;
 import io.github.maxim.dto.PageResponse;
 
 public interface ListingService {
@@ -17,7 +16,6 @@ public interface ListingService {
     PageResponse<ListingDto> getAllListings(String viewerEmail, BigDecimal minPrice, BigDecimal maxPrice, int page, int size);
     PageResponse<ListingDto> getListingsByOwner(UUID ownerId, int page, int size);
     ListingDto update(UUID id, UpdateListingDto dto);
-    void deleteListing(UUID id);
+    void deleteListing(UUID id, UUID deletedById);
     ListingDto changeStatus(UUID id, ChangeListingStatusDto dto, String actorEmail);
-    List<ListingDto> getListingsByPriceRange(BigDecimal min, BigDecimal max);
 }

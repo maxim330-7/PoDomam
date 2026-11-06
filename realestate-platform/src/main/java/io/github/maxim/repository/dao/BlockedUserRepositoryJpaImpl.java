@@ -2,7 +2,6 @@ package io.github.maxim.repository.dao;
 
 import java.util.UUID;
 
-import io.github.maxim.AbstractDao;
 import io.github.maxim.repository.BlockedUserRepository;
 import io.github.maxim.entity.BlockedUser;
 import org.springframework.stereotype.Repository;
@@ -11,18 +10,10 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public class BlockedUserRepositoryJpaImpl
-        extends AbstractDao<BlockedUser, BlockedUser.BlockedUserId>
+public class BlockedUserRepositoryJpaImpl extends AbstractDao<BlockedUser, BlockedUser.BlockedUserId>
         implements BlockedUserRepository {
 
-    public BlockedUserRepositoryJpaImpl() {
-        super(BlockedUser.class);
-    }
-
-    @Override
-    public BlockedUser save(BlockedUser entity) {
-        return entityManager.merge(entity);
-    }
+    public BlockedUserRepositoryJpaImpl() { super(BlockedUser.class); }
 
     @Override
     public Optional<BlockedUser> findByBlockedByUserIdAndBlockedUserId(UUID blockedByUserId, UUID blockedUserId) {
@@ -36,11 +27,6 @@ public class BlockedUserRepositoryJpaImpl
                 .setParameter("blockedUserId", blockedUserId)
                 .getResultStream()
                 .findFirst();
-    }
-
-    @Override
-    public List<BlockedUser> findAll() {
-        return super.findAll();
     }
 
     @Override

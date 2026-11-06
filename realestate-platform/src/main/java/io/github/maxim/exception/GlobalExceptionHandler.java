@@ -12,6 +12,7 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
@@ -87,6 +88,13 @@ public class GlobalExceptionHandler {
                                                           HttpServletRequest request) {
         return build(HttpStatus.BAD_REQUEST, "BAD_REQUEST",
                 "Malformed JSON request", request, Collections.emptyList());
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ErrorResponse> handleTypeMismatch(
+            MethodArgumentTypeMismatchException ex, HttpServletRequest request) {
+        String msg = "Invalid value for parameter '" + ex.getName() + "': " + ex.getValue();
+        return build(HttpStatus.BAD_REQUEST, "BAD_REQUEST", msg, request, List.of(msg));
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)

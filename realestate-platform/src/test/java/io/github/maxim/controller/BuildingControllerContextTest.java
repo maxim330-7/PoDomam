@@ -1,97 +1,184 @@
 package io.github.maxim.controller;
 
-import io.github.maxim.config.TestJpaConfig;
-import io.github.maxim.config.WebConfig;
+import io.github.maxim.entity.Building;
 import io.github.maxim.entity.User;
 import io.github.maxim.enums.RoleType;
-import io.github.maxim.repository.UserRepository;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
-import org.springframework.test.context.web.WebAppConfiguration;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers;
-import org.springframework.web.context.WebApplicationContext;
-import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.support.TransactionTemplate;
 
-import java.time.LocalDateTime;
 import java.util.UUID;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@ExtendWith(SpringExtension.class)
-@ContextConfiguration(classes = {WebConfig.class, TestJpaConfig.class})
-@WebAppConfiguration
-class BuildingControllerContextTest {
+class BuildingControllerContextTest extends AbstractControllerIntegrationTest {
 
-    @Autowired
-    private WebApplicationContext webApplicationContext;
-    @Autowired private UserRepository userRepository;
-    @Autowired private PlatformTransactionManager transactionManager;
+    @Test
+    void create_shouldReturnCreatedBuilding_whenActorIsAuthenticatedAndBodyIsValid() throws Exception {
+        // Arrange
+        User actor = persistUser(RoleType.USER);
 
-    private MockMvc mockMvc;
-    private String userEmail;
+        // Act
+        var result = mockMvc.perform(asUser(post("/api/buildings")
+                .contentType(MediaType.APPLICATION_JSON).content(validBuildingBody()), actor));
 
-    @BeforeEach
-    void setUp() {
-        this.mockMvc = MockMvcBuilders.webAppContextSetup(this.webApplicationContext)
-                .apply(SecurityMockMvcConfigurers.springSecurity()).build();
-        new TransactionTemplate(transactionManager).execute(status -> {
-            User user = new User();
-            user.setLogin("building_" + UUID.randomUUID());
-            user.setEmail(user.getLogin() + "@test.com");
-            user.setLastName("Test");
-            user.setPasswordHash("hash");
-            user.setCreatedAt(LocalDateTime.now());
-            user.setRole(RoleType.USER);
-            userEmail = userRepository.save(user).getEmail();
-            return null;
-        });
+        // Assert
+        result.andExpect(status().isCreated())
+                .andExpect(jsonPath("$.street").value("Тверская"));
     }
 
     @Test
-    void create_ShouldReturnCreatedBuilding() throws Exception {
-        String json = """
-                {
-                    "wallMaterial": "BRICK",
-                    "floorsTotal": 9,
-                    "yearBuilt": 2000,
-                    "country": "Россия",
-                    "region": "Московская область",
-                    "locality": "Москва",
-                    "street": "Тверская",
-                    "houseNumber": "12",
-                    "elevator": "PASSENGER",
-                    "parking": "GROUND"
-                }
-                """;
+    void create_shouldReturnUnauthorized_whenActorIsAnonymous() throws Exception {
+        // Arrange
+        // Act
+        var result = mockMvc.perform(post("/api/buildings")
+                .contentType(MediaType.APPLICATION_JSON).content(validBuildingBody()));
 
-        mockMvc.perform(post("/api/buildings")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(json)
-                        .with(user(userEmail).roles("USER")))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.street").value("Тверская"))
-                .andExpect(jsonPath("$.floorsTotal").value(9));
+        // Assert
+        result.andExpect(status().isUnauthorized());
     }
 
     @Test
-    void readAll_ShouldReturnJsonArrayWithStatus200() throws Exception {
-        mockMvc.perform(get("/api/buildings")
-                        .accept(MediaType.APPLICATION_JSON))
-                .andExpect(status().isOk())
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
+    void create_shouldReturnUnprocessableEntity_whenRequiredFieldsAreMissing() throws Exception {
+        // Arrange
+        User actor = persistUser(RoleType.USER);
+        String invalidBody = "{\"street\":\"Тверская\"}";
+
+        // Act
+        var result = mockMvc.perform(asUser(post("/api/buildings")
+                .contentType(MediaType.APPLICATION_JSON).content(invalidBody), actor));
+
+        // Assert
+        result.andExpect(status().isUnprocessableEntity());
+    }
+
+    @Test
+    void getAll_shouldReturnBuildingArrayWithoutAuthentication() throws Exception {
+        // Arrange
+        persistBuilding();
+
+        // Act
+        var result = mockMvc.perform(get("/api/buildings"));
+
+        // Assert
+        result.andExpect(status().isOk())
                 .andExpect(jsonPath("$").isArray());
+    }
+
+    @Test
+    void read_shouldReturnBuilding_whenIdExists() throws Exception {
+        // Arrange
+        Building building = persistBuilding();
+
+        // Act
+        var result = mockMvc.perform(get("/api/buildings/{id}", building.getBuildingId()));
+
+        // Assert
+        result.andExpect(status().isOk())
+                .andExpect(jsonPath("$.street").value("Тверская"));
+    }
+
+    @Test
+    void read_shouldReturnNotFound_whenIdDoesNotExist() throws Exception {
+        // Arrange
+        UUID absentId = UUID.fromString("00000000-0000-0000-0000-000000000201");
+
+        // Act
+        var result = mockMvc.perform(get("/api/buildings/{id}", absentId));
+
+        // Assert
+        result.andExpect(status().isNotFound());
+    }
+
+    @Test
+    void update_shouldChangeBuilding_whenActorIsAdmin() throws Exception {
+        // Arrange
+        User admin = persistUser(RoleType.ADMIN);
+        Building building = persistBuilding();
+
+        // Act
+        var result = mockMvc.perform(asUser(put("/api/buildings/{id}", building.getBuildingId())
+                .contentType(MediaType.APPLICATION_JSON).content(validBuildingBody()), admin));
+
+        // Assert
+        result.andExpect(status().isOk())
+                .andExpect(jsonPath("$.street").value("Тверская"));
+    }
+
+    @Test
+    void update_shouldReturnForbidden_whenActorIsRegularUser() throws Exception {
+        // Arrange
+        User actor = persistUser(RoleType.USER);
+        Building building = persistBuilding();
+
+        // Act
+        var result = mockMvc.perform(asUser(put("/api/buildings/{id}", building.getBuildingId())
+                .contentType(MediaType.APPLICATION_JSON).content(validBuildingBody()), actor));
+
+        // Assert
+        result.andExpect(status().isForbidden());
+    }
+
+    @Test
+    void update_shouldReturnNotFound_whenBuildingDoesNotExist() throws Exception {
+        // Arrange
+        User admin = persistUser(RoleType.ADMIN);
+        UUID absentId = UUID.fromString("00000000-0000-0000-0000-000000000202");
+
+        // Act
+        var result = mockMvc.perform(asUser(put("/api/buildings/{id}", absentId)
+                .contentType(MediaType.APPLICATION_JSON).content(validBuildingBody()), admin));
+
+        // Assert
+        result.andExpect(status().isNotFound());
+    }
+
+    @Test
+    void delete_shouldReturnNoContent_whenActorIsAdmin() throws Exception {
+        // Arrange
+        User admin = persistUser(RoleType.ADMIN);
+        Building building = persistBuilding();
+
+        // Act
+        var result = mockMvc.perform(asUser(delete("/api/buildings/{id}", building.getBuildingId()), admin));
+
+        // Assert
+        result.andExpect(status().isNoContent());
+    }
+
+    @Test
+    void delete_shouldReturnForbidden_whenActorIsNotAdmin() throws Exception {
+        // Arrange
+        User actor = persistUser(RoleType.USER);
+        Building building = persistBuilding();
+
+        // Act
+        var result = mockMvc.perform(asUser(delete("/api/buildings/{id}", building.getBuildingId()), actor));
+
+        // Assert
+        result.andExpect(status().isForbidden());
+    }
+
+    @Test
+    void delete_shouldReturnNotFound_whenAdminTargetsMissingBuilding() throws Exception {
+        // Arrange
+        User admin = persistUser(RoleType.ADMIN);
+        UUID absentId = UUID.fromString("00000000-0000-0000-0000-000000000203");
+
+        // Act
+        var result = mockMvc.perform(asUser(delete("/api/buildings/{id}", absentId), admin));
+
+        // Assert
+        result.andExpect(status().isNotFound());
+    }
+
+    private static String validBuildingBody() {
+        return """
+                {"wallMaterial":"BRICK","floorsTotal":9,"country":"Россия","region":"Московская область","locality":"Москва","street":"Тверская","houseNumber":"12","elevator":"NONE","parking":"NONE"}
+                """;
     }
 }

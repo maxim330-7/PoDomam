@@ -1,6 +1,8 @@
 package io.github.maxim.service.serviceimpl;
 
 import java.util.UUID;
+import io.github.maxim.repository.GenericDao;
+import io.github.maxim.entity.ListingStatusHistory;
 import io.github.maxim.exception.ApiException;
 import org.springframework.http.HttpStatus;
 
@@ -17,12 +19,15 @@ import java.util.List;
 @Service
 public class ListingStatusHistoryServiceImpl implements ListingStatusHistoryService {
 
-    private final ListingStatusHistoryRepository dao;
+    private final ListingStatusHistoryRepository repository;
+    private final GenericDao<ListingStatusHistory, UUID> dao;
     private final ListingStatusHistoryMapper mapping;
 
     @Autowired
-    public ListingStatusHistoryServiceImpl(ListingStatusHistoryRepository dao,
+    public ListingStatusHistoryServiceImpl(ListingStatusHistoryRepository repository,
+                                           GenericDao<ListingStatusHistory, UUID> dao,
                                            ListingStatusHistoryMapper mapping) {
+        this.repository = repository;
         this.dao = dao;
         this.mapping = mapping;
     }
@@ -30,9 +35,11 @@ public class ListingStatusHistoryServiceImpl implements ListingStatusHistoryServ
     @Override
     @Transactional(readOnly = true)
     public ListingStatusHistoryDto getEntry(UUID id) {
-        return dao.findById(id)
-                .map(mapping::toDto)
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Entry not found: id=" + id));
+        ListingStatusHistory entry = dao.find(id);
+        if (entry == null) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Entry not found: id=" + id);
+        }
+        return mapping.toDto(entry);
     }
 
     @Override
@@ -44,6 +51,6 @@ public class ListingStatusHistoryServiceImpl implements ListingStatusHistoryServ
     @Override
     @Transactional(readOnly = true)
     public List<ListingStatusHistoryDto> getByListing(UUID listingId) {
-        return dao.findByListingId(listingId).stream().map(mapping::toDto).toList();
+        return repository.findByListingId(listingId).stream().map(mapping::toDto).toList();
     }
 }

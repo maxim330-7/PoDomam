@@ -25,12 +25,14 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
+import io.github.maxim.repository.GenericDao;
 import io.github.maxim.dto.PageResponse;
 import io.github.maxim.util.Pagination;
 
 @Service
 public class UserServiceImpl implements UserService {
-    private final UserRepository dao;
+    private final GenericDao<User, UUID> userDao;
+    private final UserRepository userRepository;
     private final UserMapper userMapping;
     private final PasswordEncoder passwordEncoder;
     private final Logger logger;
@@ -38,13 +40,15 @@ public class UserServiceImpl implements UserService {
     private final ListingRepository listingRepository;
 
     @Autowired
-    public UserServiceImpl(UserRepository dao,
+    public UserServiceImpl(UserRepository userRepository,
+                           GenericDao<User, UUID> userDao,
                            UserMapper userMapping,
                            PasswordEncoder passwordEncoder,
                            Logger logger,
                            UserModerationLogService moderationLogService,
                            ListingRepository listingRepository) {
-        this.dao = dao;
+        this.userRepository = userRepository;
+        this.userDao = userDao;
         this.userMapping = userMapping;
         this.passwordEncoder = passwordEncoder;
         this.logger = logger;
@@ -61,13 +65,16 @@ public class UserServiceImpl implements UserService {
         entity.setRole(RoleType.USER);
         entity.setBlocked(false);
 
-        if (dto.getLogin() == null) {
-            entity.setLogin("user" + UUID.randomUUID());
-        } else {
-            entity.setLogin(dto.getLogin());
+        String login = dto.getLogin();
+        if (login == null || login.isBlank()) {
+            login = "user_" + UUID.randomUUID().toString().substring(0, 8);
+        } else if (userRepository.existsByLogin(login)) {
+            throw new ApiException(HttpStatus.CONFLICT, "LOGIN_TAKEN",
+                    "Логин уже занят: " + login);
         }
+        entity.setLogin(login);
 
-        User saved = dao.save(entity);
+        User saved = userDao.save(entity);
         logger.info("User created: email={}, userId={}", saved.getEmail(), saved.getUserId());
         return userMapping.toDto(saved);
     }
@@ -75,33 +82,31 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public UserDto getUser(UUID id) {
-        return dao.findById(id)
-                .map(userMapping::toDto)
-                .orElseThrow(() -> {
+        User user = userDao.find(id);
+        if (user == null) {
                     logger.warn("User not found: id={}", id);
-                    return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "User not found: id=" + id);
-                });
+                    throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "User not found: id=" + id);
+        }
+        return userMapping.toDto(user);
     }
 
     @Override
     @Transactional(readOnly = true)
     public PublicUserDto getPublicUser(UUID id) {
-        return dao.findById(id)
-                .map(userMapping::toPublicUserDto)
-                .orElseThrow(() -> {
+        User user = userDao.find(id);
+        if (user == null || user.getDeletedAt() != null) {
                     logger.warn("Public user profile not found: id={}", id);
-                    return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "User not found: id=" + id);
-                });
+                    throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "User not found: id=" + id);
+        }
+        return userMapping.toPublicUserDto(user);
     }
 
     @Override
     @Transactional
     public PageResponse<UserDto> getAllUsers(int page, int size) {
         int offset = Pagination.offset(page, size);
-        List<UserDto> users = dao.findAll(offset, size).stream()
-                .map(userMapping::toDto)
-                .toList();
-        long total = dao.countAll();
+        List<UserDto> users = userRepository.findAll(offset, size).stream().map(userMapping::toDto).toList();
+        long total = userRepository.countAll();
         logger.info("Fetched {} users on page {} of {}", users.size(), page, total);
         return new PageResponse<>(users, page, size, total);
     }
@@ -109,13 +114,13 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public UserDto update(UUID id, UpdateUserDto dto) {
-        User existing = dao.findById(id)
-                .orElseThrow(() -> {
+        User existing = userDao.find(id);
+        if (existing == null) {
                     logger.warn("User not found for update: id={}", id);
-                    return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "User not found: id=" + id);
-                });
+                    throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "User not found: id=" + id);
+        }
         userMapping.updateEntityFromDto(dto, existing);
-        User updated = dao.save(existing);
+        User updated = userDao.update(existing);
         logger.info("User updated: id={}", id);
         return userMapping.toDto(updated);
     }
@@ -123,25 +128,29 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public void deleteUser(UUID id, UUID performedById) {
-        User user = dao.findById(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "User not found: id=" + id));
-        dao.deleteById(user.getUserId());
-        logger.info("User deleted: id={}", id);
+        User user = userDao.find(id);
+        if (user == null) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "User not found: id=" + id);
+        }
+        user.setDeletedAt(LocalDateTime.now());
+        userDao.update(user);
+        logger.info("User soft-deleted: id={}", id);
     }
 
     @Override
     @Transactional
     public UserDto setBlocked(UUID id, boolean blocked, UUID performedById) {
-        User user = dao.findById(id)
-                .orElseThrow(() -> {
+        User user = userDao.find(id);
+        if (user == null) {
                     logger.warn("User not found for block operation: id={}", id);
-                    return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "User not found: id=" + id);
-                });
+                    throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "User not found: id=" + id);
+        }
         if (user.isBlocked() == blocked) {
             logger.info("User block state unchanged: id={}, blocked={}", id, blocked);
             return userMapping.toDto(user);
         }
         user.setBlocked(blocked);
-        UserDto result = userMapping.toDto(dao.save(user));
+        UserDto result = userMapping.toDto(userDao.update(user));
         if (blocked) {
             listingRepository.hideActiveBySeller(id);
         }
@@ -160,7 +169,7 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional(readOnly = true)
     public UserDto findByEmail(String email) {
-        User user = dao.findByEmail(email)
+        User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> {
                     logger.warn("User not found: email={}", email);
                     return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "User not found: email=" + email);
@@ -170,6 +179,6 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public boolean existsByEmail(String email) {
-        return dao.findByEmail(email).isPresent();
+        return userRepository.findByEmail(email).isPresent();
     }
 }

@@ -28,7 +28,7 @@ public class MyUserDetailsService implements UserDetailsService {
                 .map(user -> {
                     logger.debug("User loaded by email: {}", email);
                     return new MyUser(user.getEmail(), user.getPasswordHash(), user.getRole(),
-                            user.isBlocked(), user.getDeletedAt() != null);
+                            user.isBlocked(), false);
                 })
                 .orElseThrow(() -> {
                     logger.warn("Authentication failed: user not found with email={}", email);

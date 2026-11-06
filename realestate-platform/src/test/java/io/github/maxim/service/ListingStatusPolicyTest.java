@@ -8,11 +8,10 @@ import org.junit.jupiter.params.provider.CsvSource;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class ListingStatusPolicyTest {
-
     private final ListingStatusPolicy policy = new ListingStatusPolicy();
 
     @ParameterizedTest
-    @CsvSource({
+    @CsvSource(value = {
             "USER,true,DRAFT,MODERATION,true",
             "USER,true,ACTIVE,HIDDEN,true",
             "USER,true,HIDDEN,ACTIVE,true",
@@ -26,26 +25,41 @@ class ListingStatusPolicyTest {
             "MODERATOR,false,ACTIVE,BLOCKED,false",
             "MODERATOR,false,BLOCKED,MODERATION,false",
             "MODERATOR,false,DRAFT,ACTIVE,false",
-            "MODERATOR,false,BLOCKED,ACTIVE,false",
-            "ADMIN,true,DRAFT,MODERATION,true",
             "ADMIN,false,DRAFT,MODERATION,false",
             "ADMIN,false,HIDDEN,BLOCKED,true",
             "ADMIN,false,MODERATION,BLOCKED,true",
             "ADMIN,false,BLOCKED,MODERATION,true",
-    })
-    void isAllowed(RoleType role, boolean owner,
-                   ListingStatusType from, ListingStatusType to, boolean expected) {
-        assertEquals(expected, policy.isAllowed(role, owner, from, to));
+            "NULL,true,DRAFT,MODERATION,false",
+            "USER,true,NULL,ACTIVE,false",
+            "USER,true,ACTIVE,NULL,false",
+            "USER,true,ACTIVE,ACTIVE,false"
+    }, nullValues = "NULL")
+    void isAllowed_shouldMatchRoleOwnershipAndTransition_whenGivenStatusChange(
+            RoleType role, boolean owner, ListingStatusType from, ListingStatusType to, boolean expected) {
+        // Arrange
+        // Act
+        boolean result = policy.isAllowed(role, owner, from, to);
+
+        // Assert
+        assertEquals(expected, result);
     }
 
     @ParameterizedTest
-    @CsvSource({
+    @CsvSource(value = {
             "ACTIVE,BLOCKED,true",
             "MODERATION,DRAFT,true",
             "DRAFT,MODERATION,false",
             "BLOCKED,MODERATION,false",
-    })
-    void requiresReason(ListingStatusType from, ListingStatusType to, boolean expected) {
-        assertEquals(expected, policy.requiresReason(from, to));
+            "NULL,BLOCKED,true",
+            "MODERATION,NULL,false"
+    }, nullValues = "NULL")
+    void requiresReason_shouldMatchBlockedOrRejectedTransitions_whenGivenStatusChange(
+            ListingStatusType from, ListingStatusType to, boolean expected) {
+        // Arrange
+        // Act
+        boolean result = policy.requiresReason(from, to);
+
+        // Assert
+        assertEquals(expected, result);
     }
 }

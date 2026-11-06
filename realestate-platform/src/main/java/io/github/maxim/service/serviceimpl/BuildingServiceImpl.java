@@ -1,10 +1,10 @@
 package io.github.maxim.service.serviceimpl;
 
 import java.util.UUID;
+import io.github.maxim.repository.GenericDao;
 import io.github.maxim.exception.ApiException;
 import org.springframework.http.HttpStatus;
 
-import io.github.maxim.repository.BuildingRepository;
 import io.github.maxim.dto.BuildingDto;
 import io.github.maxim.dto.CreateBuildingDto;
 import io.github.maxim.dto.UpdateBuildingDto;
@@ -22,12 +22,12 @@ import java.util.List;
 @Service
 public class BuildingServiceImpl implements BuildingService {
 
-    private final BuildingRepository dao;
+    private final GenericDao<Building, UUID> dao;
     private final BuildingMapper mapping;
     private final Logger logger;
 
     @Autowired
-    public BuildingServiceImpl(BuildingRepository dao, BuildingMapper mapping, Logger logger) {
+    public BuildingServiceImpl(GenericDao<Building, UUID> dao, BuildingMapper mapping, Logger logger) {
         this.dao = dao;
         this.mapping = mapping;
         this.logger = logger;
@@ -47,12 +47,12 @@ public class BuildingServiceImpl implements BuildingService {
     @Override
     @Transactional
     public BuildingDto getBuilding(UUID id) {
-        return dao.findById(id)
-                .map(mapping::toDto)
-                .orElseThrow(() -> {
+        Building building = dao.find(id);
+        if (building == null) {
                     logger.warn("Building not found: id={}", id);
-                    return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Building not found: id=" + id);
-                });
+                    throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Building not found: id=" + id);
+        }
+        return mapping.toDto(building);
     }
 
     @Override
@@ -66,13 +66,13 @@ public class BuildingServiceImpl implements BuildingService {
     @Override
     @Transactional
     public BuildingDto update(UUID id, UpdateBuildingDto dto) {
-        Building existing = dao.findById(id)
-                .orElseThrow(() -> {
+        Building existing = dao.find(id);
+        if (existing == null) {
                     logger.warn("Building not found for update: id={}", id);
-                    return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Building not found: id=" + id);
-                });
+                    throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Building not found: id=" + id);
+        }
         mapping.updateEntityFromDto(dto, existing);
-        BuildingDto result = mapping.toDto(dao.save(existing));
+        BuildingDto result = mapping.toDto(dao.update(existing));
         logger.info("Building updated: id={}", id);
         return result;
     }
@@ -80,11 +80,12 @@ public class BuildingServiceImpl implements BuildingService {
     @Override
     @Transactional
     public void deleteBuilding(UUID id) {
-        if (dao.findById(id).isEmpty()) {
+        Building building = dao.find(id);
+        if (building == null) {
             logger.warn("Building not found for deletion: id={}", id);
             throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Building not found: id=" + id);
         }
-        dao.deleteById(id);
+        dao.delete(id);
         logger.info("Building deleted: id={}", id);
     }
 }

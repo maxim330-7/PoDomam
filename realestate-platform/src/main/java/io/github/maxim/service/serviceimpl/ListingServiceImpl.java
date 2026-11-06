@@ -1,6 +1,7 @@
 package io.github.maxim.service.serviceimpl;
 
 import java.util.UUID;
+import io.github.maxim.repository.GenericDao;
 import io.github.maxim.exception.ApiException;
 import org.springframework.http.HttpStatus;
 
@@ -16,11 +17,9 @@ import io.github.maxim.entity.ListingStatusHistory;
 import io.github.maxim.entity.User;
 import io.github.maxim.enums.ListingStatusType;
 import io.github.maxim.enums.RoleType;
-import io.github.maxim.repository.BuildingRepository;
 import io.github.maxim.repository.FavoriteRepository;
 import io.github.maxim.repository.ListingRepository;
 import io.github.maxim.repository.ListingStatsRepository;
-import io.github.maxim.repository.ListingStatusHistoryRepository;
 import io.github.maxim.repository.UserRepository;
 import io.github.maxim.service.ListingService;
 import io.github.maxim.service.ListingStatusPolicy;
@@ -40,32 +39,41 @@ import io.github.maxim.util.Pagination;
 public class ListingServiceImpl implements ListingService {
 
     private final ListingRepository dao;
+    private final GenericDao<Listing, UUID> listingDao;
+    private final GenericDao<User, UUID> userDao;
+    private final GenericDao<Building, UUID> buildingDao;
+    private final GenericDao<ListingStats, UUID> statsDao;
+    private final GenericDao<ListingStatusHistory, UUID> historyDao;
     private final ListingMapper mapping;
     private final ListingStatsRepository listingStatsRepository;
-    private final ListingStatusHistoryRepository historyRepository;
     private final ListingStatusPolicy statusPolicy;
     private final UserRepository userRepository;
-    private final BuildingRepository buildingRepository;
     private final Logger logger;
     private final FavoriteRepository favoriteRepository;
 
     @Autowired
     public ListingServiceImpl(ListingRepository dao,
+                              GenericDao<Listing, UUID> listingDao,
+                              GenericDao<User, UUID> userDao,
+                              GenericDao<Building, UUID> buildingDao,
+                              GenericDao<ListingStats, UUID> statsDao,
+                              GenericDao<ListingStatusHistory, UUID> historyDao,
                               ListingMapper mapping,
                               ListingStatsRepository listingStatsRepository,
-                              ListingStatusHistoryRepository historyRepository,
                               ListingStatusPolicy statusPolicy,
                               UserRepository userRepository,
-                              BuildingRepository buildingRepository,
                               Logger logger,
                               FavoriteRepository favoriteRepository) {
         this.dao = dao;
+        this.listingDao = listingDao;
+        this.userDao = userDao;
+        this.buildingDao = buildingDao;
+        this.statsDao = statsDao;
+        this.historyDao = historyDao;
         this.mapping = mapping;
         this.listingStatsRepository = listingStatsRepository;
-        this.historyRepository = historyRepository;
         this.statusPolicy = statusPolicy;
         this.userRepository = userRepository;
-        this.buildingRepository = buildingRepository;
         this.logger = logger;
         this.favoriteRepository = favoriteRepository;
     }
@@ -73,24 +81,28 @@ public class ListingServiceImpl implements ListingService {
     @Override
     @Transactional
     public ListingDto create(CreateListingDto dto) {
-        User seller = userRepository.findById(dto.getSellerId())
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Seller not found: id=" + dto.getSellerId()));
-        Building building = buildingRepository.findById(dto.getBuildingId())
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Building not found: id=" + dto.getBuildingId()));
+        User seller = userDao.find(dto.getSellerId());
+        if (seller == null) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Seller not found: id=" + dto.getSellerId());
+        }
+        Building building = buildingDao.find(dto.getBuildingId());
+        if (building == null) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Building not found: id=" + dto.getBuildingId());
+        }
 
         Listing entity = mapping.toEntity(dto);
         entity.setSeller(seller);
         entity.setBuilding(building);
         entity.setCreatedAt(LocalDateTime.now());
         entity.setStatus(ListingStatusType.DRAFT);
-        Listing saved = dao.save(entity);
+        Listing saved = listingDao.save(entity);
 
         ListingStats stats = new ListingStats();
         stats.setListing(saved);
         stats.setImpressions(0L);
         stats.setViews(0L);
         stats.setUpdatedAt(LocalDateTime.now());
-        listingStatsRepository.save(stats);
+        statsDao.save(stats);
 
         logger.info("Listing created: listingId={}, sellerId={}", saved.getListingId(), seller.getUserId());
         return mapping.toDto(saved);
@@ -107,11 +119,11 @@ public class ListingServiceImpl implements ListingService {
                         return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Listing not found: id=" + id);
                     });
         } else {
-            listing = dao.findById(id)
-                    .orElseThrow(() -> {
+            listing = listingDao.find(id);
+            if (listing == null) {
                         logger.warn("Listing not found: id={}", id);
-                        return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Listing not found: id=" + id);
-                    });
+                        throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Listing not found: id=" + id);
+            }
         }
 
         ListingDto dto = mapping.toDto(listing);
@@ -125,36 +137,21 @@ public class ListingServiceImpl implements ListingService {
 
     @Override
     @Transactional
-    public PageResponse<ListingDto> getAllListings(String viewerEmail,
-                                           BigDecimal minPrice,
-                                           BigDecimal maxPrice, int page, int size) {
+    public PageResponse<ListingDto> getAllListings(String viewerEmail, BigDecimal minPrice, BigDecimal maxPrice, int page, int size) {
         int offset = Pagination.offset(page, size);
         boolean staff = viewerEmail != null && userRepository.findByEmail(viewerEmail)
-                .map(user -> user.getRole() == RoleType.ADMIN
-                        || user.getRole() == RoleType.MODERATOR)
+                .map(user -> user.getRole() == RoleType.ADMIN || user.getRole() == RoleType.MODERATOR)
                 .orElse(false);
-
+        boolean onlyPublic = !staff;
 
         if (minPrice != null && maxPrice != null && minPrice.compareTo(maxPrice) > 0) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "BAD_REQUEST", "minPrice cannot be greater than maxPrice");
         }
 
-        List<Listing> found;
-        long total;
-        if (minPrice != null || maxPrice != null){
-            found = staff ? dao.findByPriceBetween(minPrice, maxPrice, offset, size)
-                    : dao.findPublicByPriceBetween(minPrice, maxPrice, offset, size);
-            total = staff ? dao.countByPriceBetween(minPrice, maxPrice)
-                    : dao.countPublicByPriceBetween(minPrice, maxPrice);
-        } else if (staff) {
-            found = dao.findAll(offset, size);
-            total = dao.countAll();
-        } else{
-            found = dao.findPublicListings(offset, size);
-            total = dao.countPublicListings();
-        }
+        List<Listing> found = dao.search(minPrice, maxPrice, onlyPublic, offset, size);
+        long total = dao.countSearch(minPrice, maxPrice, onlyPublic);
 
-        if (!staff && !found.isEmpty()) {
+        if (onlyPublic && !found.isEmpty()) {
             listingStatsRepository.incrementImpressions(
                     found.stream().map(Listing::getListingId).toList()
             );
@@ -180,17 +177,24 @@ public class ListingServiceImpl implements ListingService {
             existing.setStatus(ListingStatusType.MODERATION);
         }
         logger.info("Listing updated: id={}", id);
-        return mapping.toDto(dao.save(existing));
+        return mapping.toDto(listingDao.update(existing));
     }
 
     @Override
     @Transactional
-    public void deleteListing(UUID id) {
+    public void deleteListing(UUID id, UUID deletedById) {
         Listing listing = getOrThrow(id);
         listing.setStatus(ListingStatusType.HIDDEN);
-        dao.save(listing);
-        dao.softDeleteById(id);
-        logger.info("Listing deleted: id={}", id);
+        listing.setDeletedAt(LocalDateTime.now());
+        if (deletedById != null) {
+            User deletedBy = userDao.find(deletedById);
+            if (deletedBy == null) {
+                throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "User not found: id=" + deletedById);
+            }
+            listing.setDeletedBy(deletedBy);
+        }
+        listingDao.update(listing);
+        logger.info("Listing soft-deleted: id={}", id);
     }
 
     @Override
@@ -224,27 +228,19 @@ public class ListingServiceImpl implements ListingService {
         }
 
         listing.setStatus(to);
-        Listing saved = dao.save(listing);
+        Listing saved = listingDao.update(listing);
         recordStatusChange(saved, actor, from, to, comment);
 
         logger.info("Listing status changed: id={}, {} -> {}, userId={}", id, from, to, actor.getUserId());
         return mapping.toDto(saved);
     }
 
-    @Override
-    @Transactional
-    public List<ListingDto> getListingsByPriceRange(BigDecimal min, BigDecimal max) {
-        if (min == null || max == null || min.compareTo(max) > 0) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "BAD_REQUEST", "Invalid price range");
-        }
-        List<Listing> found = dao.findPublicByPriceBetween(min, max);
-        listingStatsRepository.incrementImpressions(found.stream().map(Listing::getListingId).toList());
-        return found.stream().map(mapping::toDto).toList();
-    }
-
     private Listing getOrThrow(UUID id) {
-        return dao.findById(id)
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Listing not found: id=" + id));
+        Listing listing = listingDao.find(id);
+        if (listing == null) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Listing not found: id=" + id);
+        }
+        return listing;
     }
 
     private void recordStatusChange(Listing listing, User actor,
@@ -256,6 +252,6 @@ public class ListingServiceImpl implements ListingService {
         h.setNewStatus(to);
         h.setUpdatedAt(LocalDateTime.now());
         h.setDescription(comment);
-        historyRepository.save(h);
+        historyDao.save(h);
     }
 }

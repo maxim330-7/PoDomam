@@ -1,103 +1,277 @@
 package io.github.maxim.controller;
 
-import io.github.maxim.config.TestJpaConfig;
-import io.github.maxim.config.WebConfig;
-import io.github.maxim.repository.UserRepository;
+import io.github.maxim.entity.Dialog;
+import io.github.maxim.entity.Listing;
 import io.github.maxim.entity.User;
+import io.github.maxim.enums.ListingStatusType;
 import io.github.maxim.enums.RoleType;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
-import org.springframework.test.context.web.WebAppConfiguration;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers;
-import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.support.TransactionTemplate;
-import org.springframework.web.context.WebApplicationContext;
 
-import java.time.LocalDateTime;
 import java.util.UUID;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@ExtendWith(SpringExtension.class)
-@ContextConfiguration(classes = {WebConfig.class, TestJpaConfig.class})
-@WebAppConfiguration
-class DialogControllerContextTest {
+class DialogControllerContextTest extends AbstractControllerIntegrationTest {
 
-    @Autowired
-    private WebApplicationContext webApplicationContext;
+    @Test
+    void create_shouldCreateSupportDialog_whenAuthenticatedBuyerRequestsIt() throws Exception {
+        // Arrange
+        User buyer = persistUser(RoleType.USER);
+        String body = "{\"buyerId\":\"%s\"}".formatted(buyer.getUserId());
 
-    @Autowired
-    private UserRepository userRepository;
+        // Act
+        var result = mockMvc.perform(asUser(post("/api/dialogs").contentType(MediaType.APPLICATION_JSON)
+                .content(body), buyer));
 
-    @Autowired
-    private PlatformTransactionManager transactionManager;
-
-    private MockMvc mockMvc;
-    private UUID buyerId;
-    private String buyerEmail;
-
-    @BeforeEach
-    void setUp() {
-        this.mockMvc = MockMvcBuilders.webAppContextSetup(this.webApplicationContext)
-                .apply(SecurityMockMvcConfigurers.springSecurity()).build();
-
-        TransactionTemplate tx = new TransactionTemplate(transactionManager);
-        tx.execute(status -> {
-            buyerId = createUser("buyer_" + UUID.randomUUID()).getUserId();
-            buyerEmail = userRepository.findById(buyerId).orElseThrow().getEmail();
-            return null;
-        });
-    }
-
-    private User createUser(String login) {
-        User user = new User();
-        user.setFirstName("ChatUser");
-        user.setLogin(login);
-        user.setEmail(login + "@test.com");
-        user.setLastName("Test");
-        user.setPasswordHash("hash");
-        user.setCreatedAt(LocalDateTime.now());
-        user.setRole(RoleType.USER);
-        return userRepository.save(user);
+        // Assert
+        result.andExpect(status().isCreated()).andExpect(jsonPath("$.buyerId").value(buyer.getUserId().toString()));
     }
 
     @Test
-    void create_ShouldReturnCreatedDialog() throws Exception {
-        String json = """
-                {
-                    "buyerId": %d
-                }
-                """.formatted(buyerId);
+    void create_shouldReturnUnauthorized_whenActorIsAnonymous() throws Exception {
+        // Arrange
+        User buyer = persistUser(RoleType.USER);
+        String body = "{\"buyerId\":\"%s\"}".formatted(buyer.getUserId());
 
-        mockMvc.perform(post("/api/dialogs")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(json)
-                        .with(user(buyerEmail).roles("USER")))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.buyerId").value(buyerId))
-                .andExpect(jsonPath("$.buyer.userId").value(buyerId))
-                .andExpect(jsonPath("$.buyer.firstName").value("ChatUser"))
-                .andExpect(jsonPath("$.buyer.email").doesNotExist());
+        // Act
+        var result = mockMvc.perform(post("/api/dialogs").contentType(MediaType.APPLICATION_JSON).content(body));
+
+        // Assert
+        result.andExpect(status().isUnauthorized());
     }
 
     @Test
-    void readOwnDialogs_ShouldReturnJsonArrayWithStatus200() throws Exception {
-        mockMvc.perform(get("/api/dialogs/user/{id}", buyerId)
-                        .accept(MediaType.APPLICATION_JSON)
-                        .with(user(buyerEmail).roles("USER")))
-                .andExpect(status().isOk())
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
-                .andExpect(jsonPath("$.content").isArray())
-                .andExpect(jsonPath("$.page").value(0))
-                .andExpect(jsonPath("$.size").value(20));
+    void create_shouldReturnUnprocessableEntity_whenBuyerIdIsMissing() throws Exception {
+        // Arrange
+        User buyer = persistUser(RoleType.USER);
+
+        // Act
+        var result = mockMvc.perform(asUser(post("/api/dialogs").contentType(MediaType.APPLICATION_JSON)
+                .content("{}"), buyer));
+
+        // Assert
+        result.andExpect(status().isUnprocessableEntity());
+    }
+
+    @Test
+    void create_shouldReturnNotFound_whenListingDoesNotExist() throws Exception {
+        // Arrange
+        User buyer = persistUser(RoleType.USER);
+        String body = "{\"listingId\":\"00000000-0000-0000-0000-000000000501\",\"buyerId\":\"%s\"}"
+                .formatted(buyer.getUserId());
+
+        // Act
+        var result = mockMvc.perform(asUser(post("/api/dialogs").contentType(MediaType.APPLICATION_JSON)
+                .content(body), buyer));
+
+        // Assert
+        result.andExpect(status().isNotFound());
+    }
+
+    @Test
+    void create_shouldReturnForbidden_whenBuyerIsBlockedByListingSeller() throws Exception {
+        // Arrange
+        User buyer = persistUser(RoleType.USER);
+        User seller = persistUser(RoleType.USER);
+        Listing listing = persistListing(seller, persistBuilding(), ListingStatusType.ACTIVE);
+        var blockId = new io.github.maxim.entity.BlockedUser.BlockedUserId(seller.getUserId(), buyer.getUserId());
+        io.github.maxim.entity.BlockedUser block = new io.github.maxim.entity.BlockedUser();
+        block.setId(blockId);
+        block.setBlockedBy(seller);
+        block.setBlocked(buyer);
+        block.setBlockingAt(java.time.LocalDateTime.now());
+        inTransaction(() -> blockedUserDao.save(block));
+        String body = "{\"listingId\":\"%s\",\"buyerId\":\"%s\"}"
+                .formatted(listing.getListingId(), buyer.getUserId());
+
+        // Act
+        var result = mockMvc.perform(asUser(post("/api/dialogs").contentType(MediaType.APPLICATION_JSON)
+                .content(body), buyer));
+
+        // Assert
+        result.andExpect(status().isForbidden());
+    }
+
+    @Test
+    void create_shouldReturnExistingDialog_whenBuyerRepeatsSupportRequest() throws Exception {
+        // Arrange
+        User buyer = persistUser(RoleType.USER);
+        Dialog existing = persistDialog(buyer, null, null);
+        String body = "{\"buyerId\":\"%s\"}".formatted(buyer.getUserId());
+
+        // Act
+        var result = mockMvc.perform(asUser(post("/api/dialogs").contentType(MediaType.APPLICATION_JSON)
+                .content(body), buyer));
+
+        // Assert
+        result.andExpect(status().isCreated()).andExpect(jsonPath("$.dialogId").value(existing.getDialogId().toString()));
+    }
+
+    @Test
+    void getForUser_shouldReturnPagedDialogs_whenActorReadsOwnDialogs() throws Exception {
+        // Arrange
+        User buyer = persistUser(RoleType.USER);
+        persistDialog(buyer, null, null);
+
+        // Act
+        var result = mockMvc.perform(asUser(get("/api/dialogs/user/{id}", buyer.getUserId())
+                .param("page", "0").param("size", "10"), buyer));
+
+        // Assert
+        result.andExpect(status().isOk()).andExpect(jsonPath("$.content").isArray())
+                .andExpect(jsonPath("$.page").value(0)).andExpect(jsonPath("$.size").value(10))
+                .andExpect(jsonPath("$.totalElements").value(1)).andExpect(jsonPath("$.totalPages").value(1));
+    }
+
+    @Test
+    void getForUser_shouldReturnForbidden_whenActorRequestsAnotherUsersDialogs() throws Exception {
+        // Arrange
+        User actor = persistUser(RoleType.USER);
+        User owner = persistUser(RoleType.USER);
+
+        // Act
+        var result = mockMvc.perform(asUser(get("/api/dialogs/user/{id}", owner.getUserId()), actor));
+
+        // Assert
+        result.andExpect(status().isForbidden());
+    }
+
+    @Test
+    void getForUser_shouldReturnUnauthorized_whenActorIsAnonymous() throws Exception {
+        // Arrange
+        User buyer = persistUser(RoleType.USER);
+
+        // Act
+        var result = mockMvc.perform(get("/api/dialogs/user/{id}", buyer.getUserId()));
+
+        // Assert
+        result.andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void getSupport_shouldReturnPagedQueue_whenActorIsAdmin() throws Exception {
+        // Arrange
+        User admin = persistUser(RoleType.ADMIN);
+        User buyer = persistUser(RoleType.USER);
+        persistDialog(buyer, null, null);
+
+        // Act
+        var result = mockMvc.perform(asUser(get("/api/dialogs/support").param("page", "0").param("size", "10"), admin));
+
+        // Assert
+        result.andExpect(status().isOk()).andExpect(jsonPath("$.content").isArray())
+                .andExpect(jsonPath("$.page").value(0)).andExpect(jsonPath("$.size").value(10))
+                .andExpect(jsonPath("$.totalElements").value(1)).andExpect(jsonPath("$.totalPages").value(1));
+    }
+
+    @Test
+    void getSupport_shouldReturnForbidden_whenActorIsRegularUser() throws Exception {
+        // Arrange
+        User user = persistUser(RoleType.USER);
+
+        // Act
+        var result = mockMvc.perform(asUser(get("/api/dialogs/support"), user));
+
+        // Assert
+        result.andExpect(status().isForbidden());
+    }
+
+    @Test
+    void read_shouldReturnDialog_whenActorIsParticipant() throws Exception {
+        // Arrange
+        User buyer = persistUser(RoleType.USER);
+        Dialog dialog = persistDialog(buyer, null, null);
+
+        // Act
+        var result = mockMvc.perform(asUser(get("/api/dialogs/{id}", dialog.getDialogId()), buyer));
+
+        // Assert
+        result.andExpect(status().isOk()).andExpect(jsonPath("$.dialogId").value(dialog.getDialogId().toString()));
+    }
+
+    @Test
+    void read_shouldReturnForbidden_whenActorIsNotParticipant() throws Exception {
+        // Arrange
+        User buyer = persistUser(RoleType.USER);
+        User actor = persistUser(RoleType.USER);
+        Dialog dialog = persistDialog(buyer, null, null);
+
+        // Act
+        var result = mockMvc.perform(asUser(get("/api/dialogs/{id}", dialog.getDialogId()), actor));
+
+        // Assert
+        result.andExpect(status().isForbidden());
+    }
+
+    @Test
+    void update_shouldAssignSupportDialogToAdmin_whenDialogIsUnassigned() throws Exception {
+        // Arrange
+        User buyer = persistUser(RoleType.USER);
+        User admin = persistUser(RoleType.ADMIN);
+        Dialog dialog = persistDialog(buyer, null, null);
+
+        // Act
+        var result = mockMvc.perform(asUser(patch("/api/dialogs/{id}", dialog.getDialogId()), admin));
+
+        // Assert
+        result.andExpect(status().isOk()).andExpect(jsonPath("$.assignedAdminId").value(admin.getUserId().toString()));
+    }
+
+    @Test
+    void update_shouldReturnForbidden_whenActorIsRegularUser() throws Exception {
+        // Arrange
+        User buyer = persistUser(RoleType.USER);
+        Dialog dialog = persistDialog(buyer, null, null);
+
+        // Act
+        var result = mockMvc.perform(asUser(patch("/api/dialogs/{id}", dialog.getDialogId()), buyer));
+
+        // Assert
+        result.andExpect(status().isForbidden());
+    }
+
+    @Test
+    void delete_shouldDeleteDialog_whenActorIsBuyer() throws Exception {
+        // Arrange
+        User buyer = persistUser(RoleType.USER);
+        Dialog dialog = persistDialog(buyer, null, null);
+
+        // Act
+        var result = mockMvc.perform(asUser(delete("/api/dialogs/{id}", dialog.getDialogId()), buyer));
+
+        // Assert
+        result.andExpect(status().isNoContent());
+    }
+
+    @Test
+    void delete_shouldReturnForbidden_whenActorIsNotParticipant() throws Exception {
+        // Arrange
+        User buyer = persistUser(RoleType.USER);
+        User actor = persistUser(RoleType.USER);
+        Dialog dialog = persistDialog(buyer, null, null);
+
+        // Act
+        var result = mockMvc.perform(asUser(delete("/api/dialogs/{id}", dialog.getDialogId()), actor));
+
+        // Assert
+        result.andExpect(status().isForbidden());
+    }
+
+    @Test
+    void getForUser_shouldReturnBadRequest_whenPageIsNegative() throws Exception {
+        // Arrange
+        User buyer = persistUser(RoleType.USER);
+
+        // Act
+        var result = mockMvc.perform(asUser(get("/api/dialogs/user/{id}", buyer.getUserId()).param("page", "-1"), buyer));
+
+        // Assert
+        result.andExpect(status().isBadRequest());
     }
 }

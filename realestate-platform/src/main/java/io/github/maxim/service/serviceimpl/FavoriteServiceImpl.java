@@ -1,12 +1,11 @@
 package io.github.maxim.service.serviceimpl;
 
 import java.util.UUID;
+import io.github.maxim.repository.GenericDao;
 import io.github.maxim.exception.ApiException;
 import org.springframework.http.HttpStatus;
 
 import io.github.maxim.repository.FavoriteRepository;
-import io.github.maxim.repository.ListingRepository;
-import io.github.maxim.repository.UserRepository;
 import io.github.maxim.dto.FavoriteDto;
 import io.github.maxim.dto.mapper.FavoriteMapper;
 import io.github.maxim.entity.Favorite;
@@ -24,44 +23,47 @@ import java.util.List;
 @Service
 public class FavoriteServiceImpl implements FavoriteService {
     private final FavoriteRepository dao;
+    private final GenericDao<Favorite, Favorite.FavoriteId> favoriteDao;
+    private final GenericDao<Listing, UUID> listingDao;
+    private final GenericDao<User, UUID> userDao;
     private final FavoriteMapper mapping;
-    private final ListingRepository listingRepository;
-    private final UserRepository userRepository;
     private final Logger logger;
 
     @Autowired
     public FavoriteServiceImpl(FavoriteRepository dao,
+                               GenericDao<Favorite, Favorite.FavoriteId> favoriteDao,
+                               GenericDao<Listing, UUID> listingDao,
+                               GenericDao<User, UUID> userDao,
                                FavoriteMapper mapping,
-                               ListingRepository listingRepository,
-                               UserRepository userRepository,
                                Logger logger) {
         this.dao = dao;
+        this.favoriteDao = favoriteDao;
+        this.listingDao = listingDao;
+        this.userDao = userDao;
         this.mapping = mapping;
-        this.listingRepository = listingRepository;
-        this.userRepository = userRepository;
         this.logger = logger;
     }
 
     @Override
     @Transactional
     public FavoriteDto create(FavoriteDto dto) {
-        Listing listing = listingRepository.findById(dto.getListingId())
-                .orElseThrow(() -> {
+        Listing listing = listingDao.find(dto.getListingId());
+        if (listing == null) {
                     logger.warn("Listing not found for favorite creation: listingId={}", dto.getListingId());
-                    return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Listing not found");
-                });
-        User user = userRepository.findById(dto.getUserId())
-                .orElseThrow(() -> {
+                    throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Listing not found");
+        }
+        User user = userDao.find(dto.getUserId());
+        if (user == null) {
                     logger.warn("User not found for favorite creation: userId={}", dto.getUserId());
-                    return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "User not found");
-                });
+                    throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "User not found");
+        }
 
         Favorite entity = new Favorite();
         entity.setListing(listing);
         entity.setUser(user);
         entity.setCreatedAt(LocalDateTime.now());
 
-        Favorite saved = dao.save(entity);
+        Favorite saved = favoriteDao.save(entity);
         logger.info("Favorite added: listingId={}, userId={}", listing.getListingId(), user.getUserId());
         return mapping.toDto(saved);
     }
@@ -69,7 +71,7 @@ public class FavoriteServiceImpl implements FavoriteService {
     @Override
     @Transactional
     public List<FavoriteDto> getAllFavorites() {
-        List<FavoriteDto> favorites = dao.findAll().stream().map(mapping::toDto).toList();
+        List<FavoriteDto> favorites = favoriteDao.findAll().stream().map(mapping::toDto).toList();
         logger.debug("Fetched {} favorites (all)", favorites.size());
         return favorites;
     }

@@ -29,7 +29,13 @@ import javax.sql.DataSource;
 import java.util.Properties;
 
 @Configuration
-@ComponentScan("io.github.maxim")
+@ComponentScan(basePackages = {
+        "io.github.maxim.service",
+        "io.github.maxim.repository",
+        "io.github.maxim.security",
+        "io.github.maxim.util",
+        "io.github.maxim.exception"
+})
 @EnableTransactionManagement
 @PropertySource(value = "classpath:application.properties", encoding = "UTF-8")
 public class HibernateConfig {

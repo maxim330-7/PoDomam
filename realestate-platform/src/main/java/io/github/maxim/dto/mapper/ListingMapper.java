@@ -33,7 +33,6 @@ public interface ListingMapper {
         dto.setNumberOfRooms(e.getNumberOfRooms());
         dto.setStatus(e.getStatus());
         dto.setCreatedAt(e.getCreatedAt());
-        dto.setDeletedAt(e.getDeletedAt());
         dto.setDeletedBy(e.getDeletedBy() != null ?
                 e.getDeletedBy().getUserId() : null);
         return dto;

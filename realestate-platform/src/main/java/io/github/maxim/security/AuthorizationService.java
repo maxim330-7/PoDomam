@@ -1,6 +1,7 @@
 package io.github.maxim.security;
 
 import java.util.UUID;
+import io.github.maxim.repository.GenericDao;
 
 import io.github.maxim.entity.Dialog;
 import io.github.maxim.entity.Listing;
@@ -12,11 +13,6 @@ import io.github.maxim.exception.ApiException;
 import io.github.maxim.enums.ListingStatusType;
 import io.github.maxim.enums.RoleType;
 import io.github.maxim.repository.BlockedUserRepository;
-import io.github.maxim.repository.DialogRepository;
-import io.github.maxim.repository.ListingImageRepository;
-import io.github.maxim.repository.ListingRepository;
-import io.github.maxim.repository.ListingStatusHistoryRepository;
-import io.github.maxim.repository.MessageRepository;
 import io.github.maxim.repository.UserRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
@@ -28,24 +24,27 @@ import java.util.Optional;
 @Transactional(readOnly = true)
 public class AuthorizationService {
     private final UserRepository users;
-    private final ListingRepository listings;
-    private final ListingImageRepository images;
-    private final DialogRepository dialogs;
-    private final MessageRepository messages;
+    private final GenericDao<Listing, UUID> listingDao;
+    private final GenericDao<ListingImage, UUID> imageDao;
+    private final GenericDao<Dialog, UUID> dialogDao;
+    private final GenericDao<Message, UUID> messageDao;
+    private final GenericDao<ListingStatusHistory, UUID> historyDao;
     private final BlockedUserRepository blocks;
-    private final ListingStatusHistoryRepository history;
 
-    public AuthorizationService(UserRepository users, ListingRepository listings,
-                                ListingImageRepository images, DialogRepository dialogs,
-                                MessageRepository messages, BlockedUserRepository blocks,
-                                ListingStatusHistoryRepository history) {
+    public AuthorizationService(UserRepository users,
+                                GenericDao<Listing, UUID> listingDao,
+                                GenericDao<ListingImage, UUID> imageDao,
+                                GenericDao<Dialog, UUID> dialogDao,
+                                GenericDao<Message, UUID> messageDao,
+                                GenericDao<ListingStatusHistory, UUID> historyDao,
+                                BlockedUserRepository blocks) {
         this.users = users;
-        this.listings = listings;
-        this.images = images;
-        this.dialogs = dialogs;
-        this.messages = messages;
+        this.listingDao = listingDao;
+        this.imageDao = imageDao;
+        this.dialogDao = dialogDao;
+        this.messageDao = messageDao;
+        this.historyDao = historyDao;
         this.blocks = blocks;
-        this.history = history;
     }
 
     public UUID getCurrentUserId(String email) {
@@ -67,13 +66,13 @@ public class AuthorizationService {
     }
 
     public boolean isListingOwner(UUID listingId, String email) {
-        return findUser(email).flatMap(user -> listings.findById(listingId)
+        return findUser(email).flatMap(user -> Optional.ofNullable(listingDao.find(listingId))
                         .map(listing -> listing.getSeller().getUserId().equals(user.getUserId())))
                 .orElse(false);
     }
 
     public boolean canReadListing(UUID listingId, String email) {
-        Optional<Listing> listing = listings.findById(listingId);
+        Optional<Listing> listing = Optional.ofNullable(listingDao.find(listingId));
         if (listing.isEmpty()) return false;
         if (isStaff(email) || isListingOwner(listingId, email)) return true;
         return isPublicListing(listing.get());
@@ -97,7 +96,7 @@ public class AuthorizationService {
     }
 
     public boolean canReadStatusHistoryEntry(UUID entryId, String email) {
-        Optional<ListingStatusHistory> entry = history.findById(entryId);
+        Optional<ListingStatusHistory> entry = Optional.ofNullable(historyDao.find(entryId));
         return entry.map(item -> isStaff(email)
                         || (item.getListing() != null
                         && isListingOwner(item.getListing().getListingId(), email)))
@@ -117,14 +116,14 @@ public class AuthorizationService {
     }
 
     public boolean canReadDialog(UUID dialogId, String email) {
-        Optional<Dialog> dialog = dialogs.findById(dialogId);
+        Optional<Dialog> dialog = Optional.ofNullable(dialogDao.find(dialogId));
         Optional<User> actor = findUser(email);
         if (dialog.isEmpty() || actor.isEmpty()) return false;
         return isDialogParticipant(dialog.get(), actor.get());
     }
 
     public boolean canClaimSupportDialog(UUID dialogId, String email) {
-        Optional<Dialog> dialog = dialogs.findById(dialogId);
+        Optional<Dialog> dialog = Optional.ofNullable(dialogDao.find(dialogId));
         Optional<User> actor = findUser(email);
         return dialog.isPresent() && actor.isPresent()
                 && isStaff(actor.get()) && actor.get().getDeletedAt() == null && !actor.get().isBlocked()
@@ -136,7 +135,7 @@ public class AuthorizationService {
         if (buyer.isEmpty() || !buyer.get().getUserId().equals(buyerId)
                 || buyer.get().getDeletedAt() != null) return false;
         if (listingId == null) return true;
-        Optional<Listing> listing = listings.findById(listingId);
+        Optional<Listing> listing = Optional.ofNullable(listingDao.find(listingId));
         return listing.isPresent() && isPublicListing(listing.get())
                 && !listing.get().getSeller().getUserId().equals(buyerId)
                 && !areBlocked(buyerId, listing.get().getSeller().getUserId());
@@ -148,7 +147,7 @@ public class AuthorizationService {
     }
 
     public boolean canReadMessage(UUID messageId, String email) {
-        return messages.findById(messageId)
+        return Optional.ofNullable(messageDao.find(messageId))
                 .map(message -> canReadDialog(message.getDialog().getDialogId(), email))
                 .orElse(false);
     }
@@ -159,7 +158,7 @@ public class AuthorizationService {
 
     public boolean canSendMessage(UUID dialogId, String email) {
         Optional<User> actor = findUser(email);
-        Optional<Dialog> dialog = dialogs.findById(dialogId);
+        Optional<Dialog> dialog = Optional.ofNullable(dialogDao.find(dialogId));
         if (actor.isEmpty() || dialog.isEmpty() || actor.get().isBlocked()
                 || actor.get().getDeletedAt() != null
                 || !isDialogParticipant(dialog.get(), actor.get())) return false;
@@ -169,7 +168,7 @@ public class AuthorizationService {
     }
 
     public boolean canEditMessage(UUID messageId, String email) {
-        Optional<Message> message = messages.findById(messageId);
+        Optional<Message> message = Optional.ofNullable(messageDao.find(messageId));
         Optional<User> actor = findUser(email);
         if (message.isEmpty() || actor.isEmpty()
                 || !message.get().getSender().getUserId().equals(actor.get().getUserId())
@@ -179,7 +178,7 @@ public class AuthorizationService {
     }
 
     public boolean canDeleteMessage(UUID messageId, String email) {
-        Optional<Message> message = messages.findById(messageId);
+        Optional<Message> message = Optional.ofNullable(messageDao.find(messageId));
         Optional<User> actor = findUser(email);
         if (message.isEmpty() || actor.isEmpty()
                 || !message.get().getSender().getUserId().equals(actor.get().getUserId())
@@ -254,6 +253,6 @@ public class AuthorizationService {
     }
 
     private Optional<ListingImage> findImage(UUID imageId) {
-        return images.findById(imageId);
+        return Optional.ofNullable(imageDao.find(imageId));
     }
 }
