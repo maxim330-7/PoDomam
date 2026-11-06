@@ -5,7 +5,6 @@
 target/
 .smarttomcat/
 .obsidian/
-
-# Postman
+.env
 .postman/
 postman/
