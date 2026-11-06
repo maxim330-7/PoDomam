@@ -2,7 +2,7 @@ package io.github.maxim.controller;
 
 import io.github.maxim.config.TestJpaConfig;
 import io.github.maxim.config.WebConfig;
-import io.github.maxim.database.UserRepository;
+import io.github.maxim.repository.UserRepository;
 import io.github.maxim.entity.User;
 import io.github.maxim.enums.RoleType;
 import org.junit.jupiter.api.BeforeEach;
@@ -15,6 +15,7 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.context.web.WebAppConfiguration;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.context.WebApplicationContext;
@@ -24,6 +25,7 @@ import java.util.UUID;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -45,14 +47,17 @@ class BusinessProfileControllerContextTest {
     private MockMvc mockMvc;
     private Long userId;
     private Long adminId;
+    private String userEmail;
 
     @BeforeEach
     void setUp() {
-        this.mockMvc = MockMvcBuilders.webAppContextSetup(this.webApplicationContext).build();
+        this.mockMvc = MockMvcBuilders.webAppContextSetup(this.webApplicationContext)
+                .apply(SecurityMockMvcConfigurers.springSecurity()).build();
 
         TransactionTemplate tx = new TransactionTemplate(transactionManager);
         tx.execute(status -> {
             userId = createUser("biz_" + UUID.randomUUID()).getUserId();
+            userEmail = userRepository.findById(userId).orElseThrow().getEmail();
             adminId = createUser("admin_" + UUID.randomUUID()).getUserId();
             return null;
         });
@@ -81,7 +86,8 @@ class BusinessProfileControllerContextTest {
 
         mockMvc.perform(post("/api/business-profiles")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(json))
+                        .content(json)
+                        .with(user(userEmail).roles("USER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.companyName").value("Aviasales"))
                 .andExpect(jsonPath("$.inn").value("7802675794"));

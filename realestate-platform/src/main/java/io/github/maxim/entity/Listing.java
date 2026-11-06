@@ -1,13 +1,14 @@
 package io.github.maxim.entity;
 
+import io.github.maxim.converter.ListingStatusTypeConverter;
+import io.github.maxim.converter.PropertyTypeConverter;
 import io.github.maxim.enums.ListingStatusType;
 import io.github.maxim.enums.PropertyType;
 import io.github.maxim.enums.RenovationType;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -22,6 +23,8 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -68,11 +71,11 @@ public class Listing {
     @Column(name = "address_details")
     private String addressDetails;
 
-    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(name = "renovation", nullable = false)
     private RenovationType renovation;
 
-    @Enumerated(EnumType.ORDINAL)
+    @Convert(converter = PropertyTypeConverter.class)
     @Column(name = "property_type_id", nullable = false)
     private PropertyType propertyType;
 
@@ -82,7 +85,7 @@ public class Listing {
     @Column(name = "number_of_rooms")
     private Integer numberOfRooms;
 
-    @Enumerated(EnumType.ORDINAL)
+    @Convert(converter = ListingStatusTypeConverter.class)
     @Column(name = "status_id", nullable = false)
     private ListingStatusType status;
 

@@ -1,18 +1,23 @@
 package io.github.maxim.service;
 
-import io.github.maxim.database.UserModerationLogRepository;
-import io.github.maxim.database.UserRepository;
+import io.github.maxim.repository.UserModerationLogRepository;
+import io.github.maxim.repository.UserRepository;
 import io.github.maxim.dto.UserModerationLogDto;
 import io.github.maxim.dto.mapper.UserModerationLogMapper;
 import io.github.maxim.entity.UserModerationLog;
+import io.github.maxim.entity.User;
 import io.github.maxim.service.serviceimpl.UserModerationLogServiceImpl;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.slf4j.Logger;
 import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -20,6 +25,7 @@ class UserModerationLogServiceImplTest {
     @Mock UserModerationLogRepository repository;
     @Mock UserModerationLogMapper mapper;
     @Mock UserRepository userRepository;
+    @Mock Logger logger;
     @InjectMocks UserModerationLogServiceImpl service;
 
     @Test void getAllLogs_shouldUseModerationLogRepositoryAndMapResults() {
@@ -32,8 +38,47 @@ class UserModerationLogServiceImplTest {
         verify(mapper).toDto(entity);
     }
 
-    @Test void deleteLog_shouldDeleteById() {
-        service.deleteLog(14L);
-        verify(repository).deleteById(14L);
+    @Test void create_shouldResolveBothUsersThenSaveMappedLog() {
+        UserModerationLogDto input = new UserModerationLogDto();
+        input.setTargetUser(3L);
+        input.setPerformedBy(4L);
+        User target = new User();
+        User actor = new User();
+        UserModerationLog entity = new UserModerationLog();
+        UserModerationLogDto expected = new UserModerationLogDto();
+        when(userRepository.findById(3L)).thenReturn(java.util.Optional.of(target));
+        when(userRepository.findById(4L)).thenReturn(java.util.Optional.of(actor));
+        when(mapper.toEntity(input)).thenReturn(entity);
+        when(repository.save(entity)).thenReturn(entity);
+        when(mapper.toDto(entity)).thenReturn(expected);
+
+        assertSame(expected, service.create(input));
+        assertSame(target, entity.getTargetUser());
+        assertSame(actor, entity.getPerformedBy());
+        assertNotNull(entity.getEventAt());
+        verify(userRepository).findById(3L);
+        verify(userRepository).findById(4L);
+        verify(repository).save(entity);
     }
+
+    @Test void getUserModerationLog_shouldFindAndMapById() {
+        UserModerationLog entity = new UserModerationLog();
+        UserModerationLogDto expected = new UserModerationLogDto();
+        when(repository.findById(6L)).thenReturn(java.util.Optional.of(entity));
+        when(mapper.toDto(entity)).thenReturn(expected);
+        assertSame(expected, service.getUserModerationLog(6L));
+        verify(repository).findById(6L);
+        verify(mapper).toDto(entity);
+    }
+
+    @Test void create_shouldFailWhenEitherUserDoesNotExist() {
+        UserModerationLogDto input = new UserModerationLogDto();
+        input.setTargetUser(3L);
+        input.setPerformedBy(4L);
+        when(userRepository.findById(3L)).thenReturn(java.util.Optional.empty());
+        assertThrows(java.util.NoSuchElementException.class, () -> service.create(input));
+        verify(userRepository, never()).findById(4L);
+        verify(repository, never()).save(any());
+    }
+
 }

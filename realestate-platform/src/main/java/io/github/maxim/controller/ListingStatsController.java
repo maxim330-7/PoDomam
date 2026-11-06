@@ -3,14 +3,11 @@ package io.github.maxim.controller;
 import io.github.maxim.dto.ListingStatsDto;
 import io.github.maxim.service.ListingStatsService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.util.List;
 
@@ -25,34 +22,33 @@ public class ListingStatsController {
         this.service = service;
     }
 
-    @PostMapping
-    public ListingStatsDto create(@RequestBody ListingStatsDto dto) {
-        return service.create(dto);
-    }
-
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public List<ListingStatsDto> readAll() {
         return service.getAllStats();
     }
 
     @GetMapping("/{listingId}")
+    @PreAuthorize("@authorization.canReadListingStats(#p0, authentication.name)")
     public ListingStatsDto read(@PathVariable Long listingId) {
         return service.getStats(listingId);
     }
 
-    @PutMapping("/{listingId}/impressions")
-    public ListingStatsDto incrementImpressions(@PathVariable Long listingId) {
-        return service.incrementImpressions(listingId);
+    @GetMapping("/{listingId}/ctr")
+    @PreAuthorize("@authorization.canReadListingStats(#p0, authentication.name)")
+    public double getCTR(@PathVariable Long listingId){
+        return service.getCTR(listingId);
     }
 
-    @PutMapping("/{listingId}/views")
-    public ListingStatsDto incrementViews(@PathVariable Long listingId) {
-        return service.incrementViews(listingId);
+    @GetMapping("/{listingId}/views")
+    @PreAuthorize("@authorization.canReadPublicListing(#p0, authentication.name)")
+    public double getViews(@PathVariable Long listingId){
+        return service.getViews(listingId);
     }
 
-    @DeleteMapping("/{listingId}")
-    public String delete(@PathVariable Long listingId) {
-        service.deleteStats(listingId);
-        return "Deleted id = " + listingId;
+    @GetMapping("/{listingId}/responses")
+    @PreAuthorize("@authorization.canReadListingStats(#p0, authentication.name)")
+    public long getResponses(@PathVariable Long listingId) {
+        return service.getResponses(listingId);
     }
 }

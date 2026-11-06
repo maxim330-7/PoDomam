@@ -1,12 +1,13 @@
 package io.github.maxim.service.serviceimpl;
 
-import io.github.maxim.database.BuildingRepository;
+import io.github.maxim.repository.BuildingRepository;
 import io.github.maxim.dto.BuildingDto;
 import io.github.maxim.dto.CreateBuildingDto;
 import io.github.maxim.dto.UpdateBuildingDto;
 import io.github.maxim.dto.mapper.BuildingMapper;
 import io.github.maxim.entity.Building;
 import io.github.maxim.service.BuildingService;
+import org.slf4j.Logger;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -20,11 +21,13 @@ public class BuildingServiceImpl implements BuildingService {
 
     private final BuildingRepository dao;
     private final BuildingMapper mapping;
+    private final Logger logger;
 
     @Autowired
-    public BuildingServiceImpl(BuildingRepository dao, BuildingMapper mapping) {
+    public BuildingServiceImpl(BuildingRepository dao, BuildingMapper mapping, Logger logger) {
         this.dao = dao;
         this.mapping = mapping;
+        this.logger = logger;
     }
 
     @Override
@@ -33,6 +36,8 @@ public class BuildingServiceImpl implements BuildingService {
         Building entity = mapping.toEntity(dto);
         entity.setCreatedAt(LocalDateTime.now());
         Building saved = dao.save(entity);
+        logger.info("Building created: buildingId={}, address={}, {}, {}",
+                saved.getBuildingId(), saved.getCountry(), saved.getLocality(), saved.getStreet());
         return mapping.toDto(saved);
     }
 
@@ -41,27 +46,42 @@ public class BuildingServiceImpl implements BuildingService {
     public BuildingDto getBuilding(Long id) {
         return dao.findById(id)
                 .map(mapping::toDto)
-                .orElseThrow(() -> new NoSuchElementException("Building not found: id=" + id));
+                .orElseThrow(() -> {
+                    logger.warn("Building not found: id={}", id);
+                    return new NoSuchElementException("Building not found: id=" + id);
+                });
     }
 
     @Override
     @Transactional
     public List<BuildingDto> getAllBuildings() {
-        return dao.findAll().stream().map(mapping::toDto).toList();
+        List<BuildingDto> buildings = dao.findAll().stream().map(mapping::toDto).toList();
+        logger.debug("Fetched {} buildings", buildings.size());
+        return buildings;
     }
 
     @Override
     @Transactional
     public BuildingDto update(Long id, UpdateBuildingDto dto) {
         Building existing = dao.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Building not found: id=" + id));
+                .orElseThrow(() -> {
+                    logger.warn("Building not found for update: id={}", id);
+                    return new NoSuchElementException("Building not found: id=" + id);
+                });
         mapping.updateEntityFromDto(dto, existing);
-        return mapping.toDto(dao.save(existing));
+        BuildingDto result = mapping.toDto(dao.save(existing));
+        logger.info("Building updated: id={}", id);
+        return result;
     }
 
     @Override
     @Transactional
     public void deleteBuilding(Long id) {
+        if (dao.findById(id).isEmpty()) {
+            logger.warn("Building not found for deletion: id={}", id);
+            throw new NoSuchElementException("Building not found: id=" + id);
+        }
         dao.deleteById(id);
+        logger.info("Building deleted: id={}", id);
     }
 }

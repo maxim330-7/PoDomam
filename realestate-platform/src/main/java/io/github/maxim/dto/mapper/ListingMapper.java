@@ -4,7 +4,6 @@ import io.github.maxim.dto.CreateListingDto;
 import io.github.maxim.dto.ListingDto;
 import io.github.maxim.dto.UpdateListingDto;
 import io.github.maxim.entity.Listing;
-import io.github.maxim.enums.ListingStatusType;
 import org.mapstruct.Mapper;
 
 @Mapper(componentModel = "spring")
@@ -16,6 +15,7 @@ public interface ListingMapper {
         dto.setListingId(e.getListingId());
         dto.setSellerId(e.getSeller() != null ?
                 e.getSeller().getUserId() : null);
+        dto.setSeller(PublicUserMapper.toDto(e.getSeller()));
         dto.setBuildingId(e.getBuilding() != null ?
                 e.getBuilding().getBuildingId() : null);
         dto.setTitle(e.getTitle());
@@ -55,7 +55,6 @@ public interface ListingMapper {
         listing.setPropertyType(dto.getPropertyType());
         listing.setFloor(dto.getFloor());
         listing.setNumberOfRooms(dto.getNumberOfRooms());
-        listing.setStatus(ListingStatusType.DRAFT);
         return listing;
     }
 

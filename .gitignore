@@ -4,6 +4,7 @@
 *.jar
 target/
 .smarttomcat/
+.obsidian/
 
 # Postman
 .postman/

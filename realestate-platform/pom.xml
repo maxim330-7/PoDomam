@@ -37,10 +37,18 @@
         <slf4j.version>2.0.18</slf4j.version>
 
         <!-- Security -->
-        <jbcrypt.version>0.4</jbcrypt.version>
+        <security.version>7.2.0-M2</security.version>
+        <jwt.version>0.13.0</jwt.version>
 
         <!-- Annotations -->
         <jakarta-annotation.version>3.0.0</jakarta-annotation.version>
+
+        <!-- Validation -->
+        <jakarta.validation.version>3.1.0</jakarta.validation.version>
+        <hibernate.validation.version>8.0.1.Final</hibernate.validation.version>
+
+        <!-- Servlet -->
+        <servlet.version>6.1.0</servlet.version>
 
         <!-- Tests -->
         <junit.version>6.0.0</junit.version>
@@ -48,9 +56,6 @@
         <mockito.version>5.24.0</mockito.version>
         <hamcrest.version>3.0</hamcrest.version>
         <jsonpath.version>3.0.0</jsonpath.version>
-
-        <!-- Servlet -->
-        <servlet.version>6.1.0</servlet.version>
 
         <!-- Maven plugins -->
         <maven-clean-plugin.version>3.4.0</maven-clean-plugin.version>
@@ -190,9 +195,43 @@
 
         <!-- Security -->
         <dependency>
-            <groupId>org.mindrot</groupId>
-            <artifactId>jbcrypt</artifactId>
-            <version>${jbcrypt.version}</version>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-config</artifactId>
+            <version>${security.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-web</artifactId>
+            <version>${security.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-core</artifactId>
+            <version>${security.version}</version>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-test</artifactId>
+            <version>${security.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-api</artifactId>
+            <version>${jwt.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-impl</artifactId>
+            <version>${jwt.version}</version>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-jackson</artifactId>
+            <version>${jwt.version}</version>
+            <scope>runtime</scope>
         </dependency>
 
         <!-- Annotations -->
@@ -200,6 +239,23 @@
             <groupId>jakarta.annotation</groupId>
             <artifactId>jakarta.annotation-api</artifactId>
             <version>${jakarta-annotation.version}</version>
+        </dependency>
+
+        <!-- validation -->
+        <dependency>
+            <groupId>jakarta.validation</groupId>
+            <artifactId>jakarta.validation-api</artifactId>
+            <version>${jakarta.validation.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.hibernate.validator</groupId>
+            <artifactId>hibernate-validator</artifactId>
+            <version>${hibernate.validation.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.expressly</groupId>
+            <artifactId>expressly</artifactId>
+            <version>5.0.0</version>
         </dependency>
 
         <!-- Servlet -->

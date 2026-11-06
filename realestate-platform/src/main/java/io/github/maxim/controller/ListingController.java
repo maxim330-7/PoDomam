@@ -1,10 +1,13 @@
 package io.github.maxim.controller;
 
+import io.github.maxim.dto.ChangeListingStatusDto;
 import io.github.maxim.dto.CreateListingDto;
 import io.github.maxim.dto.ListingDto;
 import io.github.maxim.dto.UpdateListingDto;
-import io.github.maxim.enums.ListingStatusType;
 import io.github.maxim.service.ListingService;
+import io.github.maxim.security.AuthorizationService;
+import io.github.maxim.service.SoftDeleteService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,6 +18,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -24,50 +29,76 @@ import java.util.List;
 public class ListingController {
 
     private final ListingService service;
+    private final AuthorizationService authorization;
+    private final SoftDeleteService softDeleteService;
 
     @Autowired
-    public ListingController(ListingService service) {
+    public ListingController(ListingService service, AuthorizationService authorization, SoftDeleteService softDeleteService) {
         this.service = service;
+        this.authorization = authorization;
+        this.softDeleteService = softDeleteService;
     }
 
     @PostMapping
-    public ListingDto create(@RequestBody CreateListingDto dto) {
+    @PreAuthorize("isAuthenticated() and @authorization.isAccountWritable(authentication.name)")
+    public ListingDto create(@Valid @RequestBody CreateListingDto dto, Authentication authentication) {
+        dto.setSellerId(authorization.getCurrentUserId(authentication.getName()));
         return service.create(dto);
     }
 
     @GetMapping
-    public List<ListingDto> readAll() {
-        return service.getAllListings();
+    @PreAuthorize("permitAll()")
+    public List<ListingDto> readAll(Authentication authentication) {
+        String viewer = authentication == null || !authentication.isAuthenticated()
+                ? null : authentication.getName();
+        return service.getAllListings(viewer);
     }
 
     @GetMapping("/{id}")
-    public ListingDto read(@PathVariable Long id) {
-        return service.getListing(id);
+    @PreAuthorize("@authorization.canReadListing(#p0, authentication.name)")
+    public ListingDto read(@PathVariable Long id, Authentication authentication) {
+        String viewer = authentication == null ? null : authentication.getName();
+        return service.getListing(id, viewer);
+    }
+
+    @PutMapping("/{id}/status")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MODERATOR') or (@authorization.isListingOwner(#p0, authentication.name) and @authorization.isAccountWritable(authentication.name))")
+    public ListingDto changeStatus(@PathVariable Long id,
+                                   @Valid @RequestBody ChangeListingStatusDto dto,
+                                   Authentication authentication) {
+        return service.changeStatus(id, dto, authentication.getName());
     }
 
     @GetMapping("/{id}/with-building")
-    public ListingDto readWithBuilding(@PathVariable Long id) {
-        return service.getListingWithBuilding(id);
+    @PreAuthorize("@authorization.canReadListing(#p0, authentication.name)")
+    public ListingDto readWithBuilding(@PathVariable Long id, Authentication authentication) {
+        String viewer = authentication == null || !authentication.isAuthenticated()
+                ? null : authentication.getName();
+        return service.getListingWithBuilding(id, viewer);
     }
 
     @GetMapping("/by-price")
+    @PreAuthorize("permitAll()")
     public List<ListingDto> readByPriceRange(@RequestParam BigDecimal min, @RequestParam BigDecimal max) {
         return service.getListingsByPriceRange(min, max);
     }
 
     @PutMapping("/{id}")
-    public ListingDto update(@PathVariable Long id, @RequestBody UpdateListingDto dto) {
+    @PreAuthorize("@authorization.isListingOwner(#p0, authentication.name) and @authorization.isAccountWritable(authentication.name)")
+    public ListingDto update(@PathVariable Long id, @Valid @RequestBody UpdateListingDto dto) {
         return service.update(id, dto);
     }
 
-    @PutMapping("/{id}/status")
-    public ListingDto changeStatus(@PathVariable Long id, @RequestParam ListingStatusType status, @RequestParam Long performedBy) {
-        return service.changeStatus(id, status, performedBy);
-    }
-
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN') or @authorization.isListingOwner(#p0, authentication.name)")
     public String delete(@PathVariable Long id) {
         service.deleteListing(id);
         return "Deleted id = " + id;
+    }
+
+    @PostMapping("/{id}/restore")
+    @PreAuthorize("hasRole('ADMIN') or (@authorization.isListingOwner(#p0, authentication.name) and @authorization.isAccountWritable(authentication.name))")
+    public void restore(@PathVariable Long id, Authentication authentication) {
+        softDeleteService.restoreListing(id, authentication.getName());
     }
 }

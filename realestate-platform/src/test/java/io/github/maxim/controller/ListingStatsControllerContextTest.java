@@ -2,11 +2,13 @@ package io.github.maxim.controller;
 
 import io.github.maxim.config.TestJpaConfig;
 import io.github.maxim.config.WebConfig;
-import io.github.maxim.database.BuildingRepository;
-import io.github.maxim.database.ListingRepository;
-import io.github.maxim.database.UserRepository;
+import io.github.maxim.repository.BuildingRepository;
+import io.github.maxim.repository.ListingRepository;
+import io.github.maxim.repository.ListingStatsRepository;
+import io.github.maxim.repository.UserRepository;
 import io.github.maxim.entity.Building;
 import io.github.maxim.entity.Listing;
+import io.github.maxim.entity.ListingStats;
 import io.github.maxim.entity.User;
 import io.github.maxim.enums.ElevatorType;
 import io.github.maxim.enums.ListingStatusType;
@@ -25,6 +27,7 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.context.web.WebAppConfiguration;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.context.WebApplicationContext;
@@ -35,6 +38,7 @@ import java.util.UUID;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -48,18 +52,22 @@ class ListingStatsControllerContextTest {
     @Autowired private UserRepository userRepository;
     @Autowired private BuildingRepository buildingRepository;
     @Autowired private ListingRepository listingRepository;
+    @Autowired private ListingStatsRepository listingStatsRepository;
     @Autowired private PlatformTransactionManager transactionManager;
 
     private MockMvc mockMvc;
     private Long listingId;
+    private String sellerEmail;
 
     @BeforeEach
     void setUp() {
-        this.mockMvc = MockMvcBuilders.webAppContextSetup(this.webApplicationContext).build();
+        this.mockMvc = MockMvcBuilders.webAppContextSetup(this.webApplicationContext)
+                .apply(SecurityMockMvcConfigurers.springSecurity()).build();
 
         TransactionTemplate tx = new TransactionTemplate(transactionManager);
         tx.execute(status -> {
             User seller = createUser("seller_" + UUID.randomUUID());
+            sellerEmail = seller.getEmail();
 
             Building building = new Building();
             building.setWallMaterial(WallMaterialType.BRICK);
@@ -87,6 +95,13 @@ class ListingStatsControllerContextTest {
             listing.setCreatedAt(LocalDateTime.now());
             listingId = listingRepository.save(listing).getListingId();
 
+            ListingStats stats = new ListingStats();
+            stats.setListing(listing);
+            stats.setImpressions(0L);
+            stats.setViews(0L);
+            stats.setUpdatedAt(LocalDateTime.now());
+            listingStatsRepository.save(stats);
+
             return null;
         });
     }
@@ -103,25 +118,28 @@ class ListingStatsControllerContextTest {
     }
 
     @Test
-    void create_ShouldReturnCreatedStats() throws Exception {
-        String json = """
-                {
-                    "listingId": %d
-                }
-                """.formatted(listingId);
-
-        mockMvc.perform(post("/api/stats")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(json))
+    void ownerCanReadOwnStats() throws Exception {
+        mockMvc.perform(get("/api/stats/{listingId}", listingId)
+                        .accept(MediaType.APPLICATION_JSON)
+                        .with(user(sellerEmail).roles("USER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.listingId").value(listingId))
                 .andExpect(jsonPath("$.impressions").value(0));
     }
 
     @Test
+    void ownerCanReadResponsesCount() throws Exception {
+        mockMvc.perform(get("/api/stats/{listingId}/responses", listingId)
+                        .with(user(sellerEmail).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(content().string("0"));
+    }
+
+    @Test
     void readAll_ShouldReturnJsonArrayWithStatus200() throws Exception {
         mockMvc.perform(get("/api/stats")
-                        .accept(MediaType.APPLICATION_JSON))
+                        .accept(MediaType.APPLICATION_JSON)
+                        .with(user("admin@test.com").roles("ADMIN")))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(jsonPath("$").isArray());

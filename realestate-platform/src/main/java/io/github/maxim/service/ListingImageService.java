@@ -9,7 +9,6 @@ import java.util.List;
 public interface ListingImageService {
     ListingImageDto create(CreateListingImageDto dto);
     ListingImageDto getImage(Long id);
-    List<ListingImageDto> getAllImages();
     List<ListingImageDto> getImagesByListing(Long listingId);
     ListingImageDto update(Long id, UpdateListingImageDto dto);
     void deleteImage(Long id);
