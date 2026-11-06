@@ -1,6 +1,10 @@
 package io.github.maxim.service.serviceimpl;
 
+import io.github.maxim.exception.ApiException;
+import org.springframework.http.HttpStatus;
+
 import io.github.maxim.repository.UserRepository;
+import io.github.maxim.repository.ListingRepository;
 import io.github.maxim.dto.CreateUserDto;
 import io.github.maxim.dto.UpdateUserDto;
 import io.github.maxim.dto.UserDto;
@@ -8,7 +12,6 @@ import io.github.maxim.dto.PublicUserDto;
 import io.github.maxim.dto.mapper.UserMapper;
 import io.github.maxim.entity.User;
 import io.github.maxim.enums.RoleType;
-import io.github.maxim.service.SoftDeleteService;
 import io.github.maxim.service.UserService;
 import io.github.maxim.service.UserModerationLogService;
 import io.github.maxim.dto.UserModerationLogDto;
@@ -21,31 +24,36 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.UUID;
+import io.github.maxim.repository.GenericDao;
+import io.github.maxim.dto.PageResponse;
+import io.github.maxim.util.Pagination;
 
 @Service
 public class UserServiceImpl implements UserService {
-    private final UserRepository dao;
+    private final GenericDao<User, UUID> userDao;
+    private final UserRepository userRepository;
     private final UserMapper userMapping;
     private final PasswordEncoder passwordEncoder;
     private final Logger logger;
     private final UserModerationLogService moderationLogService;
-    private final SoftDeleteService softDeleteService;
+    private final ListingRepository listingRepository;
 
     @Autowired
-    public UserServiceImpl(UserRepository dao,
+    public UserServiceImpl(UserRepository userRepository,
+                           GenericDao<User, UUID> userDao,
                            UserMapper userMapping,
                            PasswordEncoder passwordEncoder,
                            Logger logger,
                            UserModerationLogService moderationLogService,
-                           SoftDeleteService softDeleteService) {
-        this.dao = dao;
+                           ListingRepository listingRepository) {
+        this.userRepository = userRepository;
+        this.userDao = userDao;
         this.userMapping = userMapping;
         this.passwordEncoder = passwordEncoder;
         this.logger = logger;
         this.moderationLogService = moderationLogService;
-        this.softDeleteService = softDeleteService;
+        this.listingRepository = listingRepository;
     }
 
     @Override
@@ -56,85 +64,95 @@ public class UserServiceImpl implements UserService {
         entity.setCreatedAt(LocalDateTime.now());
         entity.setRole(RoleType.USER);
         entity.setBlocked(false);
-        if (dto.getLogin() == null) {
-            entity.setLogin("user" + UUID.randomUUID());
-        } else {
-            entity.setLogin(dto.getLogin());
+
+        String login = dto.getLogin();
+        if (login == null || login.isBlank()) {
+            login = "user_" + UUID.randomUUID().toString().substring(0, 8);
+        } else if (userRepository.existsByLogin(login)) {
+            throw new ApiException(HttpStatus.CONFLICT, "LOGIN_TAKEN",
+                    "Логин уже занят: " + login);
         }
-        User saved = dao.save(entity);
+        entity.setLogin(login);
+
+        User saved = userDao.save(entity);
         logger.info("User created: email={}, userId={}", saved.getEmail(), saved.getUserId());
         return userMapping.toDto(saved);
     }
 
     @Override
     @Transactional
-    public UserDto getUser(Long id) {
-        return dao.findById(id)
-                .map(userMapping::toDto)
-                .orElseThrow(() -> {
+    public UserDto getUser(UUID id) {
+        User user = userDao.find(id);
+        if (user == null) {
                     logger.warn("User not found: id={}", id);
-                    return new NoSuchElementException("User not found: id=" + id);
-                });
+                    throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "User not found: id=" + id);
+        }
+        return userMapping.toDto(user);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public PublicUserDto getPublicUser(Long id) {
-        return dao.findById(id)
-                .map(userMapping::toPublicUserDto)
-                .orElseThrow(() -> {
+    public PublicUserDto getPublicUser(UUID id) {
+        User user = userDao.find(id);
+        if (user == null || user.getDeletedAt() != null) {
                     logger.warn("Public user profile not found: id={}", id);
-                    return new NoSuchElementException("User not found: id=" + id);
-                });
+                    throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "User not found: id=" + id);
+        }
+        return userMapping.toPublicUserDto(user);
     }
 
     @Override
     @Transactional
-    public List<UserDto> getAllUsers() {
-        List<UserDto> users = dao.findAll().stream()
-                .map(userMapping::toDto)
-                .toList();
-        logger.info("Fetched {} users", users.size());
-        return users;
+    public PageResponse<UserDto> getAllUsers(int page, int size) {
+        int offset = Pagination.offset(page, size);
+        List<UserDto> users = userRepository.findAll(offset, size).stream().map(userMapping::toDto).toList();
+        long total = userRepository.countAll();
+        logger.info("Fetched {} users on page {} of {}", users.size(), page, total);
+        return new PageResponse<>(users, page, size, total);
     }
 
     @Override
     @Transactional
-    public UserDto update(Long id, UpdateUserDto dto) {
-        User existing = dao.findById(id)
-                .orElseThrow(() -> {
+    public UserDto update(UUID id, UpdateUserDto dto) {
+        User existing = userDao.find(id);
+        if (existing == null) {
                     logger.warn("User not found for update: id={}", id);
-                    return new NoSuchElementException("User not found: id=" + id);
-                });
+                    throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "User not found: id=" + id);
+        }
         userMapping.updateEntityFromDto(dto, existing);
-        User updated = dao.save(existing);
+        User updated = userDao.update(existing);
         logger.info("User updated: id={}", id);
         return userMapping.toDto(updated);
     }
 
     @Override
     @Transactional
-    public void deleteUser(Long id, Long performedById) {
-        softDeleteService.deleteUser(id, performedById);
-        logger.info("User deleted: id={}", id);
+    public void deleteUser(UUID id, UUID performedById) {
+        User user = userDao.find(id);
+        if (user == null) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "User not found: id=" + id);
+        }
+        user.setDeletedAt(LocalDateTime.now());
+        userDao.update(user);
+        logger.info("User soft-deleted: id={}", id);
     }
 
     @Override
     @Transactional
-    public UserDto setBlocked(Long id, boolean blocked, Long performedById) {
-        User user = dao.findById(id)
-                .orElseThrow(() -> {
+    public UserDto setBlocked(UUID id, boolean blocked, UUID performedById) {
+        User user = userDao.find(id);
+        if (user == null) {
                     logger.warn("User not found for block operation: id={}", id);
-                    return new NoSuchElementException("User not found: id=" + id);
-                });
+                    throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "User not found: id=" + id);
+        }
         if (user.isBlocked() == blocked) {
             logger.info("User block state unchanged: id={}, blocked={}", id, blocked);
             return userMapping.toDto(user);
         }
         user.setBlocked(blocked);
-        UserDto result = userMapping.toDto(dao.save(user));
+        UserDto result = userMapping.toDto(userDao.update(user));
         if (blocked) {
-            softDeleteService.hideActiveListingsBySeller(id);
+            listingRepository.hideActiveBySeller(id);
         }
 
         UserModerationLogDto log = new UserModerationLogDto();
@@ -151,16 +169,16 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional(readOnly = true)
     public UserDto findByEmail(String email) {
-        User user = dao.findByEmail(email)
+        User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> {
                     logger.warn("User not found: email={}", email);
-                    return new NoSuchElementException("User not found: email=" + email);
+                    return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "User not found: email=" + email);
                 });
         return userMapping.toDto(user);
     }
 
     @Override
     public boolean existsByEmail(String email) {
-        return dao.findByEmail(email).isPresent();
+        return userRepository.findByEmail(email).isPresent();
     }
 }

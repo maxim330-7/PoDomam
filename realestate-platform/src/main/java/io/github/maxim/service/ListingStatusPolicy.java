@@ -23,7 +23,6 @@ public class ListingStatusPolicy {
             HIDDEN, Set.of(ACTIVE)        // вернуть в выдачу
     );
 
-    // Модератор проверяет объявления, но блокировать их может только администратор.
     private static final Map<ListingStatusType, Set<ListingStatusType>> MODERATOR = Map.of(
             MODERATION, Set.of(ACTIVE, DRAFT)  // одобрить или отклонить
     );
@@ -31,12 +30,12 @@ public class ListingStatusPolicy {
             MODERATION, Set.of(ACTIVE, DRAFT, BLOCKED),
             ACTIVE, Set.of(BLOCKED),
             HIDDEN, Set.of(BLOCKED),
-            DRAFT, Set.of(BLOCKED),
             BLOCKED, Set.of(MODERATION)
     );
 
     public boolean isAllowed(RoleType role, boolean isOwner,
                              ListingStatusType from, ListingStatusType to) {
+        if (role == null) return false;
         if (from == null || to == null || from == to) return false;
 
         if (role == RoleType.ADMIN && ADMIN.getOrDefault(from, Set.of()).contains(to)) return true;

@@ -1,11 +1,12 @@
 package io.github.maxim.entity;
 
+import java.util.UUID;
+
 import io.github.maxim.converter.ListingStatusTypeConverter;
 import io.github.maxim.converter.PropertyTypeConverter;
 import io.github.maxim.enums.ListingStatusType;
 import io.github.maxim.enums.PropertyType;
 import io.github.maxim.enums.RenovationType;
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
@@ -14,7 +15,6 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
@@ -40,9 +40,9 @@ import java.util.List;
 public class Listing {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.UUID)
     @Column(name = "listing_id")
-    private Long listingId;
+    private UUID listingId;
 
     @Column(name = "title")
     private String title;
@@ -109,12 +109,10 @@ public class Listing {
     @JoinColumn(name = "deleted_by")
     private User deletedBy;
 
-    @OneToMany(mappedBy = "listing", fetch = FetchType.LAZY,
-            cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "listing", fetch = FetchType.LAZY)
     private List<ListingImage> images = new ArrayList<>();
 
-    @OneToOne(mappedBy = "listing", fetch = FetchType.LAZY,
-            cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToOne(mappedBy = "listing", fetch = FetchType.LAZY)
     private ListingStats stats;
 
     @OneToMany(mappedBy = "listing", fetch = FetchType.LAZY)
@@ -126,6 +124,4 @@ public class Listing {
     @OneToMany(mappedBy = "listing", fetch = FetchType.LAZY)
     private List<Dialog> dialogs = new ArrayList<>();
 
-    @ManyToMany(mappedBy = "favoriteListings", fetch = FetchType.LAZY)
-    private List<User> favoritedByUsers = new ArrayList<>();
 }

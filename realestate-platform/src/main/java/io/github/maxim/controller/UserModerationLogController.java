@@ -1,5 +1,7 @@
 package io.github.maxim.controller;
 
+import java.util.UUID;
+
 import io.github.maxim.dto.UserModerationLogDto;
 import io.github.maxim.service.UserModerationLogService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,7 +32,7 @@ public class UserModerationLogController {
 
     @GetMapping("/{id}")
     @Secured("ROLE_ADMIN")
-    public UserModerationLogDto read(@PathVariable Long id) {
+    public UserModerationLogDto read(@PathVariable UUID id) {
         return service.getUserModerationLog(id);
     }
 }

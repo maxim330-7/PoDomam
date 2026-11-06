@@ -1,8 +1,12 @@
 package io.github.maxim.controller;
 
+import java.util.UUID;
+
 import io.github.maxim.dto.ListingStatsDto;
 import io.github.maxim.service.ListingStatsService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -29,26 +33,13 @@ public class ListingStatsController {
     }
 
     @GetMapping("/{listingId}")
-    @PreAuthorize("@authorization.canReadListingStats(#p0, authentication.name)")
-    public ListingStatsDto read(@PathVariable Long listingId) {
-        return service.getStats(listingId);
+    @PreAuthorize("@authorization.canReadListing(#p0, authentication.name)")
+    public ResponseEntity<?> read(@PathVariable UUID listingId, Authentication authentication) {
+        String email = authentication == null ? null : authentication.getName();
+
+        Object result = service.getStatsForViewer(listingId, email);
+        return ResponseEntity.ok(result);
     }
 
-    @GetMapping("/{listingId}/ctr")
-    @PreAuthorize("@authorization.canReadListingStats(#p0, authentication.name)")
-    public double getCTR(@PathVariable Long listingId){
-        return service.getCTR(listingId);
-    }
 
-    @GetMapping("/{listingId}/views")
-    @PreAuthorize("@authorization.canReadPublicListing(#p0, authentication.name)")
-    public double getViews(@PathVariable Long listingId){
-        return service.getViews(listingId);
-    }
-
-    @GetMapping("/{listingId}/responses")
-    @PreAuthorize("@authorization.canReadListingStats(#p0, authentication.name)")
-    public long getResponses(@PathVariable Long listingId) {
-        return service.getResponses(listingId);
-    }
 }

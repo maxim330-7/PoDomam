@@ -1,7 +1,11 @@
 package io.github.maxim.service.serviceimpl;
 
-import io.github.maxim.repository.BusinessProfileRepository;
-import io.github.maxim.repository.UserRepository;
+import java.util.UUID;
+import io.github.maxim.repository.GenericDao;
+import io.github.maxim.exception.ApiException;
+import org.springframework.http.HttpStatus;
+
+import io.github.maxim.dto.PublicBusinessProfileDto;
 import io.github.maxim.dto.BusinessProfileDto;
 import io.github.maxim.dto.CreateBusinessProfileDto;
 import io.github.maxim.dto.UpdateBusinessProfileDto;
@@ -16,35 +20,34 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.NoSuchElementException;
 
 @Service
 public class BusinessProfileServiceImpl implements BusinessProfileService {
 
-    private final BusinessProfileRepository dao;
+    private final GenericDao<BusinessProfile, UUID> dao;
+    private final GenericDao<User, UUID> userDao;
     private final BusinessProfileMapper mapping;
-    private final UserRepository userRepository;
     private final Logger logger;
 
     @Autowired
-    public BusinessProfileServiceImpl(BusinessProfileRepository dao,
+    public BusinessProfileServiceImpl(GenericDao<BusinessProfile, UUID> dao,
+                                      GenericDao<User, UUID> userDao,
                                       BusinessProfileMapper mapping,
-                                      UserRepository userRepository,
                                       Logger logger) {
         this.dao = dao;
+        this.userDao = userDao;
         this.mapping = mapping;
-        this.userRepository = userRepository;
         this.logger = logger;
     }
 
     @Override
     @Transactional
     public BusinessProfileDto create(CreateBusinessProfileDto dto) {
-        User user = userRepository.findById(dto.getUserId())
-                .orElseThrow(() -> {
+        User user = userDao.find(dto.getUserId());
+        if (user == null) {
                     logger.warn("User not found for business profile creation: userId={}", dto.getUserId());
-                    return new NoSuchElementException("User not found: id=" + dto.getUserId());
-                });
+                    throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "User not found: id=" + dto.getUserId());
+        }
 
         BusinessProfile entity = mapping.toEntity(dto);
         entity.setUser(user);
@@ -57,66 +60,70 @@ public class BusinessProfileServiceImpl implements BusinessProfileService {
 
     @Override
     @Transactional
-    public BusinessProfileDto getProfile(Long id) {
-        return dao.findById(id)
-                .map(mapping::toDto)
-                .orElseThrow(() -> {
+    public PublicBusinessProfileDto getProfile(UUID id) {
+        BusinessProfile profile = dao.find(id);
+        if (profile == null) {
                     logger.warn("Business profile not found: id={}", id);
-                    return new NoSuchElementException("Profile not found: id=" + id);
-                });
+                    throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Profile not found: id=" + id);
+        }
+        return mapping.toPublicDto(profile);
     }
 
     @Override
     @Transactional
-    public List<BusinessProfileDto> getAllProfiles() {
-        List<BusinessProfileDto> profiles = dao.findAll().stream().map(mapping::toDto).toList();
+    public List<PublicBusinessProfileDto> getAllProfiles() {
+        List<PublicBusinessProfileDto> profiles = dao.findAll().stream().map(mapping::toPublicDto).toList();
         logger.debug("Fetched {} business profiles", profiles.size());
         return profiles;
     }
 
     @Override
     @Transactional
-    public BusinessProfileDto update(Long id, UpdateBusinessProfileDto dto) {
-        BusinessProfile existing = dao.findById(id)
-                .orElseThrow(() -> {
+    public BusinessProfileDto update(UUID id, UpdateBusinessProfileDto dto) {
+        BusinessProfile existing = dao.find(id);
+        if (existing == null) {
                     logger.warn("Business profile not found for update: id={}", id);
-                    return new NoSuchElementException("Profile not found: id=" + id);
-                });
+                    throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Profile not found: id=" + id);
+        }
         mapping.updateEntityFromDto(dto, existing);
-        BusinessProfileDto result = mapping.toDto(dao.save(existing));
+        existing.setIsVerified(false);
+        existing.setVerifiedAt(null);
+        existing.setVerifiedBy(null);
+        BusinessProfileDto result = mapping.toDto(dao.update(existing));
         logger.info("Business profile updated: id={}", id);
         return result;
     }
 
     @Override
     @Transactional
-    public void deleteProfile(Long id) {
-        if (dao.findById(id).isEmpty()) {
+    public void deleteProfile(UUID id) {
+        BusinessProfile profile = dao.find(id);
+        if (profile == null) {
             logger.warn("Business profile not found for deletion: id={}", id);
-            throw new NoSuchElementException("Profile not found: id=" + id);
+            throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Profile not found: id=" + id);
         }
-        dao.deleteById(id);
+        dao.delete(id);
         logger.info("Business profile deleted: id={}", id);
     }
 
     @Override
     @Transactional
-    public BusinessProfileDto verify(Long id, Long adminId) {
-        User admin = userRepository.findById(adminId)
-                .orElseThrow(() -> {
+    public BusinessProfileDto verify(UUID id, UUID adminId) {
+        User admin = userDao.find(adminId);
+        if (admin == null) {
                     logger.warn("Admin not found for business profile verification: adminId={}", adminId);
-                    return new NoSuchElementException("User not found: id=" + adminId);
-                });
+                    throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "User not found: id=" + adminId);
+        }
 
-        BusinessProfile existing = dao.findById(id)
-                .orElseThrow(() -> {
+        BusinessProfile existing = dao.find(id);
+        if (existing == null) {
                     logger.warn("Business profile not found for verification: id={}", id);
-                    return new NoSuchElementException("Profile not found: id=" + id);
-                });
+                    throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Profile not found: id=" + id);
+        }
         existing.setIsVerified(true);
         existing.setVerifiedAt(LocalDateTime.now());
         existing.setVerifiedBy(admin);
-        BusinessProfileDto result = mapping.toDto(dao.save(existing));
+        BusinessProfileDto result = mapping.toDto(dao.update(existing));
         logger.info("Business profile verified: profileUserId={}, verifiedBy={}",
                 id, admin.getUserId());
         return result;

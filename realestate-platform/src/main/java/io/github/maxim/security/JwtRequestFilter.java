@@ -1,6 +1,6 @@
 package io.github.maxim.security;
 
-import io.github.maxim.util.JwtTokenUtils;
+import io.github.maxim.service.serviceimpl.JwtTokenManager;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -27,7 +27,7 @@ import java.io.IOException;
 public class JwtRequestFilter extends OncePerRequestFilter {
     private static final String BEARER = "Bearer ";
 
-    private final JwtTokenUtils jwtTokenUtils;
+    private final JwtTokenManager jwtTokenManager;
     private final UserDetailsService userDetailsService;
 
     @Override
@@ -44,7 +44,7 @@ public class JwtRequestFilter extends OncePerRequestFilter {
 
     private void authenticate(String jwt, HttpServletRequest request) {
         try {
-            String username = jwtTokenUtils.getUsername(jwt);
+            String username = jwtTokenManager.getUsername(jwt);
             if (username == null) return;
 
             UserDetails user = userDetailsService.loadUserByUsername(username);

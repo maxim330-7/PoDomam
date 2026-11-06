@@ -4,6 +4,7 @@ import io.github.maxim.enums.PropertyType;
 import io.github.maxim.enums.RenovationType;
 import java.math.BigDecimal;
 
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

@@ -1,5 +1,7 @@
 package io.github.maxim.entity;
 
+import java.util.UUID;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -23,9 +25,9 @@ import lombok.Setter;
 public class ListingImage {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.UUID)
     @Column(name = "image_id")
-    private Long imageId;
+    private UUID imageId;
 
     @Column(name = "image_url", nullable = false)
     private String imageUrl;

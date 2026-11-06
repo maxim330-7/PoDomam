@@ -1,5 +1,7 @@
 package io.github.maxim.entity;
 
+import java.util.UUID;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -30,9 +32,9 @@ import java.util.List;
 public class Dialog {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.UUID)
     @Column(name = "dialog_id")
-    private Long dialogId;
+    private UUID dialogId;
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;

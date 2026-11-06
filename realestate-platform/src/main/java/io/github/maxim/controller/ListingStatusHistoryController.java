@@ -1,5 +1,7 @@
 package io.github.maxim.controller;
 
+import java.util.UUID;
+
 import io.github.maxim.dto.ListingStatusHistoryDto;
 import io.github.maxim.service.ListingStatusHistoryService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,13 +32,13 @@ public class ListingStatusHistoryController {
 
     @GetMapping("/{id}")
     @PreAuthorize("@authorization.canReadStatusHistoryEntry(#p0, authentication.name)")
-    public ListingStatusHistoryDto read(@PathVariable Long id) {
+    public ListingStatusHistoryDto read(@PathVariable UUID id) {
         return service.getEntry(id);
     }
 
     @GetMapping("/listings/{listingId}")
     @PreAuthorize("@authorization.canReadListingStatusHistory(#p0, authentication.name)")
-    public List<ListingStatusHistoryDto> readByListing(@PathVariable Long listingId) {
+    public List<ListingStatusHistoryDto> readByListing(@PathVariable UUID listingId) {
         return service.getByListing(listingId);
     }
 }

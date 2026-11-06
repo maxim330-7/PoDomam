@@ -5,8 +5,9 @@ import java.util.Optional;
 import java.util.List;
 
 public interface UserRepository {
-    Optional<User> findById(Long id);
-    User save(User entity);
-    List<User> findAll();
     Optional<User> findByEmail(String email);
+    Optional<User> findByEmailIncludingDeleted(String email);
+    boolean existsByLogin(String login);
+    List<User> findAll(int offset, int size);
+    long countAll();
 }

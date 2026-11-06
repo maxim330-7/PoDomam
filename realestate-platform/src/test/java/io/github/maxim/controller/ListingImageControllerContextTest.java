@@ -1,127 +1,188 @@
 package io.github.maxim.controller;
 
-import io.github.maxim.config.TestJpaConfig;
-import io.github.maxim.config.WebConfig;
-import io.github.maxim.repository.BuildingRepository;
-import io.github.maxim.repository.ListingRepository;
-import io.github.maxim.repository.UserRepository;
-import io.github.maxim.entity.Building;
 import io.github.maxim.entity.Listing;
+import io.github.maxim.entity.ListingImage;
 import io.github.maxim.entity.User;
-import io.github.maxim.enums.ElevatorType;
 import io.github.maxim.enums.ListingStatusType;
-import io.github.maxim.enums.ParkingType;
-import io.github.maxim.enums.PropertyType;
-import io.github.maxim.enums.RenovationType;
 import io.github.maxim.enums.RoleType;
-import io.github.maxim.enums.WallMaterialType;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
-import org.springframework.test.context.web.WebAppConfiguration;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers;
-import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.support.TransactionTemplate;
-import org.springframework.web.context.WebApplicationContext;
 
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.UUID;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@ExtendWith(SpringExtension.class)
-@ContextConfiguration(classes = {WebConfig.class, TestJpaConfig.class})
-@WebAppConfiguration
-class ListingImageControllerContextTest {
+class ListingImageControllerContextTest extends AbstractControllerIntegrationTest {
 
-    @Autowired private WebApplicationContext webApplicationContext;
-    @Autowired private UserRepository userRepository;
-    @Autowired private BuildingRepository buildingRepository;
-    @Autowired private ListingRepository listingRepository;
-    @Autowired private PlatformTransactionManager transactionManager;
+    @Test
+    void create_shouldAddImage_whenActorOwnsListing() throws Exception {
+        // Arrange
+        User owner = persistUser(RoleType.USER);
+        Listing listing = persistListing(owner, persistBuilding(), ListingStatusType.ACTIVE);
+        String body = "{\"listingId\":\"%s\",\"imageUrl\":\"https://example.test/image.jpg\",\"sortOrder\":1}"
+                .formatted(listing.getListingId());
 
-    private MockMvc mockMvc;
-    private Long listingId;
-    private String sellerEmail;
+        // Act
+        var result = mockMvc.perform(asUser(post("/api/images").contentType(MediaType.APPLICATION_JSON)
+                .content(body), owner));
 
-    @BeforeEach
-    void setUp() {
-        this.mockMvc = MockMvcBuilders.webAppContextSetup(this.webApplicationContext)
-                .apply(SecurityMockMvcConfigurers.springSecurity()).build();
-
-        TransactionTemplate tx = new TransactionTemplate(transactionManager);
-        tx.execute(status -> {
-            User seller = createUser("seller_" + UUID.randomUUID());
-            sellerEmail = seller.getEmail();
-
-            Building building = new Building();
-            building.setWallMaterial(WallMaterialType.BRICK);
-            building.setFloorsTotal(9);
-            building.setCountry("RU");
-            building.setRegion("R");
-            building.setLocality("L");
-            building.setStreet("S");
-            building.setHouseNumber("1");
-            building.setElevator(ElevatorType.NONE);
-            building.setParking(ParkingType.NONE);
-            building.setCreatedAt(LocalDateTime.now());
-            buildingRepository.save(building);
-
-            Listing listing = new Listing();
-            listing.setSeller(seller);
-            listing.setBuilding(building);
-            listing.setTitle("Test Listing");
-            listing.setPrice(new BigDecimal("10000"));
-            listing.setIsPrimaryMarket(false);
-            listing.setIsRent(false);
-            listing.setRenovation(RenovationType.NONE);
-            listing.setPropertyType(PropertyType.APARTMENT);
-            listing.setStatus(ListingStatusType.DRAFT);
-            listing.setCreatedAt(LocalDateTime.now());
-            listingId = listingRepository.save(listing).getListingId();
-
-            return null;
-        });
-    }
-
-    private User createUser(String login) {
-        User user = new User();
-        user.setLogin(login);
-        user.setEmail(login + "@test.com");
-        user.setLastName("Test");
-        user.setPasswordHash("hash");
-        user.setCreatedAt(LocalDateTime.now());
-        user.setRole(RoleType.USER);
-        return userRepository.save(user);
+        // Assert
+        result.andExpect(status().isCreated()).andExpect(jsonPath("$.listingId").value(listing.getListingId().toString()));
     }
 
     @Test
-    void create_ShouldReturnCreatedImage() throws Exception {
-        String json = """
-                {
-                    "listingId": %d,
-                    "imageUrl": "https://example.com/img.jpg",
-                    "sortOrder": 1
-                }
-                """.formatted(listingId);
+    void create_shouldReturnUnauthorized_whenActorIsAnonymous() throws Exception {
+        // Arrange
+        User owner = persistUser(RoleType.USER);
+        Listing listing = persistListing(owner, persistBuilding(), ListingStatusType.ACTIVE);
+        String body = "{\"listingId\":\"%s\",\"imageUrl\":\"https://example.test/image.jpg\",\"sortOrder\":1}"
+                .formatted(listing.getListingId());
 
-        mockMvc.perform(post("/api/images")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(json)
-                        .with(user(sellerEmail).roles("USER")))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.imageUrl").value("https://example.com/img.jpg"))
-                .andExpect(jsonPath("$.listingId").value(listingId));
+        // Act
+        var result = mockMvc.perform(post("/api/images").contentType(MediaType.APPLICATION_JSON).content(body));
+
+        // Assert
+        result.andExpect(status().isUnauthorized());
     }
 
+    @Test
+    void create_shouldReturnForbidden_whenActorDoesNotOwnListing() throws Exception {
+        // Arrange
+        User owner = persistUser(RoleType.USER);
+        User actor = persistUser(RoleType.USER);
+        Listing listing = persistListing(owner, persistBuilding(), ListingStatusType.ACTIVE);
+        String body = "{\"listingId\":\"%s\",\"imageUrl\":\"https://example.test/image.jpg\",\"sortOrder\":1}"
+                .formatted(listing.getListingId());
+
+        // Act
+        var result = mockMvc.perform(asUser(post("/api/images").contentType(MediaType.APPLICATION_JSON)
+                .content(body), actor));
+
+        // Assert
+        result.andExpect(status().isForbidden());
+    }
+
+    @Test
+    void create_shouldReturnUnprocessableEntity_whenRequiredFieldsAreMissing() throws Exception {
+        // Arrange
+        User owner = persistUser(RoleType.USER);
+
+        // Act
+        var result = mockMvc.perform(asUser(post("/api/images").contentType(MediaType.APPLICATION_JSON)
+                .content("{}"), owner));
+
+        // Assert
+        result.andExpect(status().isUnprocessableEntity());
+    }
+
+    @Test
+    void read_shouldReturnImageWithoutAuthentication_whenListingIsPublic() throws Exception {
+        // Arrange
+        User owner = persistUser(RoleType.USER);
+        Listing listing = persistListing(owner, persistBuilding(), ListingStatusType.ACTIVE);
+        ListingImage image = persistImage(listing, 1);
+
+        // Act
+        var result = mockMvc.perform(get("/api/images/{id}", image.getImageId()));
+
+        // Assert
+        result.andExpect(status().isOk()).andExpect(jsonPath("$.imageUrl").value(image.getImageUrl()));
+    }
+
+    @Test
+    void read_shouldReturnForbidden_whenImageDoesNotExist() throws Exception {
+        // Arrange
+        UUID missingId = UUID.fromString("00000000-0000-0000-0000-000000000601");
+
+        // Act
+        var result = mockMvc.perform(get("/api/images/{id}", missingId));
+
+        // Assert
+        result.andExpect(status().isForbidden());
+    }
+
+    @Test
+    void readByListing_shouldReturnImagesWithoutAuthentication_whenListingIsActive() throws Exception {
+        // Arrange
+        User owner = persistUser(RoleType.USER);
+        Listing listing = persistListing(owner, persistBuilding(), ListingStatusType.ACTIVE);
+        persistImage(listing, 1);
+
+        // Act
+        var result = mockMvc.perform(get("/api/images/listings/{listingId}", listing.getListingId()));
+
+        // Assert
+        result.andExpect(status().isOk()).andExpect(jsonPath("$[0].sortOrder").value(1));
+    }
+
+    @Test
+    void readByListing_shouldReturnForbidden_whenListingIsDraftAndActorIsAnonymous() throws Exception {
+        // Arrange
+        User owner = persistUser(RoleType.USER);
+        Listing listing = persistListing(owner, persistBuilding(), ListingStatusType.DRAFT);
+
+        // Act
+        var result = mockMvc.perform(get("/api/images/listings/{listingId}", listing.getListingId()));
+
+        // Assert
+        result.andExpect(status().isForbidden());
+    }
+
+    @Test
+    void update_shouldChangeImage_whenActorOwnsListing() throws Exception {
+        // Arrange
+        User owner = persistUser(RoleType.USER);
+        Listing listing = persistListing(owner, persistBuilding(), ListingStatusType.ACTIVE);
+        ListingImage image = persistImage(listing, 1);
+
+        // Act
+        var result = mockMvc.perform(asUser(put("/api/images/{id}", image.getImageId())
+                .contentType(MediaType.APPLICATION_JSON).content("{\"imageUrl\":\"https://example.test/new.jpg\"}"), owner));
+
+        // Assert
+        result.andExpect(status().isOk()).andExpect(jsonPath("$.imageUrl").value("https://example.test/new.jpg"));
+    }
+
+    @Test
+    void update_shouldReturnForbidden_whenActorDoesNotOwnListing() throws Exception {
+        // Arrange
+        User owner = persistUser(RoleType.USER);
+        User actor = persistUser(RoleType.USER);
+        Listing listing = persistListing(owner, persistBuilding(), ListingStatusType.ACTIVE);
+        ListingImage image = persistImage(listing, 1);
+
+        // Act
+        var result = mockMvc.perform(asUser(put("/api/images/{id}", image.getImageId())
+                .contentType(MediaType.APPLICATION_JSON).content("{}"), actor));
+
+        // Assert
+        result.andExpect(status().isForbidden());
+    }
+
+    @Test
+    void delete_shouldRemoveImage_whenActorOwnsListing() throws Exception {
+        // Arrange
+        User owner = persistUser(RoleType.USER);
+        Listing listing = persistListing(owner, persistBuilding(), ListingStatusType.ACTIVE);
+        ListingImage image = persistImage(listing, 1);
+
+        // Act
+        var result = mockMvc.perform(asUser(delete("/api/images/{id}", image.getImageId()), owner));
+
+        // Assert
+        result.andExpect(status().isNoContent());
+    }
+
+    private ListingImage persistImage(Listing listing, int sortOrder) {
+        ListingImage image = new ListingImage();
+        image.setListing(listing);
+        image.setImageUrl("https://example.test/image-" + sortOrder + ".jpg");
+        image.setSortOrder(sortOrder);
+        return inTransaction(() -> imageDao.save(image));
+    }
 }

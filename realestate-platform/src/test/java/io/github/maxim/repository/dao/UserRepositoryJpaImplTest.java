@@ -1,62 +1,121 @@
 package io.github.maxim.repository.dao;
 
+import io.github.maxim.repository.GenericDao;
 import io.github.maxim.config.TestJpaConfig;
+import io.github.maxim.controller.IntegrationTestContextInitializer;
 import io.github.maxim.entity.User;
 import io.github.maxim.enums.RoleType;
 import io.github.maxim.repository.UserRepository;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
+import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@SpringJUnitConfig(TestJpaConfig.class)
+@ExtendWith(SpringExtension.class)
+@ContextConfiguration(classes = TestJpaConfig.class, initializers = IntegrationTestContextInitializer.class)
+@TestPropertySource(properties = "encryption.key=unit-test-key-16")
 @Transactional
 class UserRepositoryJpaImplTest {
+    @Autowired private UserRepository userRepository;
+    @Autowired private GenericDao<User, UUID> userDao;
+    @PersistenceContext private EntityManager entityManager;
 
-    @Autowired UserRepository userRepository;
+    @Test
+    void findByEmail_shouldReturnMatchingUser_whenEmailExists() {
+        // Arrange
+        User saved = userDao.save(user("ivan.login"));
+        entityManager.flush();
 
-    private User buildUser(String login) {
+        // Act
+        Optional<User> result = userRepository.findByEmail(saved.getEmail());
+
+        // Assert
+        assertEquals(saved.getUserId(), result.orElseThrow().getUserId());
+    }
+
+    @Test
+    void findByEmail_shouldReturnEmpty_whenEmailDoesNotExist() {
+        // Arrange
+        // Act
+        Optional<User> result = userRepository.findByEmail("missing@example.com");
+
+        // Assert
+        assertEquals(Optional.empty(), result);
+    }
+
+    @Test
+    void existsByLogin_shouldReturnTrue_whenLoginExists() {
+        // Arrange
+        userDao.save(user("ivan.login"));
+        entityManager.flush();
+
+        // Act
+        boolean result = userRepository.existsByLogin("ivan.login");
+
+        // Assert
+        assertEquals(true, result);
+    }
+
+    @Test
+    void existsByLogin_shouldReturnFalse_whenLoginDoesNotExist() {
+        // Arrange
+        // Act
+        boolean result = userRepository.existsByLogin("unregistered.login");
+
+        // Assert
+        assertEquals(false, result);
+    }
+
+    @Test
+    void findAll_shouldReturnOnlyRequestedPage_whenOffsetAndSizeAreProvided() {
+        // Arrange
+        userDao.save(user("page-one.login"));
+        userDao.save(user("page-two.login"));
+        userDao.save(user("page-three.login"));
+        entityManager.flush();
+
+        // Act
+        List<User> result = userRepository.findAll(1, 1);
+
+        // Assert
+        assertEquals(1, result.size());
+    }
+
+    @Test
+    void countAll_shouldReturnNumberOfUsers_whenUsersExist() {
+        // Arrange
+        userDao.save(user("first.login"));
+        userDao.save(user("second.login"));
+        entityManager.flush();
+
+        // Act
+        long result = userRepository.countAll();
+
+        // Assert
+        assertEquals(2L, result);
+    }
+
+    private static User user(String login) {
         User user = new User();
         user.setLogin(login);
-        user.setEmail(login + "@test.com");
-        user.setLastName("Test");
-        user.setPasswordHash("hash");
+        user.setEmail(login + "@example.com");
+        user.setLastName("Петров");
+        user.setPasswordHash("encoded-password");
         user.setCreatedAt(LocalDateTime.now());
         user.setRole(RoleType.USER);
         user.setBlocked(false);
         return user;
-    }
-
-    @Test
-    void saveAndFindById() {
-        User saved = userRepository.save(buildUser("u1"));
-        assertNotNull(saved.getUserId());
-
-        Optional<User> found = userRepository.findById(saved.getUserId());
-        assertTrue(found.isPresent());
-        assertEquals("u1", found.get().getLogin());
-    }
-
-    @Test
-    void findAll_returnsSavedUsers() {
-        userRepository.save(buildUser("u2"));
-        userRepository.save(buildUser("u3"));
-        assertTrue(userRepository.findAll().size() >= 2);
-    }
-
-    @Test
-    void findByEmail_returnsMatchingUser() {
-        User saved = userRepository.save(buildUser("u4"));
-        assertTrue(userRepository.findByEmail("u4@test.com").isPresent());
-        assertFalse(userRepository.findByEmail("missing@test.com").isPresent());
-        assertEquals(saved.getUserId(), userRepository.findByEmail("u4@test.com").orElseThrow().getUserId());
     }
 }

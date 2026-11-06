@@ -3,7 +3,7 @@ services:
     image: postgres:16.8
     restart: unless-stopped
     environment:
-      POSTGRES_USER: postgres
+      POSTGRES_USER: ${DB_USERNAME}
       POSTGRES_DB: postgres
       POSTGRES_PASSWORD: ${DB_PASSWORD}
     ports:
@@ -22,9 +22,10 @@ services:
     ports:
       - "8080:8080"
     environment:
+      DB_DRIVER: ${DB_DRIVER}
       JAVA_TOOL_OPTIONS: >
-        -Ddb.url=jdbc:postgresql://postgres:5432/postgres
-        -Ddb.username=postgres
+        -Ddb.url=${DB_URL}
+        -Ddb.username=${DB_USERNAME}
         -Ddb.password=${DB_PASSWORD}
         -Djwt.secret=${JWT_SECRET}
         -Dencryption.key=${ENCRYPTION_KEY}

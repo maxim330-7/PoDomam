@@ -1,5 +1,7 @@
 package io.github.maxim.entity;
 
+import java.util.UUID;
+
 import io.github.maxim.enums.ElevatorType;
 import io.github.maxim.enums.ParkingType;
 import io.github.maxim.enums.WallMaterialType;
@@ -16,8 +18,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.annotations.SoftDelete;
-import org.hibernate.annotations.SoftDeleteType;
 import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDateTime;
@@ -32,9 +32,9 @@ import java.util.List;
 @Table(name = "buildings")
 public class Building {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.UUID)
     @Column(name = "building_id")
-    private Long buildingId;
+    private UUID buildingId;
 
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(name = "wall_material", nullable = false)

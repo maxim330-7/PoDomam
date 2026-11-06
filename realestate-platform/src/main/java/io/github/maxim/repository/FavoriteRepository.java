@@ -1,17 +1,16 @@
 package io.github.maxim.repository;
 
+import java.util.UUID;
+
 import io.github.maxim.entity.Favorite;
 
 import java.util.List;
 import java.util.Optional;
 
 public interface FavoriteRepository {
-    Favorite save(Favorite entity);
-    Optional<Favorite> findByListingIdAndUserId(Long listingId, Long userId);
-    List<Favorite> findAll();
-    List<Favorite> findByUserId(Long userId);
-    void deleteByListingIdAndUserId(Long listingId, Long userId);
-    boolean existsById(Long listingId, String viewerEmail);
-    void deleteById(Favorite.FavoriteId id);
-    long countByListingId(Long listingId);
+    Optional<Favorite> findByListingIdAndUserId(UUID listingId, UUID userId);
+    List<Favorite> findByUserId(UUID userId);
+    void deleteByListingIdAndUserId(UUID listingId, UUID userId);
+    boolean existsById(UUID listingId, String viewerEmail);
+    long countByListingId(UUID listingId);
 }

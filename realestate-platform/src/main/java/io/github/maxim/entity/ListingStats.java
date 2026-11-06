@@ -14,6 +14,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Getter
@@ -25,7 +26,7 @@ public class ListingStats {
 
     @Id
     @Column(name = "listing_id")
-    private Long listingId;
+    private UUID listingId;
 
     @Column(name = "impressions", nullable = false)
     private Long impressions;

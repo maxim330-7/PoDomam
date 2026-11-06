@@ -1,14 +1,16 @@
 package io.github.maxim.service;
 
+import java.util.UUID;
+
 import io.github.maxim.dto.CreateMessageDto;
 import io.github.maxim.dto.MessageDto;
 import io.github.maxim.dto.UpdateMessageDto;
-import java.util.List;
+import io.github.maxim.dto.PageResponse;
 
 public interface MessageService {
     MessageDto create(CreateMessageDto dto, String actorEmail);
-    MessageDto getMessage(Long id, String actorEmail);
-    List<MessageDto> getMessagesByDialog(Long dialogId, String actorEmail);
-    MessageDto update(Long id, UpdateMessageDto dto, String actorEmail);
-    void deleteMessage(Long id, String actorEmail);
+    MessageDto getMessage(UUID id, String actorEmail);
+    PageResponse<MessageDto> getMessagesByDialog(UUID dialogId, String actorEmail, int page, int size);
+    MessageDto update(UUID id, UpdateMessageDto dto, String actorEmail);
+    void deleteMessage(UUID id, String actorEmail);
 }

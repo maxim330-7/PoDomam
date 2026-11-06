@@ -1,118 +1,243 @@
 package io.github.maxim.controller;
 
-import io.github.maxim.config.TestJpaConfig;
-import io.github.maxim.config.WebConfig;
-import io.github.maxim.repository.DialogRepository;
-import io.github.maxim.repository.UserRepository;
 import io.github.maxim.entity.Dialog;
+import io.github.maxim.entity.Listing;
+import io.github.maxim.entity.Message;
 import io.github.maxim.entity.User;
+import io.github.maxim.enums.ListingStatusType;
 import io.github.maxim.enums.RoleType;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
-import org.springframework.test.context.web.WebAppConfiguration;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers;
-import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.support.TransactionTemplate;
-import org.springframework.web.context.WebApplicationContext;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@ExtendWith(SpringExtension.class)
-@ContextConfiguration(classes = {WebConfig.class, TestJpaConfig.class})
-@WebAppConfiguration
-class MessageControllerContextTest {
+class MessageControllerContextTest extends AbstractControllerIntegrationTest {
 
-    @Autowired private WebApplicationContext webApplicationContext;
-    @Autowired private UserRepository userRepository;
-    @Autowired private DialogRepository dialogRepository;
-    @Autowired private PlatformTransactionManager transactionManager;
+    @Test
+    void create_shouldUseAuthenticatedParticipantAsSender_whenMessageIsValid() throws Exception {
+        // Arrange
+        User buyer = persistUser(RoleType.USER);
+        Dialog dialog = persistDialog(buyer, null, null);
+        String body = "{\"dialogId\":\"%s\",\"senderId\":\"00000000-0000-0000-0000-000000000999\",\"encryptedText\":\"Привет\"}"
+                .formatted(dialog.getDialogId());
 
-    private MockMvc mockMvc;
-    private Long dialogId;
-    private Long senderId;
-    private String senderEmail;
+        // Act
+        var result = mockMvc.perform(asUser(post("/api/messages").contentType(MediaType.APPLICATION_JSON)
+                .content(body), buyer));
 
-    @BeforeEach
-    void setUp() {
-        this.mockMvc = MockMvcBuilders.webAppContextSetup(this.webApplicationContext)
-                .apply(SecurityMockMvcConfigurers.springSecurity()).build();
-
-        TransactionTemplate tx = new TransactionTemplate(transactionManager);
-        tx.execute(status -> {
-            User buyer = createUser("buyer_" + UUID.randomUUID());
-            senderId = buyer.getUserId();
-            senderEmail = buyer.getEmail();
-
-            Dialog dialog = new Dialog();
-            dialog.setBuyer(buyer);
-            dialog.setCreatedAt(LocalDateTime.now());
-            dialogId = dialogRepository.save(dialog).getDialogId();
-
-            return null;
-        });
-    }
-
-    private User createUser(String login) {
-        User user = new User();
-        user.setFirstName("MessageAuthor");
-        user.setAvatarUrl("https://example.test/message-author.png");
-        user.setLogin(login);
-        user.setEmail(login + "@test.com");
-        user.setLastName("Test");
-        user.setPasswordHash("hash");
-        user.setCreatedAt(LocalDateTime.now());
-        user.setRole(RoleType.USER);
-        return userRepository.save(user);
+        // Assert
+        result.andExpect(status().isCreated()).andExpect(jsonPath("$.senderId").value(buyer.getUserId().toString()))
+                .andExpect(jsonPath("$.encryptedText").value("Привет"));
     }
 
     @Test
-    void create_ShouldReturnCreatedMessage() throws Exception {
-        String json = """
-                {
-                    "dialogId": %d,
-                    "senderId": 999999,
-                    "encryptedText": "Hello"
-                }
-                """.formatted(dialogId);
+    void create_shouldReturnUnauthorized_whenActorIsAnonymous() throws Exception {
+        // Arrange
+        User buyer = persistUser(RoleType.USER);
+        Dialog dialog = persistDialog(buyer, null, null);
+        String body = "{\"dialogId\":\"%s\",\"encryptedText\":\"Привет\"}".formatted(dialog.getDialogId());
 
-        mockMvc.perform(post("/api/messages")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(json)
-                        .with(user(senderEmail).roles("USER")))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.dialogId").value(dialogId))
-                .andExpect(jsonPath("$.senderId").value(senderId))
-                .andExpect(jsonPath("$.encryptedText").value("Hello"));
-        // senderId из тела запроса игнорируется; отправителем становится текущий пользователь.
-        mockMvc.perform(get("/api/messages/dialogs/{dialogId}", dialogId)
-                        .accept(MediaType.APPLICATION_JSON)
-                        .with(user(senderEmail).roles("USER")))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].senderId").value(senderId));
+        // Act
+        var result = mockMvc.perform(post("/api/messages").contentType(MediaType.APPLICATION_JSON).content(body));
+
+        // Assert
+        result.andExpect(status().isUnauthorized());
     }
 
     @Test
-    void readDialogHistory_ShouldReturnJsonArrayWithStatus200() throws Exception {
-        mockMvc.perform(get("/api/messages/dialogs/{dialogId}", dialogId)
-                        .accept(MediaType.APPLICATION_JSON)
-                        .with(user(senderEmail).roles("USER")))
-                .andExpect(status().isOk())
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
-                .andExpect(jsonPath("$").isArray());
+    void create_shouldReturnBadRequest_whenMessageTextIsMissing() throws Exception {
+        // Arrange
+        User buyer = persistUser(RoleType.USER);
+        Dialog dialog = persistDialog(buyer, null, null);
+
+        // Act
+        var result = mockMvc.perform(asUser(post("/api/messages").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"dialogId\":\"%s\"}".formatted(dialog.getDialogId())), buyer));
+
+        // Assert
+        result.andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void create_shouldReturnForbidden_whenActorIsNotDialogParticipant() throws Exception {
+        // Arrange
+        User buyer = persistUser(RoleType.USER);
+        User actor = persistUser(RoleType.USER);
+        Dialog dialog = persistDialog(buyer, null, null);
+        String body = "{\"dialogId\":\"%s\",\"encryptedText\":\"Привет\"}".formatted(dialog.getDialogId());
+
+        // Act
+        var result = mockMvc.perform(asUser(post("/api/messages").contentType(MediaType.APPLICATION_JSON)
+                .content(body), actor));
+
+        // Assert
+        result.andExpect(status().isForbidden());
+    }
+
+    @Test
+    void read_shouldReturnMessageAndMarkItRead_whenActorIsDialogParticipant() throws Exception {
+        // Arrange
+        User buyer = persistUser(RoleType.USER);
+        Dialog dialog = persistDialog(buyer, null, null);
+        Message message = persistMessage(dialog, buyer, LocalDateTime.now());
+
+        // Act
+        var result = mockMvc.perform(asUser(get("/api/messages/{id}", message.getMessageId()), buyer));
+
+        // Assert
+        result.andExpect(status().isOk()).andExpect(jsonPath("$.messageId").value(message.getMessageId().toString()))
+                .andExpect(jsonPath("$.isRead").value(true));
+    }
+
+    @Test
+    void read_shouldReturnForbidden_whenActorIsNotDialogParticipant() throws Exception {
+        // Arrange
+        User buyer = persistUser(RoleType.USER);
+        User actor = persistUser(RoleType.USER);
+        Dialog dialog = persistDialog(buyer, null, null);
+        Message message = persistMessage(dialog, buyer, LocalDateTime.now());
+
+        // Act
+        var result = mockMvc.perform(asUser(get("/api/messages/{id}", message.getMessageId()), actor));
+
+        // Assert
+        result.andExpect(status().isForbidden());
+    }
+
+    @Test
+    void readByDialog_shouldReturnPagedMessages_whenActorIsParticipant() throws Exception {
+        // Arrange
+        User buyer = persistUser(RoleType.USER);
+        Dialog dialog = persistDialog(buyer, null, null);
+        persistMessage(dialog, buyer, LocalDateTime.now());
+
+        // Act
+        var result = mockMvc.perform(asUser(get("/api/messages/dialogs/{dialogId}", dialog.getDialogId())
+                .param("page", "0").param("size", "5"), buyer));
+
+        // Assert
+        result.andExpect(status().isOk()).andExpect(jsonPath("$.content").isArray())
+                .andExpect(jsonPath("$.page").value(0)).andExpect(jsonPath("$.size").value(5))
+                .andExpect(jsonPath("$.totalElements").value(1)).andExpect(jsonPath("$.totalPages").value(1));
+    }
+
+    @Test
+    void readByDialog_shouldReturnForbidden_whenActorIsNotParticipant() throws Exception {
+        // Arrange
+        User buyer = persistUser(RoleType.USER);
+        User actor = persistUser(RoleType.USER);
+        Dialog dialog = persistDialog(buyer, null, null);
+
+        // Act
+        var result = mockMvc.perform(asUser(get("/api/messages/dialogs/{dialogId}", dialog.getDialogId()), actor));
+
+        // Assert
+        result.andExpect(status().isForbidden());
+    }
+
+    @Test
+    void readByDialog_shouldReturnBadRequest_whenPageIsNegative() throws Exception {
+        // Arrange
+        User buyer = persistUser(RoleType.USER);
+        Dialog dialog = persistDialog(buyer, null, null);
+
+        // Act
+        var result = mockMvc.perform(asUser(get("/api/messages/dialogs/{dialogId}", dialog.getDialogId())
+                .param("page", "-1"), buyer));
+
+        // Assert
+        result.andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void update_shouldEditMessageWithin24Hours_whenActorIsSender() throws Exception {
+        // Arrange
+        User buyer = persistUser(RoleType.USER);
+        Dialog dialog = persistDialog(buyer, null, null);
+        Message message = persistMessage(dialog, buyer, LocalDateTime.now());
+
+        // Act
+        var result = mockMvc.perform(asUser(put("/api/messages/{id}", message.getMessageId())
+                .contentType(MediaType.APPLICATION_JSON).content("{\"encryptedText\":\"Изменённый текст\"}"), buyer));
+
+        // Assert
+        result.andExpect(status().isOk()).andExpect(jsonPath("$.encryptedText").value("Изменённый текст"));
+    }
+
+    @Test
+    void update_shouldReturnForbidden_whenMessageIsOlderThan24Hours() throws Exception {
+        // Arrange
+        User buyer = persistUser(RoleType.USER);
+        Dialog dialog = persistDialog(buyer, null, null);
+        Message message = persistMessage(dialog, buyer, LocalDateTime.now().minusDays(2));
+
+        // Act
+        var result = mockMvc.perform(asUser(put("/api/messages/{id}", message.getMessageId())
+                .contentType(MediaType.APPLICATION_JSON).content("{\"encryptedText\":\"Изменённый текст\"}"), buyer));
+
+        // Assert
+        result.andExpect(status().isForbidden());
+    }
+
+    @Test
+    void update_shouldReturnBadRequest_whenTextIsBlank() throws Exception {
+        // Arrange
+        User buyer = persistUser(RoleType.USER);
+        Dialog dialog = persistDialog(buyer, null, null);
+        Message message = persistMessage(dialog, buyer, LocalDateTime.now());
+
+        // Act
+        var result = mockMvc.perform(asUser(put("/api/messages/{id}", message.getMessageId())
+                .contentType(MediaType.APPLICATION_JSON).content("{\"encryptedText\":\" \"}"), buyer));
+
+        // Assert
+        result.andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void delete_shouldDeleteMessage_whenActorIsSender() throws Exception {
+        // Arrange
+        User buyer = persistUser(RoleType.USER);
+        Dialog dialog = persistDialog(buyer, null, null);
+        Message message = persistMessage(dialog, buyer, LocalDateTime.now());
+
+        // Act
+        var result = mockMvc.perform(asUser(delete("/api/messages/{id}", message.getMessageId()), buyer));
+
+        // Assert
+        result.andExpect(status().isNoContent());
+    }
+
+    @Test
+    void delete_shouldReturnForbidden_whenActorIsNotSender() throws Exception {
+        // Arrange
+        User buyer = persistUser(RoleType.USER);
+        User actor = persistUser(RoleType.USER);
+        Dialog dialog = persistDialog(buyer, null, null);
+        Message message = persistMessage(dialog, buyer, LocalDateTime.now());
+
+        // Act
+        var result = mockMvc.perform(asUser(delete("/api/messages/{id}", message.getMessageId()), actor));
+
+        // Assert
+        result.andExpect(status().isForbidden());
+    }
+
+    private Message persistMessage(Dialog dialog, User sender, LocalDateTime sentAt) {
+        Message message = new Message();
+        message.setDialog(dialog);
+        message.setSender(sender);
+        message.setEncryptedText("Сообщение из тестовой фикстуры");
+        message.setIsRead(false);
+        message.setSentAt(sentAt);
+        return inTransaction(() -> messageDao.save(message));
     }
 }
