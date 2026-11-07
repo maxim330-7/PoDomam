@@ -2,8 +2,10 @@ package io.github.maxim.entity;
 
 import java.util.UUID;
 
+import io.github.maxim.converter.ListingStatusTypeConverter;
 import io.github.maxim.enums.ListingStatusType;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -34,11 +36,11 @@ public class ListingStatusHistory {
     @Column(name = "log_id")
     private UUID logId;
 
-    @Enumerated(EnumType.ORDINAL)
+    @Convert(converter = ListingStatusTypeConverter.class)
     @Column(name = "old_status_id", nullable = false)
     private ListingStatusType oldStatus;
 
-    @Enumerated(EnumType.ORDINAL)
+    @Convert(converter = ListingStatusTypeConverter.class)
     @Column(name = "new_status_id", nullable = false)
     private ListingStatusType newStatus;
 

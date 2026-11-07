@@ -100,19 +100,15 @@ class ListingServiceImplTest {
         Listing listing = new Listing();
         listing.setListingId(LISTING_ID);
         ListingDto expected = new ListingDto();
+
         when(userDao.find(OWNER_ID)).thenReturn(seller);
         when(buildingDao.find(BUILDING_ID)).thenReturn(building);
         when(mapper.toEntity(input)).thenReturn(listing);
         when(listingDao.save(any(Listing.class))).thenReturn(listing);
         when(mapper.toDto(listing)).thenReturn(expected);
 
-        System.out.println("input.getSellerId() = " + input.getSellerId());
-        System.out.println("OWNER_ID = " + OWNER_ID);
-        System.out.println("userDao = " + userDao);
-        System.out.println("userDao.find(OWNER_ID) = " + userDao.find(OWNER_ID));
-
         // Act
-        ListingDto result = service.create(input);
+        ListingDto result = service.create(input, OWNER_ID);
 
         // Assert
         assertEquals(new CreationOutcome(expected, ListingStatusType.DRAFT),
@@ -127,7 +123,8 @@ class ListingServiceImplTest {
         when(userDao.find(OWNER_ID)).thenReturn(null);
 
         // Act
-        ApiException exception = assertThrows(ApiException.class, () -> service.create(createListingRequest()));
+        ApiException exception = assertThrows(ApiException.class,
+                () -> service.create(createListingRequest(), OWNER_ID));
 
         // Assert
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatus());
@@ -142,7 +139,8 @@ class ListingServiceImplTest {
         when(buildingDao.find(BUILDING_ID)).thenReturn(null);
 
         // Act
-        ApiException exception = assertThrows(ApiException.class, () -> service.create(createListingRequest()));
+        ApiException exception = assertThrows(ApiException.class,
+                () -> service.create(createListingRequest(), OWNER_ID));
 
         // Assert
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatus());
@@ -471,7 +469,6 @@ class ListingServiceImplTest {
 
     private static CreateListingDto createListingRequest() {
         CreateListingDto dto = new CreateListingDto();
-        dto.setSellerId(OWNER_ID);
         dto.setBuildingId(BUILDING_ID);
         dto.setTitle("listing draft");
         dto.setPrice(new BigDecimal("10000"));

@@ -15,7 +15,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -63,13 +62,8 @@ public class UserController {
     }
 
     @DeleteMapping("/{id}")
-<<<<<<< HEAD
-    @PreAuthorize("hasRole('ADMIN') or @authorization.isCurrentUser(#p0, authentication.name) ")
-    public String delete(@PathVariable Long id, Authentication authentication) {
-=======
     @PreAuthorize("hasRole('ADMIN') or @authorization.isCurrentUser(#p0, authentication.name)")
     public void delete(@PathVariable UUID id, Authentication authentication) {
->>>>>>> SENLA-homework-update6-9
         service.deleteUser(id, authorization.getCurrentUserId(authentication.getName()));
     }
 

@@ -1,6 +1,5 @@
 package io.github.maxim.converter;
 
-
 import io.github.maxim.enums.RoleType;
 import jakarta.persistence.Converter;
 

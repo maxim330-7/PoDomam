@@ -1,8 +1,8 @@
 package io.github.maxim.controller;
 
+import io.github.maxim.config.TestWebConfig;
 import io.github.maxim.repository.GenericDao;
 import io.github.maxim.config.TestJpaConfig;
-import io.github.maxim.config.WebConfig;
 import io.github.maxim.entity.BlockedUser;
 import io.github.maxim.entity.Building;
 import io.github.maxim.entity.BusinessProfile;
@@ -48,7 +48,7 @@ import java.util.UUID;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 
 @ExtendWith(SpringExtension.class)
-@ContextConfiguration(classes = {WebConfig.class, TestJpaConfig.class},
+@ContextConfiguration(classes = {TestWebConfig.class, TestJpaConfig.class},
         initializers = IntegrationTestContextInitializer.class)
 @WebAppConfiguration
 @TestPropertySource(properties = "encryption.key=unit-test-key-16")

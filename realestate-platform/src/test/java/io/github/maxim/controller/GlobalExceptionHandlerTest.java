@@ -1,7 +1,7 @@
 package io.github.maxim.controller;
 
 import io.github.maxim.config.TestJpaConfig;
-import io.github.maxim.config.WebConfig;
+import io.github.maxim.config.TestWebConfig;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +15,7 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.web.WebAppConfiguration;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
@@ -25,8 +26,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@org.junit.jupiter.api.extension.ExtendWith(SpringExtension.class)
-@ContextConfiguration(classes = {WebConfig.class, TestJpaConfig.class, GlobalExceptionHandlerTest.ErrorControllerConfig.class},
+@ExtendWith(SpringExtension.class)
+@ContextConfiguration(classes = {TestWebConfig.class, TestJpaConfig.class, GlobalExceptionHandlerTest.ErrorControllerConfig.class},
         initializers = IntegrationTestContextInitializer.class)
 @WebAppConfiguration
 @TestPropertySource(properties = "encryption.key=unit-test-key-16")

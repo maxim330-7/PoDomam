@@ -5,12 +5,6 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import jakarta.annotation.PostConstruct;
-<<<<<<< HEAD:realestate-platform/src/main/java/io/github/maxim/util/JwtTokenUtils.java
-import lombok.experimental.UtilityClass;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.annotation.PropertySource;
-=======
->>>>>>> SENLA-homework-update6-9:realestate-platform/src/main/java/io/github/maxim/service/serviceimpl/JwtTokenManager.java
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;

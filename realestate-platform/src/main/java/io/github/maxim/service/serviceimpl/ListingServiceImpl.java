@@ -80,10 +80,10 @@ public class ListingServiceImpl implements ListingService {
 
     @Override
     @Transactional
-    public ListingDto create(CreateListingDto dto) {
-        User seller = userDao.find(dto.getSellerId());
+    public ListingDto create(CreateListingDto dto, UUID sellerId) {
+        User seller = userDao.find(sellerId);
         if (seller == null) {
-            throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Seller not found: id=" + dto.getSellerId());
+            throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Seller not found: id=" + sellerId);
         }
         Building building = buildingDao.find(dto.getBuildingId());
         if (building == null) {
@@ -133,6 +133,16 @@ public class ListingServiceImpl implements ListingService {
             listingStatsRepository.incrementViews(id);
         }
         return dto;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Listing getListingEntityWithBuilding(UUID id) {
+        return dao.findByIdWithBuilding(id)
+                .orElseThrow(() -> {
+                    logger.warn("Listing not found with building: id={}", id);
+                    return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Listing not found: id=" + id);
+                });
     }
 
     @Override

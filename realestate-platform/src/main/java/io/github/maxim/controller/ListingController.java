@@ -46,8 +46,7 @@ public class ListingController {
     @PreAuthorize("isAuthenticated() and @authorization.isAccountWritable(authentication.name)")
     @ResponseStatus(HttpStatus.CREATED)
     public ListingDto create(@Valid @RequestBody CreateListingDto dto, Authentication authentication) {
-        dto.setSellerId(authorization.getCurrentUserId(authentication.getName()));
-        return service.create(dto);
+        return service.create(dto, authorization.getCurrentUserId(authentication.getName()));
     }
 
     @GetMapping

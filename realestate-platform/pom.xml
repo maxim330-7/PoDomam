@@ -50,6 +50,9 @@
         <!-- Servlet -->
         <servlet.version>6.1.0</servlet.version>
 
+        <!-- Kafka -->
+        <kafka.version>4.1.2</kafka.version>
+
         <!-- Tests -->
         <junit.version>6.0.0</junit.version>
         <h2.version>2.4.240</h2.version>
@@ -264,6 +267,14 @@
             <artifactId>jakarta.servlet-api</artifactId>
             <version>${servlet.version}</version>
             <scope>provided</scope>
+        </dependency>
+
+        <!-- Kafka -->
+        <dependency>
+            <groupId>org.springframework.kafka</groupId>
+            <artifactId>spring-kafka</artifactId>
+            <version>${kafka.version}</version>
+            <scope>compile</scope>
         </dependency>
 
         <!-- Test -->

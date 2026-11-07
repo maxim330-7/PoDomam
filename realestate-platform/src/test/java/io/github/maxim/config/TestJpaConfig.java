@@ -1,9 +1,12 @@
 package io.github.maxim.config;
 
+import io.github.maxim.controller.ListingMLController;
+import io.github.maxim.service.MLPriceService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.h2.jdbcx.JdbcConnectionPool;
+import org.springframework.context.annotation.FilterType;
 import org.springframework.orm.jpa.JpaTransactionManager;
 import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
 import org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter;
@@ -25,17 +28,23 @@ import java.util.Properties;
 import java.util.UUID;
 
 @Configuration
-@ComponentScan(basePackages = {
-        "io.github.maxim.repository.dao",
-        "io.github.maxim.dto.mapper",
-        "io.github.maxim.service.serviceimpl",
-        "io.github.maxim.service",
-        "io.github.maxim.controller",
-        "io.github.maxim.exception",
-        "io.github.maxim.util",
-        "io.github.maxim.security",
-        "io.github.maxim.converter"
-})
+@ComponentScan(
+        basePackages = {
+                "io.github.maxim.repository.dao",
+                "io.github.maxim.dto.mapper",
+                "io.github.maxim.service.serviceimpl",
+                "io.github.maxim.service",
+                "io.github.maxim.controller",
+                "io.github.maxim.exception",
+                "io.github.maxim.util",
+                "io.github.maxim.security",
+                "io.github.maxim.converter"
+        },
+        excludeFilters = @ComponentScan.Filter(
+                type = FilterType.ASSIGNABLE_TYPE,
+                classes = { MLPriceService.class, ListingMLController.class }
+        )
+)
 @EnableTransactionManagement
 @PropertySource(value = "classpath:application.properties", encoding = "UTF-8")
 public class TestJpaConfig {

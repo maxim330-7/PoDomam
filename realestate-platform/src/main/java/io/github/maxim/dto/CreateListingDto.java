@@ -18,8 +18,6 @@ import lombok.Setter;
 @AllArgsConstructor
 public class CreateListingDto {
     @NotNull
-    private UUID sellerId;
-    @NotNull
     private UUID buildingId;
     private String title;
     private String description;

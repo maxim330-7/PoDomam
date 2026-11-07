@@ -9,6 +9,7 @@ import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.DependsOn;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.context.annotation.Scope;
@@ -29,12 +30,14 @@ import javax.sql.DataSource;
 import java.util.Properties;
 
 @Configuration
+@Import(KafkaConfig.class)
 @ComponentScan(basePackages = {
         "io.github.maxim.service",
         "io.github.maxim.repository",
         "io.github.maxim.security",
         "io.github.maxim.util",
-        "io.github.maxim.exception"
+        "io.github.maxim.exception",
+        "io.github.maxim.dto.mapper"
 })
 @EnableTransactionManagement
 @PropertySource(value = "classpath:application.properties", encoding = "UTF-8")
