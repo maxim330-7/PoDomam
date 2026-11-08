@@ -8,13 +8,11 @@ import org.springframework.web.servlet.support.AbstractAnnotationConfigDispatche
 public class WebAppInitializer extends AbstractAnnotationConfigDispatcherServletInitializer {
     @Override
     protected Class<?>[] getRootConfigClasses() {
-        // PropertiesConfig должен быть здесь, рядом с HibernateConfig
         return new Class[] { PropertiesConfig.class, HibernateConfig.class };
     }
 
     @Override
     protected Class<?>[] getServletConfigClasses() {
-        // Здесь только WebConfig
         return new Class[] { WebConfig.class };
     }
 
