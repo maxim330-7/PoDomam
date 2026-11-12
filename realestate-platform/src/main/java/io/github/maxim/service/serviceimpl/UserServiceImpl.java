@@ -132,6 +132,9 @@ public class UserServiceImpl implements UserService {
         if (user == null) {
             throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "User not found: id=" + id);
         }
+        if (user.getDeletedAt() != null) {
+            return;
+        }
         user.setDeletedAt(LocalDateTime.now());
         userDao.update(user);
         logger.info("User soft-deleted: id={}", id);

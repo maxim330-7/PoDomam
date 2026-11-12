@@ -194,6 +194,9 @@ public class ListingServiceImpl implements ListingService {
     @Transactional
     public void deleteListing(UUID id, UUID deletedById) {
         Listing listing = getOrThrow(id);
+        if (listing.getDeletedAt() != null) {
+            return;
+        }
         listing.setStatus(ListingStatusType.HIDDEN);
         listing.setDeletedAt(LocalDateTime.now());
         if (deletedById != null) {
