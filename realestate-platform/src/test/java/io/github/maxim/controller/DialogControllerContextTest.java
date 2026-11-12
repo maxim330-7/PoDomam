@@ -274,4 +274,6 @@ class DialogControllerContextTest extends AbstractControllerIntegrationTest {
         // Assert
         result.andExpect(status().isBadRequest());
     }
+
+
 }

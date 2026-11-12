@@ -16,17 +16,11 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class UpdateUserDto {
-    @NotNull
-    @Size(min = 2, max = 100)
-    private String firstName;
-    @NotNull
-    @Size(min = 2, max = 100)
-    private String lastName;
+    @Size(min=2, max=100) private String firstName;
+    @Size(min=2, max=100) private String lastName;
     private String middleName;
     private String login;
-    @NotBlank
-    @Email(message = "Некорректный формат email")
-    private String email;
+    @Email private String email;
     private LocalDate dateOfBirth;
     private String phoneNumber;
     private String avatarUrl;

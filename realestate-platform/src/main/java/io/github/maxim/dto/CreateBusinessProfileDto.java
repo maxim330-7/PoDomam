@@ -2,6 +2,7 @@ package io.github.maxim.dto;
 
 import java.util.UUID;
 
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
@@ -16,10 +17,10 @@ import lombok.Setter;
 public class CreateBusinessProfileDto {
     @NotNull
     private UUID userId;
-    @NotNull
+    @NotBlank(message = "Укажите название компании")
     private String companyName;
     private String avatarCompanyUrl;
-    @NotNull
-    @Size(min = 10, max = 12)
+    @NotBlank(message = "Укажите ИНН")
+    @Size(min = 10, max = 12, message = "ИНН должен быть от 10 до 12 символов")
     private String inn;
 }

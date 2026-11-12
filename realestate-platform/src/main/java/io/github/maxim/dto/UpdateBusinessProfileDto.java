@@ -14,12 +14,9 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class UpdateBusinessProfileDto {
-    @NotNull
     private UUID userId;
-    @NotNull
     private String companyName;
     private String avatarCompanyUrl;
-    @NotNull
-    @Size(min = 2, max = 100)
+    @Size(min = 10, max = 12, message = "ИНН должен быть от 10 до 12 символов")
     private String inn;
 }

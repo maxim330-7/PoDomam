@@ -1,16 +1,13 @@
 package io.github.maxim.controller;
 
 import io.github.maxim.entity.Dialog;
-import io.github.maxim.entity.Listing;
 import io.github.maxim.entity.Message;
 import io.github.maxim.entity.User;
-import io.github.maxim.enums.ListingStatusType;
 import io.github.maxim.enums.RoleType;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 
 import java.time.LocalDateTime;
-import java.util.UUID;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -53,7 +50,7 @@ class MessageControllerContextTest extends AbstractControllerIntegrationTest {
     }
 
     @Test
-    void create_shouldReturnBadRequest_whenMessageTextIsMissing() throws Exception {
+    void create_shouldReturnUnprocessableEntity_whenMessageTextIsMissing() throws Exception {
         // Arrange
         User buyer = persistUser(RoleType.USER);
         Dialog dialog = persistDialog(buyer, null, null);
@@ -63,7 +60,8 @@ class MessageControllerContextTest extends AbstractControllerIntegrationTest {
                 .content("{\"dialogId\":\"%s\"}".formatted(dialog.getDialogId())), buyer));
 
         // Assert
-        result.andExpect(status().isBadRequest());
+        result.andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.errorCode").value("VALIDATION_ERROR"));
     }
 
     @Test
@@ -239,5 +237,19 @@ class MessageControllerContextTest extends AbstractControllerIntegrationTest {
         message.setIsRead(false);
         message.setSentAt(sentAt);
         return inTransaction(() -> messageDao.save(message));
+    }
+
+    @Test
+    void create_shouldReturnUnprocessableEntity_whenDialogIdIsMissing() throws Exception {
+        // Arrange
+        User buyer = persistUser(RoleType.USER);
+
+        // Act
+        var result = mockMvc.perform(asUser(post("/api/messages").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"encryptedText\":\"Привет\"}"), buyer));
+
+        // Assert
+        result.andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.errorCode").value("VALIDATION_ERROR"));
     }
 }
