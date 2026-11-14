@@ -2,6 +2,7 @@ package io.github.maxim.service.serviceimpl;
 
 import io.github.maxim.repository.GenericDao;
 import io.github.maxim.dto.CreateUserDto;
+import io.github.maxim.dto.ChangePasswordDto;
 import io.github.maxim.dto.PageResponse;
 import io.github.maxim.dto.PublicUserDto;
 import io.github.maxim.dto.UpdateUserDto;
@@ -366,6 +367,126 @@ class UserServiceImplTest {
         // Assert
         assertEquals(exists, result);
         verify(userRepository).findByEmail(EMAIL);
+    }
+
+    @Test
+    void changePassword_shouldPersistNewEncodedPassword_whenCurrentPasswordIsValid() {
+        // Arrange
+        User user = user();
+        user.setPasswordHash("old-hash");
+        ChangePasswordDto dto = new ChangePasswordDto("old-password", "new-password", "new-password");
+        when(userDao.find(USER_ID)).thenReturn(user);
+        when(passwordEncoder.matches("old-password", "old-hash")).thenReturn(true);
+        when(passwordEncoder.matches("new-password", "old-hash")).thenReturn(false);
+        when(passwordEncoder.encode("new-password")).thenReturn("new-hash");
+        when(userDao.update(user)).thenReturn(user);
+
+        // Act
+        service.changePassword(USER_ID, dto);
+
+        // Assert
+        assertEquals("new-hash", user.getPasswordHash());
+        verify(userDao).update(user);
+    }
+
+    @Test
+    void changePassword_shouldThrowNotFound_whenUserDoesNotExist() {
+        // Arrange
+        when(userDao.find(USER_ID)).thenReturn(null);
+
+        // Act
+        ApiException exception = assertThrows(ApiException.class,
+                () -> service.changePassword(USER_ID, new ChangePasswordDto("old", "new-password", "new-password")));
+
+        // Assert
+        assertEquals(HttpStatus.NOT_FOUND, exception.getStatus());
+        verify(userDao, never()).update(any());
+    }
+
+    @Test
+    void changePassword_shouldThrowForbidden_whenUserIsDeleted() {
+        // Arrange
+        User user = user();
+        user.setDeletedAt(LocalDateTime.now());
+        when(userDao.find(USER_ID)).thenReturn(user);
+
+        // Act
+        ApiException exception = assertThrows(ApiException.class,
+                () -> service.changePassword(USER_ID, new ChangePasswordDto("old", "new-password", "new-password")));
+
+        // Assert
+        assertEquals(HttpStatus.FORBIDDEN, exception.getStatus());
+        verify(userDao, never()).update(any());
+    }
+
+    @Test
+    void changePassword_shouldThrowForbidden_whenUserIsBlocked() {
+        // Arrange
+        User user = user();
+        user.setBlocked(true);
+        when(userDao.find(USER_ID)).thenReturn(user);
+
+        // Act
+        ApiException exception = assertThrows(ApiException.class,
+                () -> service.changePassword(USER_ID, new ChangePasswordDto("old", "new-password", "new-password")));
+
+        // Assert
+        assertEquals(HttpStatus.FORBIDDEN, exception.getStatus());
+        verify(userDao, never()).update(any());
+    }
+
+    @Test
+    void changePassword_shouldThrowUnauthorized_whenCurrentPasswordIsWrong() {
+        // Arrange
+        User user = user();
+        user.setPasswordHash("old-hash");
+        when(userDao.find(USER_ID)).thenReturn(user);
+        when(passwordEncoder.matches("wrong-password", "old-hash")).thenReturn(false);
+
+        // Act
+        ApiException exception = assertThrows(ApiException.class,
+                () -> service.changePassword(USER_ID,
+                        new ChangePasswordDto("wrong-password", "new-password", "new-password")));
+
+        // Assert
+        assertEquals(HttpStatus.UNAUTHORIZED, exception.getStatus());
+        verify(userDao, never()).update(any());
+    }
+
+    @Test
+    void changePassword_shouldThrowBadRequest_whenConfirmationDoesNotMatch() {
+        // Arrange
+        User user = user();
+        user.setPasswordHash("old-hash");
+        when(userDao.find(USER_ID)).thenReturn(user);
+        when(passwordEncoder.matches("old-password", "old-hash")).thenReturn(true);
+
+        // Act
+        ApiException exception = assertThrows(ApiException.class,
+                () -> service.changePassword(USER_ID,
+                        new ChangePasswordDto("old-password", "new-password", "different-password")));
+
+        // Assert
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatus());
+        verify(userDao, never()).update(any());
+    }
+
+    @Test
+    void changePassword_shouldThrowBadRequest_whenNewPasswordMatchesCurrentPassword() {
+        // Arrange
+        User user = user();
+        user.setPasswordHash("old-hash");
+        when(userDao.find(USER_ID)).thenReturn(user);
+        when(passwordEncoder.matches("same-password", "old-hash")).thenReturn(true);
+
+        // Act
+        ApiException exception = assertThrows(ApiException.class,
+                () -> service.changePassword(USER_ID,
+                        new ChangePasswordDto("same-password", "same-password", "same-password")));
+
+        // Assert
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatus());
+        verify(userDao, never()).update(any());
     }
 
     private static CreateUserDto createRequest(String login) {

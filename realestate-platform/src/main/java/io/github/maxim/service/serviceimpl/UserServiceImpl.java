@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import io.github.maxim.repository.UserRepository;
 import io.github.maxim.repository.ListingRepository;
 import io.github.maxim.dto.CreateUserDto;
+import io.github.maxim.dto.ChangePasswordDto;
 import io.github.maxim.dto.UpdateUserDto;
 import io.github.maxim.dto.UserDto;
 import io.github.maxim.dto.PublicUserDto;
@@ -123,6 +124,37 @@ public class UserServiceImpl implements UserService {
         User updated = userDao.update(existing);
         logger.info("User updated: id={}", id);
         return userMapping.toDto(updated);
+    }
+
+    @Override
+    @Transactional
+    public void changePassword(UUID id, ChangePasswordDto dto) {
+        User user = userDao.find(id);
+        if (user == null) {
+            logger.warn("User not found for password change: id={}", id);
+            throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "User not found: id=" + id);
+        }
+        if (user.getDeletedAt() != null) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "Deleted account cannot change password");
+        }
+        if (user.isBlocked()) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "Blocked account cannot change password");
+        }
+        if (!passwordEncoder.matches(dto.getCurrentPassword(), user.getPasswordHash())) {
+            logger.warn("Password change rejected: wrong current password, userId={}", id);
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "Текущий пароль неверен");
+        }
+        if (!dto.getNewPassword().equals(dto.getConfirmPassword())) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "BAD_REQUEST", "Пароли не совпадают");
+        }
+        if (passwordEncoder.matches(dto.getNewPassword(), user.getPasswordHash())) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "BAD_REQUEST",
+                    "Новый пароль не должен совпадать с текущим");
+        }
+
+        user.setPasswordHash(passwordEncoder.encode(dto.getNewPassword()));
+        userDao.update(user);
+        logger.info("Password changed for user: id={}", id);
     }
 
     @Override

@@ -3,6 +3,7 @@ package io.github.maxim.controller;
 import java.util.UUID;
 
 import io.github.maxim.dto.UpdateUserDto;
+import io.github.maxim.dto.ChangePasswordDto;
 import io.github.maxim.dto.UserDto;
 import io.github.maxim.dto.PublicUserDto;
 import io.github.maxim.service.UserService;
@@ -20,6 +21,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 
 import io.github.maxim.dto.PageResponse;
 import io.github.maxim.util.Pagination;
@@ -59,6 +62,14 @@ public class UserController {
     @PreAuthorize("@authorization.isCurrentUser(#p0, authentication.name)")
     public UserDto update(@PathVariable UUID id, @Valid @RequestBody UpdateUserDto dto) {
         return service.update(id, dto);
+    }
+
+    @PutMapping("/{id}/password")
+    @PreAuthorize("@authorization.isCurrentUser(#p0, authentication.name)")
+    public ResponseEntity<Void> changePassword(@PathVariable UUID id,
+                                               @Valid @RequestBody ChangePasswordDto dto) {
+        service.changePassword(id, dto);
+        return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/{id}")

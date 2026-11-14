@@ -34,6 +34,7 @@ class InvalidJsonRequestsContextTest extends AbstractControllerIntegrationTest {
                 arguments(HttpMethod.POST, "/api/auth/login"),
                 arguments(HttpMethod.POST, "/api/auth/registration"),
                 arguments(HttpMethod.PUT, "/api/users/" + id),
+                arguments(HttpMethod.PUT, "/api/users/" + id + "/password"),
                 arguments(HttpMethod.POST, "/api/listings"),
                 arguments(HttpMethod.PATCH, "/api/listings/" + id + "/status"),
                 arguments(HttpMethod.PUT, "/api/listings/" + id),

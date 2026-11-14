@@ -31,6 +31,7 @@ class AuthenticationRequiredEndpointsContextTest extends AbstractControllerInteg
                 arguments(HttpMethod.GET, "/api/users"),
                 arguments(HttpMethod.GET, "/api/users/" + ID),
                 arguments(HttpMethod.PUT, "/api/users/" + ID),
+                arguments(HttpMethod.PUT, "/api/users/" + ID + "/password"),
                 arguments(HttpMethod.DELETE, "/api/users/" + ID),
                 arguments(HttpMethod.PUT, "/api/users/" + ID + "/block"),
                 arguments(HttpMethod.PUT, "/api/users/" + ID + "/unblock"),
