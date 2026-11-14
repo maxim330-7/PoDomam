@@ -8,3 +8,4 @@ target/
 .env
 .postman/
 postman/
+HELP.md
