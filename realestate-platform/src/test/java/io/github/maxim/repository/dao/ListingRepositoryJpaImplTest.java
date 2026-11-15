@@ -5,6 +5,7 @@ import io.github.maxim.config.TestJpaConfig;
 import io.github.maxim.controller.IntegrationTestContextInitializer;
 import io.github.maxim.entity.Building;
 import io.github.maxim.entity.Listing;
+import io.github.maxim.entity.ListingStatusHistory;
 import io.github.maxim.entity.User;
 import io.github.maxim.enums.ElevatorType;
 import io.github.maxim.enums.ListingStatusType;
@@ -40,6 +41,7 @@ class ListingRepositoryJpaImplTest {
     @Autowired private GenericDao<Listing, UUID> listingDao;
     @Autowired private GenericDao<User, UUID> userDao;
     @Autowired private GenericDao<Building, UUID> buildingDao;
+    @Autowired private GenericDao<ListingStatusHistory, UUID> historyDao;
     @PersistenceContext private EntityManager entityManager;
 
     @Test
@@ -160,6 +162,46 @@ class ListingRepositoryJpaImplTest {
 
         // Assert
         assertEquals("Тверская", result.getBuilding().getStreet());
+    }
+
+    @Test
+    void findModerationQueue_shouldReturnOnlyModerationListingsInFifoOrder_whenListingReturnsToQueue() {
+        // Arrange
+        User seller = user("moderation-queue-seller");
+        Building building = building();
+        Listing firstModeration = listingDao.save(
+                listing("first-moderation", "150000", ListingStatusType.MODERATION, seller, building));
+        Listing returnedToModeration = listingDao.save(
+                listing("returned-moderation", "160000", ListingStatusType.MODERATION, seller, building));
+        listingDao.save(listing("draft-not-in-queue", "170000", ListingStatusType.DRAFT, seller, building));
+        listingDao.save(listing("active-not-in-queue", "180000", ListingStatusType.ACTIVE, seller, building));
+        saveHistory(firstModeration, ListingStatusType.DRAFT, ListingStatusType.MODERATION,
+                LocalDateTime.of(2026, 1, 1, 10, 0));
+        saveHistory(returnedToModeration, ListingStatusType.DRAFT, ListingStatusType.MODERATION,
+                LocalDateTime.of(2026, 1, 1, 10, 5));
+        saveHistory(returnedToModeration, ListingStatusType.MODERATION, ListingStatusType.DRAFT,
+                LocalDateTime.of(2026, 1, 1, 11, 0));
+        saveHistory(returnedToModeration, ListingStatusType.DRAFT, ListingStatusType.MODERATION,
+                LocalDateTime.of(2026, 1, 1, 12, 0));
+        entityManager.flush();
+        entityManager.clear();
+
+        // Act
+        List<Listing> result = listingRepository.findModerationQueue(0, 10);
+
+        // Assert
+        assertEquals(List.of("first-moderation", "returned-moderation"),
+                result.stream().map(Listing::getTitle).toList());
+    }
+
+    private void saveHistory(Listing listing, ListingStatusType oldStatus, ListingStatusType newStatus,
+                             LocalDateTime updatedAt) {
+        ListingStatusHistory history = new ListingStatusHistory();
+        history.setListing(listing);
+        history.setOldStatus(oldStatus);
+        history.setNewStatus(newStatus);
+        history.setUpdatedAt(updatedAt);
+        historyDao.save(history);
     }
 
     private User user(String login) {

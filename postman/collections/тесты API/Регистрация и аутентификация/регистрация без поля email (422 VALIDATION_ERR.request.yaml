@@ -1,0 +1,20 @@
+$kind: http-request
+name: регистрация без поля email (422 VALIDATION_ERROR)
+url: "{{baseUrl}}/api/auth/registration"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "firstName": "Иван",
+      "lastName": "Иванов",
+      "password": "Password123",
+      "confirmPassword": "Password123"
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test("Статус 422", function () { pm.response.to.have.status(422); });
+    language: text/javascript
+order: 10000

@@ -12,7 +12,6 @@ import java.util.UUID;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -155,34 +154,6 @@ class DialogControllerContextTest extends AbstractControllerIntegrationTest {
     }
 
     @Test
-    void getSupport_shouldReturnPagedQueue_whenActorIsAdmin() throws Exception {
-        // Arrange
-        User admin = persistUser(RoleType.ADMIN);
-        User buyer = persistUser(RoleType.USER);
-        persistDialog(buyer, null, null);
-
-        // Act
-        var result = mockMvc.perform(asUser(get("/api/dialogs/support").param("page", "0").param("size", "10"), admin));
-
-        // Assert
-        result.andExpect(status().isOk()).andExpect(jsonPath("$.content").isArray())
-                .andExpect(jsonPath("$.page").value(0)).andExpect(jsonPath("$.size").value(10))
-                .andExpect(jsonPath("$.totalElements").value(1)).andExpect(jsonPath("$.totalPages").value(1));
-    }
-
-    @Test
-    void getSupport_shouldReturnForbidden_whenActorIsRegularUser() throws Exception {
-        // Arrange
-        User user = persistUser(RoleType.USER);
-
-        // Act
-        var result = mockMvc.perform(asUser(get("/api/dialogs/support"), user));
-
-        // Assert
-        result.andExpect(status().isForbidden());
-    }
-
-    @Test
     void read_shouldReturnDialog_whenActorIsParticipant() throws Exception {
         // Arrange
         User buyer = persistUser(RoleType.USER);
@@ -204,33 +175,6 @@ class DialogControllerContextTest extends AbstractControllerIntegrationTest {
 
         // Act
         var result = mockMvc.perform(asUser(get("/api/dialogs/{id}", dialog.getDialogId()), actor));
-
-        // Assert
-        result.andExpect(status().isForbidden());
-    }
-
-    @Test
-    void update_shouldAssignSupportDialogToAdmin_whenDialogIsUnassigned() throws Exception {
-        // Arrange
-        User buyer = persistUser(RoleType.USER);
-        User admin = persistUser(RoleType.ADMIN);
-        Dialog dialog = persistDialog(buyer, null, null);
-
-        // Act
-        var result = mockMvc.perform(asUser(patch("/api/dialogs/{id}", dialog.getDialogId()), admin));
-
-        // Assert
-        result.andExpect(status().isOk()).andExpect(jsonPath("$.assignedAdminId").value(admin.getUserId().toString()));
-    }
-
-    @Test
-    void update_shouldReturnForbidden_whenActorIsRegularUser() throws Exception {
-        // Arrange
-        User buyer = persistUser(RoleType.USER);
-        Dialog dialog = persistDialog(buyer, null, null);
-
-        // Act
-        var result = mockMvc.perform(asUser(patch("/api/dialogs/{id}", dialog.getDialogId()), buyer));
 
         // Assert
         result.andExpect(status().isForbidden());

@@ -66,12 +66,6 @@ public class DialogController {
         return service.getDialog(id, authentication.getName());
     }
 
-    @PatchMapping("/{id}")
-    @PreAuthorize("@authorization.canClaimSupportDialog(#p0, authentication.name)")
-    public DialogDto update(@PathVariable UUID id, Authentication authentication) {
-        return service.update(id, authentication.getName());
-    }
-
     @DeleteMapping("/{id}")
     @PreAuthorize("@authorization.canReadDialog(#p0, authentication.name)")
     @ResponseStatus(HttpStatus.NO_CONTENT)

@@ -1,0 +1,36 @@
+$kind: http-request
+name: создание здания администратором (201 CREATED)
+url: "{{baseUrl}}/api/buildings"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{adminToken}}
+body:
+  type: json
+  content: |-
+    {
+      "wallMaterial": "{{wallMaterial}}",
+      "floorsTotal": 15,
+      "yearBuilt": 1990,
+      "country": "Россия",
+      "region": "Орловская область",
+      "locality": "Орел",
+      "street": "Служебная",
+      "houseNumber": "10",
+      "elevator": "{{elevator}}",
+      "parking": "{{parking}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 201", function () { pm.response.to.have.status(201); });
+
+      const body = pm.response.json();
+
+      pm.test("В ответе есть buildingId", function () {
+          pm.expect(body.buildingId, "ключи: " + Object.keys(body).join(", ")).to.be.a("string");
+      });
+
+      pm.globals.set("adminBuildingId", body.buildingId);
+    language: text/javascript
+order: 11000

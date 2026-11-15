@@ -1,0 +1,15 @@
+$kind: http-request
+name: тело в text/plain вместо JSON (400 или 415)
+url: "{{baseUrl}}/api/listings"
+method: POST
+headers:
+  Content-Type: text/plain
+  Authorization: Bearer {{sellerToken}}
+body:
+  type: json
+  content: title=test
+scripts:
+  - type: afterResponse
+    code: pm.test("Статус из списка [400, 415]", function () { pm.expect([400, 415]).to.include(pm.response.code); });
+    language: text/javascript
+order: 10000

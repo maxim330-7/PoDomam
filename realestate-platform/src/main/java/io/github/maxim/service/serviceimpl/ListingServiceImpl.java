@@ -248,6 +248,16 @@ public class ListingServiceImpl implements ListingService {
         return mapping.toDto(saved);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public PageResponse<ListingDto> getModerationQueue(int page, int size) {
+        int offset = Pagination.offset(page, size);
+        List<Listing> found = dao.findModerationQueue(offset, size);
+        long total = dao.countModerationQueue();
+
+        return new PageResponse<>(found.stream().map(mapping::toDto).toList(), page, size, total);
+    }
+
     private Listing getOrThrow(UUID id) {
         Listing listing = listingDao.find(id);
         if (listing == null) {

@@ -1,0 +1,20 @@
+$kind: http-request
+name: обновление профиля продавца (403 FORBIDDEN)
+url: "{{baseUrl}}/api/users/{{sellerId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{buyerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "firstName": "Чужой",
+      "lastName": "Чужой",
+      "email": "{{sellerEmail}}"
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test("Статус 403", function () { pm.response.to.have.status(403); });
+    language: text/javascript
+order: 5000

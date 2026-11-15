@@ -183,4 +183,44 @@ public class DialogServiceImpl implements DialogService {
     private void validate(CreateDialogDto dto) {
         if (dto == null) throw new ApiException(HttpStatus.BAD_REQUEST, "BAD_REQUEST", "Dialog request is required");
     }
+
+    @Override
+    @Transactional
+    public DialogDto claim(UUID id, String actorEmail) {
+        if (!authorization.canClaimSupportDialog(id, actorEmail)) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN",
+                    "Only a free support dialog can be claimed");
+        }
+
+        Dialog dialog = dialogDao.find(id);
+        if (dialog == null) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Dialog not found: id=" + id);
+        }
+
+        User staff = userRepository.findByEmail(actorEmail)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "User not found"));
+
+        dialog.setAssignedAdmin(staff);
+        logger.info("Support dialog claimed: dialogId={}, staffId={}", id, staff.getUserId());
+
+        return mapping.toDto(dialogDao.update(dialog));
+    }
+
+    @Override
+    @Transactional
+    public void release(UUID id, String actorEmail) {
+        if (!authorization.canReleaseSupportDialog(id, actorEmail)) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN",
+                    "Only the assigned staff member can release this dialog");
+        }
+
+        Dialog dialog = dialogDao.find(id);
+        if (dialog == null) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Dialog not found: id=" + id);
+        }
+
+        dialog.setAssignedAdmin(null);
+        dialogDao.update(dialog);
+        logger.info("Support dialog released: dialogId={}, releasedBy={}", id, actorEmail);
+    }
 }

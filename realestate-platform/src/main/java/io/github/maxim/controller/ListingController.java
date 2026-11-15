@@ -100,5 +100,4 @@ public class ListingController {
     public void delete(@PathVariable UUID id, Authentication authentication) {
         service.deleteListing(id, authorization.getCurrentUserId(authentication.getName()));
     }
-
 }

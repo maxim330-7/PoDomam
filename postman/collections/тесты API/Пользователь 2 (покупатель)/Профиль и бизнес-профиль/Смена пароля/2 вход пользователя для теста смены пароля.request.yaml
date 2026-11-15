@@ -1,0 +1,20 @@
+$kind: http-request
+name: вход пользователя для теста смены пароля (200 OK)
+url: "{{baseUrl}}/api/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "{{passwordChangeEmail}}",
+      "password": "{{passwordChangeCurrentPassword}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 200", function () { pm.response.to.have.status(200); });
+      pm.globals.set("passwordChangeToken", pm.response.json().token);
+    language: text/javascript
+order: 2000

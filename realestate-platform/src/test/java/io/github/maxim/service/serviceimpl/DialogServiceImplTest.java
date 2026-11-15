@@ -376,6 +376,95 @@ class DialogServiceImplTest {
     }
 
     @Test
+    void claim_shouldAssignStaffMember_whenAuthorizationAllowsClaim() {
+        // Arrange
+        Dialog dialog = new Dialog();
+        User staff = buyer();
+        DialogDto expected = new DialogDto();
+        when(authorization.canClaimSupportDialog(DIALOG_ID, BUYER_EMAIL)).thenReturn(true);
+        when(dialogDao.find(DIALOG_ID)).thenReturn(dialog);
+        when(userRepository.findByEmail(BUYER_EMAIL)).thenReturn(Optional.of(staff));
+        when(dialogDao.update(dialog)).thenReturn(dialog);
+        when(mapper.toDto(dialog)).thenReturn(expected);
+
+        // Act
+        DialogDto result = service.claim(DIALOG_ID, BUYER_EMAIL);
+
+        // Assert
+        assertSame(expected, result);
+        verify(dialogDao).update(dialog);
+    }
+
+    @Test
+    void claim_shouldThrowForbidden_whenAuthorizationDeniesClaim() {
+        // Arrange
+        when(authorization.canClaimSupportDialog(DIALOG_ID, BUYER_EMAIL)).thenReturn(false);
+
+        // Act
+        ApiException exception = assertThrows(ApiException.class, () -> service.claim(DIALOG_ID, BUYER_EMAIL));
+
+        // Assert
+        assertEquals(HttpStatus.FORBIDDEN, exception.getStatus());
+        verify(dialogDao, never()).find(DIALOG_ID);
+    }
+
+    @Test
+    void claim_shouldThrowNotFound_whenAuthorizedDialogDoesNotExist() {
+        // Arrange
+        when(authorization.canClaimSupportDialog(DIALOG_ID, BUYER_EMAIL)).thenReturn(true);
+        when(dialogDao.find(DIALOG_ID)).thenReturn(null);
+
+        // Act
+        ApiException exception = assertThrows(ApiException.class, () -> service.claim(DIALOG_ID, BUYER_EMAIL));
+
+        // Assert
+        assertEquals(HttpStatus.NOT_FOUND, exception.getStatus());
+    }
+
+    @Test
+    void release_shouldClearAssignment_whenAuthorizationAllowsRelease() {
+        // Arrange
+        Dialog dialog = new Dialog();
+        dialog.setAssignedAdmin(buyer());
+        when(authorization.canReleaseSupportDialog(DIALOG_ID, BUYER_EMAIL)).thenReturn(true);
+        when(dialogDao.find(DIALOG_ID)).thenReturn(dialog);
+        when(dialogDao.update(dialog)).thenReturn(dialog);
+
+        // Act
+        service.release(DIALOG_ID, BUYER_EMAIL);
+
+        // Assert
+        assertEquals(null, dialog.getAssignedAdmin());
+        verify(dialogDao).update(dialog);
+    }
+
+    @Test
+    void release_shouldThrowForbidden_whenAuthorizationDeniesRelease() {
+        // Arrange
+        when(authorization.canReleaseSupportDialog(DIALOG_ID, BUYER_EMAIL)).thenReturn(false);
+
+        // Act
+        ApiException exception = assertThrows(ApiException.class, () -> service.release(DIALOG_ID, BUYER_EMAIL));
+
+        // Assert
+        assertEquals(HttpStatus.FORBIDDEN, exception.getStatus());
+        verify(dialogDao, never()).find(DIALOG_ID);
+    }
+
+    @Test
+    void release_shouldThrowNotFound_whenAuthorizedDialogDoesNotExist() {
+        // Arrange
+        when(authorization.canReleaseSupportDialog(DIALOG_ID, BUYER_EMAIL)).thenReturn(true);
+        when(dialogDao.find(DIALOG_ID)).thenReturn(null);
+
+        // Act
+        ApiException exception = assertThrows(ApiException.class, () -> service.release(DIALOG_ID, BUYER_EMAIL));
+
+        // Assert
+        assertEquals(HttpStatus.NOT_FOUND, exception.getStatus());
+    }
+
+    @Test
     void deleteDialog_shouldDelete_whenActorCanReadDialog() {
         // Arrange
         when(authorization.canReadDialog(DIALOG_ID, BUYER_EMAIL)).thenReturn(true);

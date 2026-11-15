@@ -1,0 +1,11 @@
+$kind: http-request
+name: удаление второго изображения (204 NO_CONTENT)
+url: "{{baseUrl}}/api/images/{{secondImageId}}"
+method: DELETE
+headers:
+  Authorization: Bearer {{sellerToken}}
+scripts:
+  - type: afterResponse
+    code: pm.test("Статус 204", function () { pm.response.to.have.status(204); });
+    language: text/javascript
+order: 37000

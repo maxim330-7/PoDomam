@@ -99,4 +99,34 @@ public class ListingRepositoryJpaImpl extends AbstractDao<Listing, UUID> impleme
         return result.isEmpty() ? Optional.empty() : Optional.of(result.get(0));
     }
 
+    @Override
+    public List<Listing> findModerationQueue(int offset, int size) {
+        return entityManager.createQuery("""
+            SELECT l FROM Listing l
+             WHERE l.status = :status
+               AND l.deletedAt IS NULL
+             ORDER BY (
+                 SELECT MAX(h.updatedAt)
+                   FROM ListingStatusHistory h
+                  WHERE h.listing = l
+                    AND h.newStatus = :status
+             ) ASC, l.listingId ASC
+            """, Listing.class)
+                .setParameter("status", ListingStatusType.MODERATION)
+                .setFirstResult(offset)
+                .setMaxResults(size)
+                .getResultList();
+    }
+
+    @Override
+    public long countModerationQueue() {
+        return entityManager.createQuery("""
+            SELECT COUNT(l) FROM Listing l
+             WHERE l.status = :status
+               AND l.deletedAt IS NULL
+            """, Long.class)
+                .setParameter("status", ListingStatusType.MODERATION)
+                .getSingleResult();
+    }
+
 }

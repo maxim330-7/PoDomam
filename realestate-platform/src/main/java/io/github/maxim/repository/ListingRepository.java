@@ -15,4 +15,6 @@ public interface ListingRepository {
     List<Listing> findBySellerId(UUID sellerId, int offset, int size);
     long countBySellerId(UUID sellerId);
     int hideActiveBySeller(UUID sellerId);
+    List<Listing> findModerationQueue(int offset, int size);
+    long countModerationQueue();
 }

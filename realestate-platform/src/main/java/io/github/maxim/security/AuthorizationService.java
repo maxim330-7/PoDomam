@@ -130,6 +130,17 @@ public class AuthorizationService {
                 && dialog.get().getListing() == null && dialog.get().getAssignedAdmin() == null;
     }
 
+    public boolean canReleaseSupportDialog(UUID dialogId, String email) {
+        Optional<Dialog> dialog = Optional.ofNullable(dialogDao.find(dialogId));
+        Optional<User> actor = findUser(email);
+        return dialog.isPresent() && actor.isPresent()
+                && dialog.get().getListing() == null
+                && dialog.get().getAssignedAdmin() != null
+                && dialog.get().getAssignedAdmin().getUserId().equals(actor.get().getUserId())
+                && actor.get().getDeletedAt() == null
+                && !actor.get().isBlocked();
+    }
+
     public boolean canCreateDialog(UUID buyerId, UUID listingId, String email) {
         Optional<User> buyer = findUser(email);
         if (buyer.isEmpty() || !buyer.get().getUserId().equals(buyerId)

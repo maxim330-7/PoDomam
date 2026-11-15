@@ -1,0 +1,38 @@
+$kind: http-request
+url: "{{baseUrl}}/api/buildings"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{sellerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "wallMaterial": "{{wallMaterial}}",
+      "floorsTotal": 8,
+      "yearBuilt": 1990,
+      "country": "Россия",
+      "region": "Орловская область",
+      "locality": "Орел",
+      "street": "Комсомольская",
+      "houseNumber": "10",
+      "elevator": "{{elevator}}",
+      "parking": "{{parking}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 201", function () { pm.response.to.have.status(201); });
+
+      const body = pm.response.json();
+      console.log("Ключи ответа:", Object.keys(body));
+
+      const id = body.id || body.buildingId || body.uuid;
+
+      pm.test("В ответе есть идентификатор здания", function () {
+          pm.expect(id, "ключи: " + Object.keys(body).join(", ")).to.be.a("string");
+      });
+
+      pm.globals.set("buildingId", id);
+    language: text/javascript
+order: 1000

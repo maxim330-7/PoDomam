@@ -1,0 +1,20 @@
+$kind: http-request
+name: создание бизнес-профиля с невалидным ИНН (422 VALIDATION_ERROR)
+url: "{{baseUrl}}/api/business-profiles"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{buyerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "userId": "{{buyerId}}",
+      "companyName": "ИП",
+      "inn": "123"
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test("Статус 422", function () { pm.response.to.have.status(422); });
+    language: text/javascript
+order: 13000

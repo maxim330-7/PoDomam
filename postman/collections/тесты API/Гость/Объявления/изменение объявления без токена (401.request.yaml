@@ -1,0 +1,30 @@
+$kind: http-request
+name: изменение объявления без токена (401 UNAUTHORIZED)
+url: "{{baseUrl}}/api/listings/{{mainListingId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "buildingId": "{{buildingId}}",
+      "title": "Взлом",
+      "description": "Тестовое объявление",
+      "price": 8500000,
+      "isPrimaryMarket": false,
+      "isRent": false,
+      "totalArea": 54.5,
+      "livingArea": 32,
+      "kitchenArea": 10,
+      "addressDetails": "кв. 12",
+      "renovation": "{{renovation}}",
+      "propertyType": "{{propertyType}}",
+      "floor": 5,
+      "numberOfRooms": 2
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test("Статус 401", function () { pm.response.to.have.status(401); });
+    language: text/javascript
+order: 17000

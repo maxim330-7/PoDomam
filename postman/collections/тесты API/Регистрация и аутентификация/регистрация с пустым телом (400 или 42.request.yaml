@@ -1,0 +1,14 @@
+$kind: http-request
+name: регистрация с пустым телом (400 или 422)
+url: "{{baseUrl}}/api/auth/registration"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: "{}"
+scripts:
+  - type: afterResponse
+    code: pm.test("Статус из списка [400, 422]", function () { pm.expect([400, 422]).to.include(pm.response.code); });
+    language: text/javascript
+order: 11000

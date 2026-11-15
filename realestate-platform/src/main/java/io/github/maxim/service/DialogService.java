@@ -14,4 +14,6 @@ public interface DialogService {
     DialogDto update(UUID id, String actorEmail);
     void deleteDialog(UUID id, String actorEmail);
     PageResponse<DialogDto> getAllSupportDialogs(String actorEmail, int page, int size);
+    DialogDto claim(UUID id, String actorEmail);
+    void release(UUID id, String actorEmail);
 }

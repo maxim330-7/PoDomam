@@ -1,0 +1,19 @@
+$kind: http-request
+name: возврат на доработку MODERATION → DRAFT с комментарием (200 OK)
+url: "{{baseUrl}}/api/listings/{{listingForModerationId}}/status"
+method: PATCH
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{moderatorToken}}
+body:
+  type: json
+  content: |-
+    {
+      "status": "DRAFT",
+      "comment": "Добавьте фото"
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test("Статус 200", function () { pm.response.to.have.status(200); });
+    language: text/javascript
+order: 8000

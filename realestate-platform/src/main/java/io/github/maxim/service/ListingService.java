@@ -20,4 +20,5 @@ public interface ListingService {
     ListingDto update(UUID id, UpdateListingDto dto);
     void deleteListing(UUID id, UUID deletedById);
     ListingDto changeStatus(UUID id, ChangeListingStatusDto dto, String actorEmail);
+    PageResponse<ListingDto> getModerationQueue(int page, int size);
 }

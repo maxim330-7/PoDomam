@@ -458,6 +458,100 @@ class AuthorizationServiceTest {
     }
 
     @Test
+    void canReleaseSupportDialog_shouldAllow_whenSupportDialogIsAssignedToActor() {
+        // Arrange
+        User staff = user(BUYER_ID, RoleType.MODERATOR);
+        Dialog dialog = new Dialog();
+        dialog.setAssignedAdmin(staff);
+        when(dialogDao.find(RESOURCE_ID)).thenReturn(dialog);
+        when(users.findByEmail(BUYER_EMAIL)).thenReturn(Optional.of(staff));
+
+        // Act
+        boolean result = authorization.canReleaseSupportDialog(RESOURCE_ID, BUYER_EMAIL);
+
+        // Assert
+        assertTrue(result);
+    }
+
+    @Test
+    void canReleaseSupportDialog_shouldDeny_whenDialogIsAssignedToAnotherStaffMember() {
+        // Arrange
+        Dialog dialog = new Dialog();
+        dialog.setAssignedAdmin(user(SELLER_ID, RoleType.ADMIN));
+        when(dialogDao.find(RESOURCE_ID)).thenReturn(dialog);
+        when(users.findByEmail(BUYER_EMAIL)).thenReturn(Optional.of(user(BUYER_ID, RoleType.MODERATOR)));
+
+        // Act
+        boolean result = authorization.canReleaseSupportDialog(RESOURCE_ID, BUYER_EMAIL);
+
+        // Assert
+        assertFalse(result);
+    }
+
+    @Test
+    void canReleaseSupportDialog_shouldDeny_whenDialogIsUnassigned() {
+        // Arrange
+        when(dialogDao.find(RESOURCE_ID)).thenReturn(new Dialog());
+        when(users.findByEmail(BUYER_EMAIL)).thenReturn(Optional.of(user(BUYER_ID, RoleType.MODERATOR)));
+
+        // Act
+        boolean result = authorization.canReleaseSupportDialog(RESOURCE_ID, BUYER_EMAIL);
+
+        // Assert
+        assertFalse(result);
+    }
+
+    @Test
+    void canReleaseSupportDialog_shouldDeny_whenDialogIsNotSupportDialog() {
+        // Arrange
+        Dialog dialog = new Dialog();
+        dialog.setAssignedAdmin(user(BUYER_ID, RoleType.MODERATOR));
+        dialog.setListing(listing(user(SELLER_ID, RoleType.USER), ListingStatusType.ACTIVE));
+        when(dialogDao.find(RESOURCE_ID)).thenReturn(dialog);
+        when(users.findByEmail(BUYER_EMAIL)).thenReturn(Optional.of(user(BUYER_ID, RoleType.MODERATOR)));
+
+        // Act
+        boolean result = authorization.canReleaseSupportDialog(RESOURCE_ID, BUYER_EMAIL);
+
+        // Assert
+        assertFalse(result);
+    }
+
+    @Test
+    void canReleaseSupportDialog_shouldDeny_whenActorIsDeleted() {
+        // Arrange
+        User staff = user(BUYER_ID, RoleType.MODERATOR);
+        staff.setDeletedAt(java.time.LocalDateTime.now());
+        Dialog dialog = new Dialog();
+        dialog.setAssignedAdmin(staff);
+        when(dialogDao.find(RESOURCE_ID)).thenReturn(dialog);
+        when(users.findByEmail(BUYER_EMAIL)).thenReturn(Optional.of(staff));
+
+        // Act
+        boolean result = authorization.canReleaseSupportDialog(RESOURCE_ID, BUYER_EMAIL);
+
+        // Assert
+        assertFalse(result);
+    }
+
+    @Test
+    void canReleaseSupportDialog_shouldDeny_whenActorIsBlocked() {
+        // Arrange
+        User staff = user(BUYER_ID, RoleType.MODERATOR);
+        staff.setBlocked(true);
+        Dialog dialog = new Dialog();
+        dialog.setAssignedAdmin(staff);
+        when(dialogDao.find(RESOURCE_ID)).thenReturn(dialog);
+        when(users.findByEmail(BUYER_EMAIL)).thenReturn(Optional.of(staff));
+
+        // Act
+        boolean result = authorization.canReleaseSupportDialog(RESOURCE_ID, BUYER_EMAIL);
+
+        // Assert
+        assertFalse(result);
+    }
+
+    @Test
     void canCreateDialog_shouldAllowSupportDialog_whenBuyerIsCurrentAndActive() {
         // Arrange
         when(users.findByEmail(BUYER_EMAIL)).thenReturn(Optional.of(user(BUYER_ID, RoleType.USER)));

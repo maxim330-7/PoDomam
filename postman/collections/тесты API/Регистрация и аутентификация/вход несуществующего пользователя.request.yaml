@@ -1,0 +1,18 @@
+$kind: http-request
+name: вход несуществующего пользователя (401 UNAUTHORIZED)
+url: "{{baseUrl}}/api/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "nobody_404@example.com",
+      "password": "{{defaultPassword}}"
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test("Статус 401", function () { pm.response.to.have.status(401); });
+    language: text/javascript
+order: 16000

@@ -1,0 +1,28 @@
+$kind: http-request
+url: "{{baseUrl}}/api/images"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{sellerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "listingId": "{{mainListingId}}",
+      "imageUrl": "https://example.com/photos/1.jpg",
+      "sortOrder": 1
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 201", function () { pm.response.to.have.status(201); });
+
+      const body = pm.response.json();
+
+      pm.test("В ответе есть imageId", function () {
+          pm.expect(body.imageId, "ключи: " + Object.keys(body).join(", ")).to.be.a("string");
+      });
+
+      pm.globals.set("imageId", body.imageId);
+    language: text/javascript
+order: 29000

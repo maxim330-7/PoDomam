@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{baseUrl}}/api/business-profiles"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{buyerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "userId": "{{buyerId}}",
+      "companyName": "ИП Покупатель",
+      "inn": "770708389012"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 201", function () { pm.response.to.have.status(201); });
+      pm.globals.set("buyerBusinessProfileId", pm.response.json().id);
+    language: text/javascript
+order: 11000

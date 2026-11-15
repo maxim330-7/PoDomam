@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/images/{{imageId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{sellerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "sortOrder": 3
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test("Статус 200", function () { pm.response.to.have.status(200); });
+    language: text/javascript
+order: 35000

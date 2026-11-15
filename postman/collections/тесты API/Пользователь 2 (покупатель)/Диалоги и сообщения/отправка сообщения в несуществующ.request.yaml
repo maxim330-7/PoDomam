@@ -1,0 +1,19 @@
+$kind: http-request
+name: отправка сообщения в несуществующий диалог (404 NOT_FOUND)
+url: "{{baseUrl}}/api/messages"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{buyerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "dialogId": "{{fakeUuid}}",
+      "encryptedText": "тест"
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test("Статус 404", function () { pm.response.to.have.status(404); });
+    language: text/javascript
+order: 21000
