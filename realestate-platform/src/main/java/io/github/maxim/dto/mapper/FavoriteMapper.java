@@ -10,17 +10,16 @@ public interface FavoriteMapper {
     default FavoriteDto toDto(Favorite entity) {
         if (entity == null) return null;
         FavoriteDto dto = new FavoriteDto();
-        dto.setListingId(entity.getListingId());
-        dto.setUserId(entity.getUserId());
+        dto.setListingId(entity.getListing() != null ?
+                entity.getListing().getListingId():null);
+        dto.setUserId(entity.getUser() != null ?
+                entity.getUser().getUserId() : null);
         dto.setCreatedAt(entity.getCreatedAt());
         return dto;
     }
 
     default Favorite toEntity(FavoriteDto dto) {
         if (dto == null) return null;
-        Favorite favorite = new Favorite();
-        favorite.setListingId(dto.getListingId());
-        favorite.setUserId(dto.getUserId());
-        return favorite;
+        return new Favorite();
     }
 }

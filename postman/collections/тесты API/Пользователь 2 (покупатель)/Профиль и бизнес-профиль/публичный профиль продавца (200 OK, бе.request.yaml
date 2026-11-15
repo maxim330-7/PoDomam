@@ -1,0 +1,13 @@
+$kind: http-request
+name: публичный профиль продавца (200 OK, без email)
+url: "{{baseUrl}}/api/users/{{sellerId}}/public"
+method: GET
+headers:
+  Authorization: Bearer {{buyerToken}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 200", function () { pm.response.to.have.status(200); });
+      pm.test("В ответе нет поля email", function () { pm.expect(pm.response.json()).to.not.have.property("email"); });
+    language: text/javascript
+order: 3000

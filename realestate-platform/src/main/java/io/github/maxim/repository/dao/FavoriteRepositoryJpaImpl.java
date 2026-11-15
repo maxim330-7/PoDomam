@@ -1,0 +1,68 @@
+package io.github.maxim.repository.dao;
+
+import java.util.UUID;
+
+import io.github.maxim.repository.FavoriteRepository;
+import io.github.maxim.entity.Favorite;
+import org.springframework.stereotype.Repository;
+import java.util.List;
+import java.util.Optional;
+
+@Repository
+public class FavoriteRepositoryJpaImpl extends AbstractDao<Favorite, Favorite.FavoriteId> implements FavoriteRepository {
+
+    public FavoriteRepositoryJpaImpl() { super(Favorite.class); }
+
+    @Override
+    public boolean existsById(UUID listingId, String viewerEmail) {
+        if (viewerEmail == null) return false;
+        Long count = entityManager.createQuery("""
+            SELECT COUNT(f)
+              FROM Favorite f
+             WHERE f.listing.listingId = :listingId
+               AND f.user.email = :email
+               AND f.listing.deletedAt IS NULL
+            """, Long.class)
+                .setParameter("listingId", listingId)
+                .setParameter("email", viewerEmail)
+                .getSingleResult();
+        return count > 0;
+    }
+
+    @Override
+    public Optional<Favorite> findByListingIdAndUserId(UUID listingId, UUID userId) {
+        return entityManager
+                .createQuery("SELECT f FROM Favorite f WHERE f.listing.listingId = :listingId AND f.user.userId = :userId AND f.listing.deletedAt IS NULL",
+                        Favorite.class)
+                .setParameter("listingId", listingId)
+                .setParameter("userId", userId)
+                .getResultList().stream().findFirst();
+    }
+
+    @Override
+    public List<Favorite> findByUserId(UUID userId) {
+        return entityManager
+                .createQuery("SELECT f FROM Favorite f WHERE f.user.userId = :userId AND f.listing.deletedAt IS NULL", Favorite.class)
+                .setParameter("userId", userId)
+                .getResultList();
+    }
+
+    @Override
+    public void deleteByListingIdAndUserId(UUID listingId, UUID userId) {
+        entityManager.createQuery("DELETE FROM Favorite f WHERE f.listing.listingId = :listingId AND f.user.userId = :userId")
+                .setParameter("listingId", listingId)
+                .setParameter("userId", userId)
+                .executeUpdate();
+    }
+
+    @Override
+    public long countByListingId(UUID listingId) {
+        return entityManager.createQuery("""
+            SELECT COUNT(f)
+              FROM Favorite f
+             WHERE f.listing.listingId = :listingId
+            """, Long.class)
+                .setParameter("listingId", listingId)
+                .getSingleResult();
+    }
+}

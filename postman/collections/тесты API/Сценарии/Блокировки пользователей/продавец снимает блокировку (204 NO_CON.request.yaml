@@ -1,0 +1,11 @@
+$kind: http-request
+name: продавец снимает блокировку (204 NO_CONTENT)
+url: "{{baseUrl}}/api/blocked-users/blocked-by/{{sellerId}}/blocked/{{buyerId}}"
+method: DELETE
+headers:
+  Authorization: Bearer {{sellerToken}}
+scripts:
+  - type: afterResponse
+    code: pm.test("Статус 204", function () { pm.response.to.have.status(204); });
+    language: text/javascript
+order: 9000

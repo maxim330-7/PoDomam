@@ -1,56 +1,67 @@
 package io.github.maxim.controller;
 
+import java.util.UUID;
+
 import io.github.maxim.dto.CreateListingImageDto;
+import io.github.maxim.dto.ListingImageDto;
 import io.github.maxim.dto.UpdateListingImageDto;
 import io.github.maxim.service.ListingImageService;
-import io.github.maxim.util.JsonHelper;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Controller;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.access.prepost.PreAuthorize;
 
-@Controller
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/images")
 public class ListingImageController {
 
     private final ListingImageService service;
-    private final JsonHelper jsonHelper;
 
     @Autowired
-    public ListingImageController(ListingImageService service, JsonHelper jsonHelper) {
+    public ListingImageController(ListingImageService service) {
         this.service = service;
-        this.jsonHelper = jsonHelper;
     }
 
-    public String create(CreateListingImageDto dto) {
-        return jsonHelper.toJson(service.create(dto));
+    @PostMapping
+    @PreAuthorize("@authorization.isListingOwner(#p0.listingId, authentication.name) and @authorization.isAccountWritable(authentication.name)")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ListingImageDto create(@Valid @RequestBody CreateListingImageDto dto) {
+        return service.create(dto);
     }
 
-    public String create(String json) {
-        CreateListingImageDto dto = jsonHelper.fromJson(json, CreateListingImageDto.class);
-        return jsonHelper.toJson(service.create(dto));
+    @GetMapping("/{id}")
+    @PreAuthorize("@authorization.canReadImage(#p0, authentication.name)")
+    public ListingImageDto read(@PathVariable UUID id) {
+        return service.getImage(id);
     }
 
-    public String readAll() {
-        return jsonHelper.toJson(service.getAllImages());
+    @GetMapping("/listings/{listingId}")
+    @PreAuthorize("@authorization.canReadListing(#p0, authentication.name)")
+    public List<ListingImageDto> readByListing(@PathVariable UUID listingId) {
+        return service.getImagesByListing(listingId);
     }
 
-    public String read(Long id) {
-        return jsonHelper.toJson(service.getImage(id));
+    @PutMapping("/{id}")
+    @PreAuthorize("@authorization.canManageListingImage(#p0, authentication.name) and @authorization.isAccountWritable(authentication.name)")
+    public ListingImageDto update(@PathVariable UUID id, @RequestBody UpdateListingImageDto dto) {
+        return service.update(id, dto);
     }
 
-    public String readByListing(Long listingId) {
-        return jsonHelper.toJson(service.getImagesByListing(listingId));
-    }
-
-    public String update(Long id, UpdateListingImageDto dto) {
-        return jsonHelper.toJson(service.update(id, dto));
-    }
-
-    public String update(Long id, String json) {
-        UpdateListingImageDto dto = jsonHelper.fromJson(json, UpdateListingImageDto.class);
-        return jsonHelper.toJson(service.update(id, dto));
-    }
-
-    public String delete(Long id) {
+    @DeleteMapping("/{id}")
+    @PreAuthorize("@authorization.canManageListingImage(#p0, authentication.name) and @authorization.isAccountWritable(authentication.name)")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable UUID id) {
         service.deleteImage(id);
-        return "Deleted id = " + id;
     }
 }

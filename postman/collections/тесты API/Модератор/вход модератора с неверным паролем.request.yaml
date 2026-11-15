@@ -1,0 +1,18 @@
+$kind: http-request
+name: вход модератора с неверным паролем (401 UNAUTHORIZED)
+url: "{{baseUrl}}/api/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "{{moderatorEmail}}",
+      "password": "WrongPass"
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test("Статус 401", function () { pm.response.to.have.status(401); });
+    language: text/javascript
+order: 5000

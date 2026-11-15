@@ -1,52 +1,38 @@
 package io.github.maxim.controller;
 
+import java.util.UUID;
+
 import io.github.maxim.dto.UserModerationLogDto;
 import io.github.maxim.service.UserModerationLogService;
-import io.github.maxim.util.JsonHelper;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Controller;
+import org.springframework.security.access.annotation.Secured;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
 
-@Controller
+@RestController
+@RequestMapping("/api/user-moderation-logs")
 public class UserModerationLogController {
+
     private final UserModerationLogService service;
-    private final JsonHelper jsonHelper;
 
     @Autowired
-    public UserModerationLogController(UserModerationLogService service,
-                                       JsonHelper jsonHelper) {
+    public UserModerationLogController(UserModerationLogService service) {
         this.service = service;
-        this.jsonHelper = jsonHelper;
     }
 
-    public String create(UserModerationLogDto dto) {
-        return jsonHelper.toJson(service.create(dto));
+    @GetMapping
+    @Secured("ROLE_ADMIN")
+    public List<UserModerationLogDto> readAll() {
+        return service.getAllLogs();
     }
 
-    public String create(String json) {
-        UserModerationLogDto dto = jsonHelper.fromJson(json, UserModerationLogDto.class);
-        return jsonHelper.toJson(service.create(dto));
-    }
-
-    public String readAll() {
-        return jsonHelper.toJson(service.getAllLogs());
-    }
-
-    public String read(Long id) {
-        return jsonHelper.toJson(service.getUserModerationLog(id));
-    }
-
-    public String update(Long id, UserModerationLogDto dto) {
-        return jsonHelper.toJson(service.update(id, dto));
-    }
-
-    public String update(Long id, String json) {
-        UserModerationLogDto dto = jsonHelper.fromJson(json, UserModerationLogDto.class);
-        return jsonHelper.toJson(service.update(id, dto));
-    }
-
-    public String delete(Long id) {
-        service.deleteLog(id);
-        return "Deleted id = " + id;
+    @GetMapping("/{id}")
+    @Secured("ROLE_ADMIN")
+    public UserModerationLogDto read(@PathVariable UUID id) {
+        return service.getUserModerationLog(id);
     }
 }

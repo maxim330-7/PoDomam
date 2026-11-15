@@ -1,12 +1,12 @@
 package io.github.maxim.service;
 
+import java.util.UUID;
+
 import io.github.maxim.dto.UserModerationLogDto;
 import java.util.List;
 
 public interface UserModerationLogService {
     UserModerationLogDto create(UserModerationLogDto dto);
-    UserModerationLogDto getUserModerationLog(Long id);
+    UserModerationLogDto getUserModerationLog(UUID id);
     List<UserModerationLogDto> getAllLogs();
-    UserModerationLogDto update(Long id, UserModerationLogDto dto);
-    void deleteLog(Long id);
 }

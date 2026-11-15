@@ -4,6 +4,9 @@ import io.github.maxim.enums.ElevatorType;
 import io.github.maxim.enums.ParkingType;
 import io.github.maxim.enums.WallMaterialType;
 
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -15,13 +18,13 @@ import lombok.Setter;
 @AllArgsConstructor
 public class UpdateBuildingDto {
     private WallMaterialType wallMaterial;
-    private Integer floorsTotal;
-    private Integer yearBuilt;
-    private String country;
-    private String region;
-    private String locality;
-    private String street;
-    private String houseNumber;
+    @Positive(message="Укажите количество этажей") private Integer floorsTotal;
+    @Min(value=1800) private Integer yearBuilt;
+    @Size(max=128) private String country;
+    @Size(max=128) private String region;
+    @Size(max=128) private String locality;
+    @Size(max=128) private String street;
+    @Size(max=16)  private String houseNumber;
     private ElevatorType elevator;
     private ParkingType parking;
 }

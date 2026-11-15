@@ -1,5 +1,7 @@
 package io.github.maxim.dto;
 
+import java.util.UUID;
+
 import java.time.LocalDateTime;
 
 import lombok.AllArgsConstructor;
@@ -12,7 +14,7 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class FavoriteDto {
-    private Long listingId;
-    private Long userId;
+    private UUID listingId;
+    private UUID userId;
     private LocalDateTime createdAt;
 }

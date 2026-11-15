@@ -2,7 +2,6 @@ package io.github.maxim.dto.mapper;
 
 import io.github.maxim.dto.CreateDialogDto;
 import io.github.maxim.dto.DialogDto;
-import io.github.maxim.dto.UpdateDialogDto;
 import io.github.maxim.entity.Dialog;
 import org.mapstruct.Mapper;
 
@@ -13,23 +12,23 @@ public interface DialogMapper {
         if (e == null) return null;
         DialogDto dto = new DialogDto();
         dto.setDialogId(e.getDialogId());
-        dto.setListingId(e.getListingId());
-        dto.setBuyerId(e.getBuyerId());
-        dto.setAssignedAdminId(e.getAssignedAdminId());
+        dto.setListingId(e.getListing() != null ?
+                e.getListing().getListingId():null);
+        dto.setBuyerId(e.getBuyer() != null ?
+                e.getBuyer().getUserId() : null);
+        dto.setBuyer(PublicUserMapper.toDto(e.getBuyer()));
+        dto.setSeller(e.getListing() != null && e.getListing().getSeller() != null
+                ? PublicUserMapper.toDto(e.getListing().getSeller()) : null);
+        dto.setAssignedAdminId(e.getAssignedAdmin() != null ?
+                e.getAssignedAdmin().getUserId() : null);
+        dto.setAssignedAgent(PublicUserMapper.toDto(e.getAssignedAdmin()));
         dto.setCreatedAt(e.getCreatedAt());
         return dto;
     }
 
     default Dialog toEntity(CreateDialogDto dto) {
         if (dto == null) return null;
-        Dialog dialog = new Dialog();
-        dialog.setListingId(dto.getListingId());
-        dialog.setBuyerId(dto.getBuyerId());
-        dialog.setAssignedAdminId(dto.getAssignedAdminId());
-        return dialog;
+        return new Dialog();
     }
 
-    default void updateEntityFromDto(UpdateDialogDto dto, Dialog entity) {
-        if (dto.getAssignedAdminId() != null) entity.setAssignedAdminId(dto.getAssignedAdminId());
-    }
 }

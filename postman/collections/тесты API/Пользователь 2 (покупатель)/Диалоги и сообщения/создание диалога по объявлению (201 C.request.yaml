@@ -1,0 +1,29 @@
+$kind: http-request
+name: создание диалога по объявлению (201 CREATED)
+url: "{{baseUrl}}/api/dialogs"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{buyerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "buyerId": "{{buyerId}}",
+      "listingId": "{{mainListingId}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 201", function () { pm.response.to.have.status(201); });
+
+      const body = pm.response.json();
+      const dialogId = body.dialogId || body.id;
+
+      pm.test("В ответе есть идентификатор диалога", function () {
+          pm.expect(dialogId, "ключи: " + Object.keys(body).join(", ")).to.be.a("string");
+      });
+
+      pm.globals.set("dialogId", dialogId);
+    language: text/javascript
+order: 1000

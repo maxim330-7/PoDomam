@@ -1,0 +1,24 @@
+$kind: http-request
+name: новый пароль короче 8 символов (422 VALIDATION_ERROR)
+url: "{{baseUrl}}/api/users/{{passwordChangeUserId}}/password"
+method: PUT
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{passwordChangeToken}}
+body:
+  type: json
+  content: |-
+    {
+      "currentPassword": "{{passwordChangeCurrentPassword}}",
+      "newPassword": "short",
+      "confirmPassword": "short"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 422", function () { pm.response.to.have.status(422); });
+      pm.test("Код ошибки VALIDATION_ERROR", function () {
+          pm.expect(pm.response.json().errorCode).to.eql("VALIDATION_ERROR");
+      });
+    language: text/javascript
+order: 8000

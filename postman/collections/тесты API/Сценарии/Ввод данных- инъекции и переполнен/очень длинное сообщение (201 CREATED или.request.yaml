@@ -1,0 +1,22 @@
+$kind: http-request
+name: очень длинное сообщение (201 CREATED или 400 BAD_REQUEST)
+url: "{{baseUrl}}/api/messages"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{buyerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "dialogId": "{{dialogId}}",
+      "encryptedText": "{{longString}}"
+    }
+scripts:
+  - type: beforeRequest
+    code: pm.variables.set("longString", "а".repeat(10000));
+    language: text/javascript
+  - type: afterResponse
+    code: pm.test("Статус из списка [201, 400]", function () { pm.expect([201, 400]).to.include(pm.response.code); });
+    language: text/javascript
+order: 5000

@@ -1,19 +1,19 @@
 package io.github.maxim.dto;
 
-import java.time.LocalDateTime;
+import java.util.UUID;
 
-import lombok.AllArgsConstructor;
+import java.time.LocalDateTime;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Getter
 @Setter
-@NoArgsConstructor
-@AllArgsConstructor
 public class ListingStatsDto {
-    private Long listingId;
+    private UUID listingId;
     private Long impressions;
     private Long views;
     private LocalDateTime updatedAt;
+    private Double ctr;
+    private Long responses;
+    private Long favoriteCount;
 }

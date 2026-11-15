@@ -1,0 +1,11 @@
+$kind: http-request
+name: история статусов чужого объявления (403 FORBIDDEN)
+url: "{{baseUrl}}/api/status-history/listings/{{mainListingId}}"
+method: GET
+headers:
+  Authorization: Bearer {{buyerToken}}
+scripts:
+  - type: afterResponse
+    code: pm.test("Статус 403", function () { pm.response.to.have.status(403); });
+    language: text/javascript
+order: 5000

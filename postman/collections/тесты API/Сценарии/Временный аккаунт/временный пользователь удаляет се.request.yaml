@@ -1,0 +1,11 @@
+$kind: http-request
+name: временный пользователь удаляет себя (200 OK)
+url: "{{baseUrl}}/api/users/{{tempId}}"
+method: DELETE
+headers:
+  Authorization: Bearer {{tempToken}}
+scripts:
+  - type: afterResponse
+    code: pm.test("Статус 200", function () { pm.response.to.have.status(200); });
+    language: text/javascript
+order: 1000

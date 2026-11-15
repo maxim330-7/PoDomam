@@ -16,7 +16,10 @@
         <sqlFile encoding="utf8" path="./sql/002-indexes.sql" relativeToChangelogFile="true"/>
     </changeSet>
     <changeSet id="realestate-platform-3" author="Maxim Shepelev">
-        <sqlFile encoding="utf8" path="./sql/003-seed-data.sql" relativeToChangelogFile="true"/>
+        <sqlFile encoding="utf8" path="./sql/003-soft-delete-indexes.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="realestate-platform-4" author="Maxim Shepelev">
+        <sqlFile encoding="utf8" path="./sql/004-seed.sql" relativeToChangelogFile="true"/>
     </changeSet>
 
 

@@ -1,0 +1,34 @@
+$kind: http-request
+name: очень длинное название (422 VALIDATION_ERROR)
+url: "{{baseUrl}}/api/listings"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{sellerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "buildingId": "{{buildingId}}",
+      "title": "{{longString}}",
+      "description": "Тестовое объявление",
+      "price": 8500000,
+      "isPrimaryMarket": false,
+      "isRent": false,
+      "totalArea": 54.5,
+      "livingArea": 32,
+      "kitchenArea": 10,
+      "addressDetails": "кв. 12",
+      "renovation": "{{renovation}}",
+      "propertyType": "{{propertyType}}",
+      "floor": 5,
+      "numberOfRooms": 2
+    }
+scripts:
+  - type: beforeRequest
+    code: pm.variables.set("longString", "а".repeat(5000));
+    language: text/javascript
+  - type: afterResponse
+    code: pm.test("Статус 422", function () { pm.response.to.have.status(422); });
+    language: text/javascript
+order: 4000

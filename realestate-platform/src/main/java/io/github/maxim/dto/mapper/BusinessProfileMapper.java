@@ -2,6 +2,7 @@ package io.github.maxim.dto.mapper;
 
 import io.github.maxim.dto.BusinessProfileDto;
 import io.github.maxim.dto.CreateBusinessProfileDto;
+import io.github.maxim.dto.PublicBusinessProfileDto;
 import io.github.maxim.dto.UpdateBusinessProfileDto;
 import io.github.maxim.entity.BusinessProfile;
 import org.mapstruct.Mapper;
@@ -18,14 +19,25 @@ public interface BusinessProfileMapper {
         dto.setInn(e.getInn());
         dto.setIsVerified(e.getIsVerified());
         dto.setVerifiedAt(e.getVerifiedAt());
-        dto.setVerifiedByUserId(e.getVerifiedByUserId());
+        dto.setVerifiedByUserId(e.getVerifiedBy() != null
+                ? e.getVerifiedBy().getUserId() : null);
+        return dto;
+    }
+
+    default PublicBusinessProfileDto toPublicDto(BusinessProfile e) {
+        if (e == null) return null;
+        PublicBusinessProfileDto dto = new PublicBusinessProfileDto();
+        dto.setUserId(e.getUserId());
+        dto.setCompanyName(e.getCompanyName());
+        dto.setAvatarCompanyUrl(e.getAvatarCompanyUrl());
+        dto.setIsVerified(e.getIsVerified());
+        dto.setVerifiedAt(e.getVerifiedAt());
         return dto;
     }
 
     default BusinessProfile toEntity(CreateBusinessProfileDto dto) {
         if (dto == null) return null;
         BusinessProfile profile = new BusinessProfile();
-        profile.setUserId(dto.getUserId());
         profile.setCompanyName(dto.getCompanyName());
         profile.setAvatarCompanyUrl(dto.getAvatarCompanyUrl());
         profile.setInn(dto.getInn());

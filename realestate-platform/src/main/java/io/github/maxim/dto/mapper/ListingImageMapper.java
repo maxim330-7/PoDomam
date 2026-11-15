@@ -13,7 +13,8 @@ public interface ListingImageMapper {
         if (e == null) return null;
         ListingImageDto dto = new ListingImageDto();
         dto.setImageId(e.getImageId());
-        dto.setListingId(e.getListingId());
+        dto.setListingId(e.getListing() != null ?
+                e.getListing().getListingId() : null);
         dto.setImageUrl(e.getImageUrl());
         dto.setSortOrder(e.getSortOrder());
         return dto;
@@ -22,7 +23,6 @@ public interface ListingImageMapper {
     default ListingImage toEntity(CreateListingImageDto dto) {
         if (dto == null) return null;
         ListingImage image = new ListingImage();
-        image.setListingId(dto.getListingId());
         image.setImageUrl(dto.getImageUrl());
         image.setSortOrder(dto.getSortOrder());
         return image;

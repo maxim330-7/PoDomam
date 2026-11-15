@@ -1,5 +1,7 @@
 package io.github.maxim.dto;
 
+import java.util.UUID;
+
 import io.github.maxim.enums.ListingStatusType;
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
@@ -12,9 +14,9 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ListingStatusHistoryDto {
-    private Long logId;
-    private Long updatedBy;
-    private Long listingId;
+    private UUID logId;
+    private UUID updatedBy;
+    private UUID listingId;
     private ListingStatusType oldStatus;
     private ListingStatusType newStatus;
     private LocalDateTime updatedAt;

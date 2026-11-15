@@ -32,7 +32,7 @@ INSERT INTO role_type (role_id, code, label) VALUES
 -- =========================================================================
 --changeset maxim:003-create-users
 CREATE TABLE users (
-       user_id       BIGSERIAL PRIMARY KEY NOT NULL,
+       user_id       uuid PRIMARY KEY NOT NULL DEFAULT gen_random_uuid(),
        first_name    VARCHAR(100),
        last_name     VARCHAR(100) NOT NULL,
        middle_name   VARCHAR(100),
@@ -76,9 +76,9 @@ INSERT INTO user_event_type (event_type_id, code, label) VALUES
 -- =========================================================================
 --changeset maxim:006-create-user_moderation_log
 CREATE TABLE user_moderation_log (
-     log_id        BIGSERIAL PRIMARY KEY NOT NULL,
-     target_user   BIGINT REFERENCES users(user_id) ON DELETE SET NULL,
-     performed_by  BIGINT REFERENCES users(user_id) ON DELETE SET NULL,
+     log_id        uuid PRIMARY KEY NOT NULL DEFAULT gen_random_uuid(),
+     target_user   UUID REFERENCES users(user_id) ON DELETE SET NULL,
+     performed_by  UUID REFERENCES users(user_id) ON DELETE SET NULL,
      event_type_id BIGINT NOT NULL REFERENCES user_event_type(event_type_id),
      event_at      TIMESTAMP NOT NULL DEFAULT now(),
      description   TEXT
@@ -91,13 +91,13 @@ CREATE TABLE user_moderation_log (
 -- =========================================================================
 --changeset maxim:007-create-business_profiles
 CREATE TABLE business_profiles (
-   user_id             BIGINT PRIMARY KEY REFERENCES users(user_id) ON DELETE CASCADE,
+   user_id             UUID PRIMARY KEY REFERENCES users(user_id) ON DELETE CASCADE,
    company_name        VARCHAR(150) NOT NULL,
    avatar_company_url  VARCHAR(255),
    inn                 VARCHAR(12)  NOT NULL,
    is_verified         BOOL         NOT NULL DEFAULT false,
    verified_at         TIMESTAMP,
-   verified_by_user_id BIGINT REFERENCES users(user_id) ON DELETE SET NULL
+   verified_by_user_id UUID REFERENCES users(user_id) ON DELETE SET NULL
 );
 --rollback DROP TABLE business_profiles;
 
@@ -149,7 +149,7 @@ CREATE TYPE parking_type AS ENUM (
 -- =========================================================================
 --changeset maxim:011-create-buildings
 CREATE TABLE buildings (
-   building_id   BIGSERIAL PRIMARY KEY NOT NULL,
+   building_id   uuid PRIMARY KEY NOT NULL DEFAULT gen_random_uuid(),
    wall_material wall_material_type NOT NULL,
    floors_total  INTEGER NOT NULL,
    year_built    INTEGER,
@@ -230,9 +230,9 @@ INSERT INTO property_type (property_type_id, code, label) VALUES
 -- =========================================================================
 --changeset maxim:017-create-listings
 CREATE TABLE listings (
-  listing_id        BIGSERIAL PRIMARY KEY NOT NULL,
-  seller_id         BIGINT NOT NULL REFERENCES users(user_id),
-  building_id       BIGINT NOT NULL REFERENCES buildings(building_id),
+  listing_id        uuid PRIMARY KEY NOT NULL DEFAULT gen_random_uuid(),
+  seller_id         UUID NOT NULL REFERENCES users(user_id),
+  building_id       UUID NOT NULL REFERENCES buildings(building_id),
   title             VARCHAR(200),
   description       TEXT,
   price             NUMERIC(12, 2),
@@ -249,7 +249,7 @@ CREATE TABLE listings (
   status_id         BIGINT NOT NULL DEFAULT 1 REFERENCES listing_status_type(status_id),
   created_at        TIMESTAMP NOT NULL DEFAULT now(),
   deleted_at        TIMESTAMP,
-  deleted_by        BIGINT REFERENCES users(user_id) ON DELETE SET NULL,
+  deleted_by        UUID REFERENCES users(user_id) ON DELETE SET NULL,
 
   CHECK (price IS NULL OR price >= 0),
   CHECK (total_area IS NULL OR total_area > 0),
@@ -266,9 +266,9 @@ CREATE TABLE listings (
 -- =========================================================================
 --changeset maxim:018-create-listing_status_history
 CREATE TABLE listing_status_history (
-    log_id        BIGSERIAL PRIMARY KEY NOT NULL,
-    updated_by    BIGINT REFERENCES users(user_id) ON DELETE SET NULL,
-    listing_id    BIGINT REFERENCES listings(listing_id) ON DELETE SET NULL,
+    log_id        uuid PRIMARY KEY NOT NULL DEFAULT gen_random_uuid(),
+    updated_by    UUID REFERENCES users(user_id) ON DELETE SET NULL,
+    listing_id    UUID REFERENCES listings(listing_id) ON DELETE SET NULL,
     old_status_id BIGINT NOT NULL REFERENCES listing_status_type(status_id),
     new_status_id BIGINT NOT NULL REFERENCES listing_status_type(status_id),
     updated_at    TIMESTAMP NOT NULL DEFAULT now(),
@@ -282,8 +282,8 @@ CREATE TABLE listing_status_history (
 -- =========================================================================
 --changeset maxim:019-create-listing_images
 CREATE TABLE listing_images (
-    image_id   BIGSERIAL PRIMARY KEY NOT NULL,
-    listing_id BIGINT NOT NULL REFERENCES listings(listing_id) ON DELETE CASCADE,
+    image_id   uuid PRIMARY KEY NOT NULL DEFAULT gen_random_uuid(),
+    listing_id UUID NOT NULL REFERENCES listings(listing_id) ON DELETE CASCADE,
     image_url  VARCHAR(255) NOT NULL,
     sort_order INTEGER NOT NULL,
     UNIQUE (listing_id, sort_order)
@@ -296,7 +296,7 @@ CREATE TABLE listing_images (
 -- =========================================================================
 --changeset maxim:020-create-listing_stats
 CREATE TABLE listing_stats (
-    listing_id  BIGINT PRIMARY KEY REFERENCES listings(listing_id) ON DELETE CASCADE,
+    listing_id  UUID PRIMARY KEY REFERENCES listings(listing_id) ON DELETE CASCADE,
     impressions BIGINT NOT NULL DEFAULT 0,
     views       BIGINT NOT NULL DEFAULT 0,
     updated_at  TIMESTAMP NOT NULL DEFAULT now()
@@ -309,10 +309,11 @@ CREATE TABLE listing_stats (
 -- =========================================================================
 --changeset maxim:021-create-dialogs
 CREATE TABLE dialogs (
-    dialog_id         BIGSERIAL PRIMARY KEY,
-    listing_id        BIGINT REFERENCES listings(listing_id) ON DELETE SET NULL,
-    buyer_id          BIGINT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
-    assigned_admin_id BIGINT REFERENCES users(user_id) ON DELETE SET NULL,
+    dialog_id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    listing_id        UUID REFERENCES listings(listing_id) ON DELETE CASCADE,
+    buyer_id          UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    assigned_admin_id UUID REFERENCES users(user_id) ON DELETE SET NULL,
+
     created_at        TIMESTAMP NOT NULL DEFAULT now(),
     UNIQUE (listing_id, buyer_id)
 );
@@ -329,9 +330,9 @@ CREATE UNIQUE INDEX uq_support_dialog_per_user ON dialogs(buyer_id) WHERE listin
 -- =========================================================================
 --changeset maxim:023-create-messages
 CREATE TABLE messages (
-    message_id     BIGSERIAL PRIMARY KEY,
-    dialog_id      BIGINT NOT NULL REFERENCES dialogs(dialog_id) ON DELETE CASCADE,
-    sender_id      BIGINT NOT NULL REFERENCES users(user_id),
+    message_id     uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    dialog_id      UUID NOT NULL REFERENCES dialogs(dialog_id) ON DELETE CASCADE,
+    sender_id      UUID NOT NULL REFERENCES users(user_id),
     encrypted_text TEXT NOT NULL,
     is_read        BOOL NOT NULL DEFAULT false,
     sent_at        TIMESTAMP NOT NULL DEFAULT now()
@@ -344,8 +345,8 @@ CREATE TABLE messages (
 -- =========================================================================
 --changeset maxim:024-create-favorites
 CREATE TABLE favorites (
-    listing_id BIGINT NOT NULL REFERENCES listings(listing_id) ON DELETE CASCADE,
-    user_id    BIGINT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    listing_id UUID NOT NULL REFERENCES listings(listing_id) ON DELETE CASCADE,
+    user_id    UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
     created_at TIMESTAMP NOT NULL DEFAULT now(),
     PRIMARY KEY (listing_id, user_id)
 );
@@ -357,8 +358,8 @@ CREATE TABLE favorites (
 -- =========================================================================
 --changeset maxim:025-create-blocking_users
 CREATE TABLE blocking_users (
-    blocked_by_user_id BIGINT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
-    blocked_user_id    BIGINT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    blocked_by_user_id UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    blocked_user_id    UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
     blocking_at        TIMESTAMP NOT NULL DEFAULT now(),
     PRIMARY KEY (blocked_by_user_id, blocked_user_id),
 

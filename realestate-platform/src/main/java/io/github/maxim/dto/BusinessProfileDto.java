@@ -1,5 +1,7 @@
 package io.github.maxim.dto;
 
+import java.util.UUID;
+
 import java.time.LocalDateTime;
 
 import lombok.AllArgsConstructor;
@@ -12,11 +14,11 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class BusinessProfileDto {
-    private Long userId;
+    private UUID userId;
     private String companyName;
     private String avatarCompanyUrl;
     private String inn;
     private Boolean isVerified;
     private LocalDateTime verifiedAt;
-    private Long verifiedByUserId;
+    private UUID verifiedByUserId;
 }

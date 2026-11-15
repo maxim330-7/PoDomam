@@ -1,0 +1,71 @@
+$kind: collection
+description: Тестовая коллекция API недвижимости.
+variables:
+  - key: baseUrl
+    value: http://localhost:8080
+    disabled: false
+    secret: false
+  - key: fakeUuid
+    value: 00000000-0000-0000-0000-000000000000
+    disabled: false
+    secret: false
+  - key: defaultPassword
+    value: Password123
+    disabled: false
+    secret: false
+  - key: adminEmail
+    value: admin@example.com
+    disabled: false
+    secret: false
+  - key: adminPassword
+    value: admin123
+    disabled: false
+    secret: false
+  - key: moderatorEmail
+    value: moderator@example.com
+    disabled: false
+    secret: false
+  - key: moderatorPassword
+    value: ""
+    disabled: false
+  - key: propertyType
+    value: APARTMENT
+    disabled: false
+    secret: false
+  - key: renovation
+    value: COSMETIC
+    disabled: false
+    secret: false
+  - key: wallMaterial
+    value: BRICK
+    disabled: false
+    secret: false
+  - key: elevator
+    value: PASSENGER
+    disabled: false
+    secret: false
+  - key: parking
+    value: NONE
+    disabled: false
+    secret: false
+  - key: oldMessageId
+    value: ""
+    disabled: false
+    secret: false
+  - key: expiredToken
+    value: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ0ZXN0IiwiZXhwIjoxNjAwMDAwMDAwfQ.signature
+    disabled: false
+    secret: false
+  - key: forgedToken
+    value: eyJhbGciOiJub25lIn0.eyJyb2xlIjoiQURNSU4ifQ.
+    disabled: false
+    secret: false
+  - key: basic_auth_02jx
+    secret: true
+    disabled: false
+  - key: passwordChangeCurrentPassword
+    value: ""
+    disabled: true
+  - key: passwordChangeEmail
+    value: ""
+    disabled: true

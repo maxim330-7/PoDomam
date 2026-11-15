@@ -1,49 +1,58 @@
 package io.github.maxim.controller;
 
+import java.util.UUID;
+
 import io.github.maxim.dto.FavoriteDto;
 import io.github.maxim.service.FavoriteService;
-import io.github.maxim.util.JsonHelper;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Controller;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import io.github.maxim.security.AuthorizationService;
 
-@Controller
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/favorites")
 public class FavoriteController {
+
     private final FavoriteService service;
-    private final JsonHelper jsonHelper;
+    private final AuthorizationService authorization;
 
     @Autowired
-    public FavoriteController(FavoriteService service, JsonHelper jsonHelper) {
+    public FavoriteController(FavoriteService service, AuthorizationService authorization) {
         this.service = service;
-        this.jsonHelper = jsonHelper;
+        this.authorization = authorization;
     }
 
-    public String create(FavoriteDto dto) {
-        return jsonHelper.toJson(service.create(dto));
+    @PostMapping
+    @PreAuthorize("@authorization.isAccountNotDeleted(authentication.name)")
+    @ResponseStatus(HttpStatus.CREATED)
+    public FavoriteDto create(@Valid @RequestBody FavoriteDto dto, Authentication authentication) {
+        dto.setUserId(authorization.getCurrentUserId(authentication.getName()));
+        return service.create(dto);
     }
 
-    public String create(String json) {
-        FavoriteDto dto = jsonHelper.fromJson(json, FavoriteDto.class);
-        return jsonHelper.toJson(service.create(dto));
+    @GetMapping("/users/{userId}")
+    @PreAuthorize("@authorization.canReadFavorites(#p0, authentication.name)")
+    public List<FavoriteDto> readByUser(@PathVariable UUID userId) {
+        return service.getFavoritesByUser(userId);
     }
 
-    public String readAll() {
-        return jsonHelper.toJson(service.getAllFavorites());
-    }
-
-    public String read(Long listingId, Long userId) {
-        return jsonHelper.toJson(service.getFavorite(listingId, userId));
-    }
-
-    public String readByUser(Long userId) {
-        return jsonHelper.toJson(service.getFavoritesByUser(userId));
-    }
-
-    public String readByListing(Long listingId) {
-        return jsonHelper.toJson(service.getFavoritesByListing(listingId));
-    }
-
-    public String delete(Long listingId, Long userId) {
+    @DeleteMapping("/listings/{listingId}")
+    @PreAuthorize("@authorization.isAccountNotDeleted(authentication.name)")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable UUID listingId, Authentication authentication) {
+        UUID userId = authorization.getCurrentUserId(authentication.getName());
         service.deleteFavorite(listingId, userId);
-        return "Deleted favorite: listingId=" + listingId + ", userId=" + userId;
     }
 }

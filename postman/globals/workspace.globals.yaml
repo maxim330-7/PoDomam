@@ -1,0 +1,110 @@
+name: Globals
+values:
+  - key: sellerEmail
+    value: ''
+    enabled: true
+  - key: sellerLogin
+    value: ''
+    enabled: true
+  - key: sellerId
+    value: ''
+    enabled: true
+  - key: buyerEmail
+    value: ''
+    enabled: true
+  - key: buyerId
+    value: ''
+    enabled: true
+  - key: sellerToken
+    value: ''
+    enabled: true
+  - key: buyerToken
+    value: ''
+    enabled: true
+  - key: buildingId
+    value: ''
+    enabled: true
+  - key: mainListingId
+    value: ''
+    enabled: true
+  - key: draftListingId
+    value: ''
+    enabled: true
+  - key: tempEmail
+    value: ''
+    enabled: true
+  - key: tempLogin
+    value: ''
+    enabled: true
+  - key: tempId
+    value: ''
+    enabled: true
+  - key: negativeEmail
+    value: ''
+    enabled: true
+  - key: tempToken
+    value: ''
+    enabled: true
+  - key: rentListingId
+    value: ''
+    enabled: true
+  - key: noAreaListingId
+    value: ''
+    enabled: true
+  - key: listingForDeleteId
+    value: ''
+    enabled: true
+  - key: listingForModerationId
+    value: ''
+    enabled: true
+  - key: listingForBlockId
+    value: ''
+    enabled: true
+  - key: imageId
+    value: ''
+    enabled: true
+  - key: secondImageId
+    value: ''
+    enabled: true
+  - key: sellerBusinessProfileId
+    value: ''
+    enabled: true
+  - key: buyerListingId
+    value: ''
+    enabled: true
+  - key: dialogId
+    value: ''
+    enabled: true
+  - key: adminToken
+    value: ''
+    enabled: true
+  - key: adminBuildingId
+    value: ''
+    enabled: true
+  - key: supportDialogId
+    value: ''
+    enabled: true
+  - key: moderatorToken
+    value: ''
+    enabled: true
+  - key: passwordChangeEmail
+    value: ''
+    enabled: true
+  - key: passwordChangeCurrentPassword
+    value: ''
+    enabled: true
+  - key: passwordChangeNewPassword
+    value: ''
+    enabled: true
+  - key: passwordChangeUserId
+    value: ''
+    enabled: true
+  - key: passwordChangeToken
+    value: ''
+    enabled: true
+  - key: passwordChangeActorEmail
+    value: ''
+    enabled: true
+  - key: passwordChangeActorToken
+    value: ''
+    enabled: true

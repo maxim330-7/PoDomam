@@ -1,53 +1,44 @@
 package io.github.maxim.controller;
 
-import io.github.maxim.dto.CreateListingStatusHistoryDto;
-import io.github.maxim.dto.UpdateListingStatusHistoryDto;
+import java.util.UUID;
+
+import io.github.maxim.dto.ListingStatusHistoryDto;
 import io.github.maxim.service.ListingStatusHistoryService;
-import io.github.maxim.util.JsonHelper;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Controller;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
 
-@Controller
+@RestController
+@RequestMapping("/api/status-history")
 public class ListingStatusHistoryController {
 
     private final ListingStatusHistoryService service;
-    private final JsonHelper jsonHelper;
 
     @Autowired
-    public ListingStatusHistoryController(ListingStatusHistoryService service, JsonHelper jsonHelper) {
+    public ListingStatusHistoryController(ListingStatusHistoryService service) {
         this.service = service;
-        this.jsonHelper = jsonHelper;
     }
 
-    public String create(CreateListingStatusHistoryDto dto) {
-        return jsonHelper.toJson(service.create(dto));
+    @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'MODERATOR')")
+    public List<ListingStatusHistoryDto> readAll() {
+        return service.getAllEntries();
     }
 
-    public String create(String json) {
-        CreateListingStatusHistoryDto dto = jsonHelper.fromJson(json, CreateListingStatusHistoryDto.class);
-        return jsonHelper.toJson(service.create(dto));
+    @GetMapping("/{id}")
+    @PreAuthorize("@authorization.canReadStatusHistoryEntry(#p0, authentication.name)")
+    public ListingStatusHistoryDto read(@PathVariable UUID id) {
+        return service.getEntry(id);
     }
 
-    public String readAll() {
-        return jsonHelper.toJson(service.getAllEntries());
-    }
-
-    public String read(Long id) {
-        return jsonHelper.toJson(service.getEntry(id));
-    }
-
-    public String update(Long id, UpdateListingStatusHistoryDto dto) {
-        return jsonHelper.toJson(service.update(id, dto));
-    }
-
-    public String update(Long id, String json) {
-        UpdateListingStatusHistoryDto dto = jsonHelper.fromJson(json, UpdateListingStatusHistoryDto.class);
-        return jsonHelper.toJson(service.update(id, dto));
-    }
-
-    public String delete(Long id) {
-        service.deleteEntry(id);
-        return "Deleted id = " + id;
+    @GetMapping("/listings/{listingId}")
+    @PreAuthorize("@authorization.canReadListingStatusHistory(#p0, authentication.name)")
+    public List<ListingStatusHistoryDto> readByListing(@PathVariable UUID listingId) {
+        return service.getByListing(listingId);
     }
 }

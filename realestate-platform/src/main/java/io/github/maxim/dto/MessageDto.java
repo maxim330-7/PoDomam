@@ -1,6 +1,9 @@
 package io.github.maxim.dto;
 
+import java.util.UUID;
+
 import java.time.LocalDateTime;
+
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -11,9 +14,9 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class MessageDto {
-    private Long messageId;
-    private Long dialogId;
-    private Long senderId;
+    private UUID messageId;
+    private UUID dialogId;
+    private UUID senderId;
     private String encryptedText;
     private Boolean isRead;
     private LocalDateTime sentAt;

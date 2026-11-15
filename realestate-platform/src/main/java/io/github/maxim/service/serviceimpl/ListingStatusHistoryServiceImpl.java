@@ -1,76 +1,56 @@
 package io.github.maxim.service.serviceimpl;
 
-import io.github.maxim.Transaction;
-import io.github.maxim.database.ListingStatusHistoryRepository;
-import io.github.maxim.dto.CreateListingStatusHistoryDto;
-import io.github.maxim.dto.ListingStatusHistoryDto;
-import io.github.maxim.dto.UpdateListingStatusHistoryDto;
-import io.github.maxim.dto.mapper.ListingStatusHistoryMapper;
+import java.util.UUID;
+import io.github.maxim.repository.GenericDao;
 import io.github.maxim.entity.ListingStatusHistory;
+import io.github.maxim.exception.ApiException;
+import org.springframework.http.HttpStatus;
+
+import io.github.maxim.dto.ListingStatusHistoryDto;
+import io.github.maxim.dto.mapper.ListingStatusHistoryMapper;
+import io.github.maxim.repository.ListingStatusHistoryRepository;
 import io.github.maxim.service.ListingStatusHistoryService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.NoSuchElementException;
 
 @Service
 public class ListingStatusHistoryServiceImpl implements ListingStatusHistoryService {
 
-    private final ListingStatusHistoryRepository dao;
+    private final ListingStatusHistoryRepository repository;
+    private final GenericDao<ListingStatusHistory, UUID> dao;
     private final ListingStatusHistoryMapper mapping;
 
     @Autowired
-    public ListingStatusHistoryServiceImpl(ListingStatusHistoryRepository dao,
+    public ListingStatusHistoryServiceImpl(ListingStatusHistoryRepository repository,
+                                           GenericDao<ListingStatusHistory, UUID> dao,
                                            ListingStatusHistoryMapper mapping) {
+        this.repository = repository;
         this.dao = dao;
         this.mapping = mapping;
     }
 
     @Override
-    @Transaction
-    public ListingStatusHistoryDto create(CreateListingStatusHistoryDto dto) {
-        validate(dto);
-        ListingStatusHistory entity = mapping.toEntity(dto);
-        ListingStatusHistory saved = dao.save(entity);
-        return mapping.toDto(saved);
+    @Transactional(readOnly = true)
+    public ListingStatusHistoryDto getEntry(UUID id) {
+        ListingStatusHistory entry = dao.find(id);
+        if (entry == null) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Entry not found: id=" + id);
+        }
+        return mapping.toDto(entry);
     }
 
     @Override
-    @Transaction
-    public ListingStatusHistoryDto getEntry(Long id) {
-        return dao.findById(id)
-                .map(mapping::toDto)
-                .orElseThrow(() -> new NoSuchElementException("Entry not found: id=" + id));
-    }
-
-    @Override
-    @Transaction
+    @Transactional(readOnly = true)
     public List<ListingStatusHistoryDto> getAllEntries() {
         return dao.findAll().stream().map(mapping::toDto).toList();
     }
 
     @Override
-    @Transaction
-    public ListingStatusHistoryDto update(Long id, UpdateListingStatusHistoryDto dto) {
-        ListingStatusHistory existing = dao.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("History entry not found: id=" + id));
-        mapping.updateEntityFromDto(dto, existing);
-        return mapping.toDto(dao.save(existing));
-    }
-
-    @Override
-    @Transaction
-    public void deleteEntry(Long id) {
-        dao.deleteById(id);
-    }
-
-    private void validate(CreateListingStatusHistoryDto dto) {
-        if (dto.getOldStatus() == null) {
-            throw new IllegalArgumentException("oldStatus is required");
-        }
-        if (dto.getNewStatus() == null) {
-            throw new IllegalArgumentException("newStatus is required");
-        }
+    @Transactional(readOnly = true)
+    public List<ListingStatusHistoryDto> getByListing(UUID listingId) {
+        return repository.findByListingId(listingId).stream().map(mapping::toDto).toList();
     }
 }

@@ -1,0 +1,11 @@
+$kind: http-request
+name: список блокировок другого пользователя (403 FORBIDDEN)
+url: "{{baseUrl}}/api/blocked-users/by-user/{{sellerId}}"
+method: GET
+headers:
+  Authorization: Bearer {{buyerToken}}
+scripts:
+  - type: afterResponse
+    code: pm.test("Статус 403", function () { pm.response.to.have.status(403); });
+    language: text/javascript
+order: 7000

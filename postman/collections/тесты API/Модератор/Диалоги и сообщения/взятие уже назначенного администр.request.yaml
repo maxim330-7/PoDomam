@@ -1,0 +1,11 @@
+$kind: http-request
+name: взятие уже назначенного администратору support-диалога (403 FORBIDDEN)
+url: "{{baseUrl}}/api/moderation/dialogs/{{supportDialogId}}"
+method: PATCH
+headers:
+  Authorization: Bearer {{moderatorToken}}
+scripts:
+  - type: afterResponse
+    code: pm.test("Статус 403", function () { pm.response.to.have.status(403); });
+    language: text/javascript
+order: 2000

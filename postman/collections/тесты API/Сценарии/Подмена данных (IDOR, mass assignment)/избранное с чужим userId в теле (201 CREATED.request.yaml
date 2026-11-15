@@ -1,0 +1,21 @@
+$kind: http-request
+name: избранное с чужим userId в теле (201 CREATED, userId из токена)
+url: "{{baseUrl}}/api/favorites"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{buyerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "listingId": "{{mainListingId}}",
+      "userId": "{{sellerId}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 201", function () { pm.response.to.have.status(201); });
+      pm.test("userId взят из токена", function () { pm.expect(pm.response.json().userId).to.eql(pm.globals.get("buyerId")); });
+    language: text/javascript
+order: 3000

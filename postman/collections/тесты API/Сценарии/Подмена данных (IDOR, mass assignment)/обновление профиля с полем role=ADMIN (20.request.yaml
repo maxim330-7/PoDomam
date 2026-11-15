@@ -1,0 +1,23 @@
+$kind: http-request
+name: обновление профиля с полем role=ADMIN (200 OK, роль не меняется)
+url: "{{baseUrl}}/api/users/{{sellerId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{sellerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "firstName": "Продавец",
+      "lastName": "Тестов",
+      "email": "{{sellerEmail}}",
+      "role": "ADMIN"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 200", function () { pm.response.to.have.status(200); });
+      pm.test("Роль не повышена", function () { pm.expect(pm.response.json().role).to.not.eql("ADMIN"); });
+    language: text/javascript
+order: 1000

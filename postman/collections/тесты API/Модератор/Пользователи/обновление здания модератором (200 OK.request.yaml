@@ -1,0 +1,27 @@
+$kind: http-request
+name: обновление здания модератором (200 OK)
+url: "{{baseUrl}}/api/buildings/{{buildingId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{moderatorToken}}
+body:
+  type: json
+  content: |-
+    {
+      "wallMaterial": "{{wallMaterial}}",
+      "floorsTotal": 4,
+      "yearBuilt": 1990,
+      "country": "Россия",
+      "region": "Орловская область",
+      "locality": "Орел",
+      "street": "Новая улица",
+      "houseNumber": "10",
+      "elevator": "{{elevator}}",
+      "parking": "{{parking}}"
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test("Статус 200", function () { pm.response.to.have.status(200); });
+    language: text/javascript
+order: 8000
