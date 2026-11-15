@@ -1,6 +1,9 @@
 package io.github.maxim.service.serviceimpl;
 
 import java.util.UUID;
+
+import io.github.maxim.dto.ListingFilterDto;
+import io.github.maxim.enums.PropertyType;
 import io.github.maxim.repository.GenericDao;
 import io.github.maxim.exception.ApiException;
 import org.springframework.http.HttpStatus;
@@ -28,7 +31,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
@@ -85,16 +87,24 @@ public class ListingServiceImpl implements ListingService {
         if (seller == null) {
             throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Seller not found: id=" + sellerId);
         }
+
         Building building = buildingDao.find(dto.getBuildingId());
         if (building == null) {
             throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Building not found: id=" + dto.getBuildingId());
         }
+
+        validateHouseUniquenessAndDetails(dto, building);
 
         Listing entity = mapping.toEntity(dto);
         entity.setSeller(seller);
         entity.setBuilding(building);
         entity.setCreatedAt(LocalDateTime.now());
         entity.setStatus(ListingStatusType.DRAFT);
+
+        if (dto.getPropertyType() == PropertyType.HOUSE) {
+            entity.setAddressDetails(null);
+        }
+
         Listing saved = listingDao.save(entity);
 
         ListingStats stats = new ListingStats();
@@ -106,6 +116,19 @@ public class ListingServiceImpl implements ListingService {
 
         logger.info("Listing created: listingId={}, sellerId={}", saved.getListingId(), seller.getUserId());
         return mapping.toDto(saved);
+    }
+
+    private void validateHouseUniquenessAndDetails(CreateListingDto dto, Building building) {
+        if (dto.getPropertyType() == PropertyType.HOUSE) {
+
+            boolean exists = dao.existsByBuildingIdAndPropertyType(
+                    building.getBuildingId(), PropertyType.HOUSE);
+
+            if (exists) {
+                throw new ApiException(HttpStatus.CONFLICT, "CONFLICT",
+                        "Объявление для этого частного дома уже существует");
+            }
+        }
     }
 
     @Override
@@ -147,19 +170,20 @@ public class ListingServiceImpl implements ListingService {
 
     @Override
     @Transactional
-    public PageResponse<ListingDto> getAllListings(String viewerEmail, BigDecimal minPrice, BigDecimal maxPrice, int page, int size) {
+    public PageResponse<ListingDto> getAllListings(String viewerEmail, ListingFilterDto filter, int page, int size) {
         int offset = Pagination.offset(page, size);
         boolean staff = viewerEmail != null && userRepository.findByEmail(viewerEmail)
                 .map(user -> user.getRole() == RoleType.ADMIN || user.getRole() == RoleType.MODERATOR)
                 .orElse(false);
         boolean onlyPublic = !staff;
 
-        if (minPrice != null && maxPrice != null && minPrice.compareTo(maxPrice) > 0) {
+        if (filter.getMinPrice() != null && filter.getMaxPrice() != null
+                && filter.getMinPrice().compareTo(filter.getMaxPrice()) > 0) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "BAD_REQUEST", "minPrice cannot be greater than maxPrice");
         }
 
-        List<Listing> found = dao.search(minPrice, maxPrice, onlyPublic, offset, size);
-        long total = dao.countSearch(minPrice, maxPrice, onlyPublic);
+        List<Listing> found = dao.search(filter, onlyPublic, offset, size);
+        long total = dao.countSearch(filter, onlyPublic);
 
         if (onlyPublic && !found.isEmpty()) {
             listingStatsRepository.incrementImpressions(

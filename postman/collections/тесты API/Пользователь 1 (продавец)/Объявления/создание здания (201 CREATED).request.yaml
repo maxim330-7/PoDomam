@@ -34,5 +34,6 @@ scripts:
       });
 
       pm.globals.set("buildingId", id);
+      pm.globals.set("houseBuildingId", id);
     language: text/javascript
 order: 1000

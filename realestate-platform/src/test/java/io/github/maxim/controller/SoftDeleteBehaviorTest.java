@@ -2,6 +2,7 @@ package io.github.maxim.controller;
 
 import io.github.maxim.dto.ChangeListingStatusDto;
 import io.github.maxim.dto.CreateDialogDto;
+import io.github.maxim.dto.ListingFilterDto;
 import io.github.maxim.entity.Building;
 import io.github.maxim.entity.Listing;
 import io.github.maxim.entity.User;
@@ -90,7 +91,7 @@ class SoftDeleteBehaviorTest extends AbstractControllerIntegrationTest {
         userService.deleteUser(seller.getUserId(), null);
 
         // Act
-        var result = listingService.getAllListings(null, null, null, 0, 20);
+        var result = listingService.getAllListings(null, new ListingFilterDto(), 0, 20);
 
         // Assert
         assertFalse(result.getContent().stream()

@@ -3,16 +3,20 @@ package io.github.maxim.repository.dao;
 import java.util.ArrayList;
 import java.util.UUID;
 
+import io.github.maxim.dto.ListingFilterDto;
+import io.github.maxim.entity.Building;
+import io.github.maxim.enums.PropertyType;
 import io.github.maxim.repository.ListingRepository;
 import io.github.maxim.entity.Listing;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Join;
+import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
 import org.springframework.stereotype.Repository;
 import io.github.maxim.enums.ListingStatusType;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -22,13 +26,27 @@ public class ListingRepositoryJpaImpl extends AbstractDao<Listing, UUID> impleme
     public ListingRepositoryJpaImpl() { super(Listing.class); }
 
     @Override
-    public List<Listing> search(BigDecimal minPrice, BigDecimal maxPrice, boolean onlyPublic, int offset, int size) {
+    public List<Listing> search(ListingFilterDto filter, boolean onlyPublic, int offset, int size) {
         CriteriaBuilder cb = entityManager.getCriteriaBuilder();
         CriteriaQuery<Listing> cq = cb.createQuery(Listing.class);
         Root<Listing> root = cq.from(Listing.class);
 
-        cq.select(root).where(buildPredicates(cb, root, minPrice, maxPrice, onlyPublic));
-        cq.orderBy(cb.desc(root.get("createdAt")), cb.desc(root.get("listingId")));
+        Join<Listing, Building> buildingJoin = root.join("building", JoinType.LEFT);
+
+        cq.select(root).where(buildPredicates(cb, root, buildingJoin, filter, onlyPublic));
+
+        // --- Динамическая сортировка ---
+        if (filter.getSortBy() != null) {
+            switch (filter.getSortBy()) {
+                case "price_asc" -> cq.orderBy(cb.asc(root.get("price")));
+                case "price_desc" -> cq.orderBy(cb.desc(root.get("price")));
+                case "area_asc" -> cq.orderBy(cb.asc(root.get("totalArea")));
+                case "area_desc" -> cq.orderBy(cb.desc(root.get("totalArea")));
+                default -> cq.orderBy(cb.desc(root.get("createdAt")), cb.desc(root.get("listingId")));
+            }
+        } else {
+            cq.orderBy(cb.desc(root.get("createdAt")), cb.desc(root.get("listingId")));
+        }
 
         return entityManager.createQuery(cq)
                 .setFirstResult(offset)
@@ -37,29 +55,57 @@ public class ListingRepositoryJpaImpl extends AbstractDao<Listing, UUID> impleme
     }
 
     @Override
-    public long countSearch(BigDecimal minPrice, BigDecimal maxPrice, boolean onlyPublic) {
+    public long countSearch(ListingFilterDto filter, boolean onlyPublic) {
         CriteriaBuilder cb = entityManager.getCriteriaBuilder();
         CriteriaQuery<Long> cq = cb.createQuery(Long.class);
         Root<Listing> root = cq.from(Listing.class);
+        Join<Listing, Building> buildingJoin = root.join("building", JoinType.LEFT);
 
-        cq.select(cb.count(root)).where(buildPredicates(cb, root, minPrice, maxPrice, onlyPublic));
+        cq.select(cb.count(root)).where(buildPredicates(cb, root, buildingJoin, filter, onlyPublic));
 
         return entityManager.createQuery(cq).getSingleResult();
     }
 
-    /**
-     * Собирает WHERE из опциональных фильтров.
-     */
-    private Predicate[] buildPredicates(CriteriaBuilder cb, Root<Listing> root,
-                                        BigDecimal minPrice, BigDecimal maxPrice, boolean onlyPublic) {
+    private Predicate[] buildPredicates(CriteriaBuilder cb, Root<Listing> root, Join<Listing, Building> building,
+                                        ListingFilterDto filter, boolean onlyPublic) {
         List<Predicate> predicates = new ArrayList<>();
 
-        if (minPrice != null) {
-            predicates.add(cb.greaterThanOrEqualTo(root.get("price"), minPrice));
+        // --- Базовые фильтры ---
+        if (filter.getMinPrice() != null) {
+            predicates.add(cb.greaterThanOrEqualTo(root.get("price"), filter.getMinPrice()));
         }
-        if (maxPrice != null) {
-            predicates.add(cb.lessThanOrEqualTo(root.get("price"), maxPrice));
+        if (filter.getMaxPrice() != null) {
+            predicates.add(cb.lessThanOrEqualTo(root.get("price"), filter.getMaxPrice()));
         }
+        if (filter.getPropertyType() != null) {
+            predicates.add(cb.equal(root.get("propertyType"), filter.getPropertyType()));
+        }
+        if (filter.getNumberOfRooms() != null && !filter.getNumberOfRooms().isEmpty()) {
+            predicates.add(root.get("numberOfRooms").in(filter.getNumberOfRooms()));
+        }
+        if (filter.getRenovation() != null) {
+            predicates.add(cb.equal(root.get("renovation"), filter.getRenovation()));
+        }
+
+        // --- Фильтры площадей ---
+        if (filter.getMinTotalArea() != null) predicates.add(cb.greaterThanOrEqualTo(root.get("totalArea"), filter.getMinTotalArea()));
+        if (filter.getMaxTotalArea() != null) predicates.add(cb.lessThanOrEqualTo(root.get("totalArea"), filter.getMaxTotalArea()));
+        if (filter.getMinLivingArea() != null) predicates.add(cb.greaterThanOrEqualTo(root.get("livingArea"), filter.getMinLivingArea()));
+        if (filter.getMaxLivingArea() != null) predicates.add(cb.lessThanOrEqualTo(root.get("livingArea"), filter.getMaxLivingArea()));
+        if (filter.getMinKitchenArea() != null) predicates.add(cb.greaterThanOrEqualTo(root.get("kitchenArea"), filter.getMinKitchenArea()));
+        if (filter.getMaxKitchenArea() != null) predicates.add(cb.lessThanOrEqualTo(root.get("kitchenArea"), filter.getMaxKitchenArea()));
+
+        // --- Фильтры по зданию (используем buildingJoin) ---
+        if (filter.getParking() != null) {
+            predicates.add(cb.equal(building.get("parking"), filter.getParking()));
+        }
+        if (filter.getElevator() != null) {
+            predicates.add(cb.equal(building.get("elevator"), filter.getElevator()));
+        }
+        if (filter.getWallMaterial() != null) {
+            predicates.add(cb.equal(building.get("wallMaterial"), filter.getWallMaterial()));
+        }
+
         if (onlyPublic) {
             predicates.add(cb.equal(root.get("status"), ListingStatusType.ACTIVE));
             predicates.add(cb.isNull(root.get("deletedAt")));
@@ -127,6 +173,22 @@ public class ListingRepositoryJpaImpl extends AbstractDao<Listing, UUID> impleme
             """, Long.class)
                 .setParameter("status", ListingStatusType.MODERATION)
                 .getSingleResult();
+    }
+
+    // ListingRepositoryJpaImpl.java
+    @Override
+    public boolean existsByBuildingIdAndPropertyType(UUID buildingId, PropertyType propertyType) {
+        Long count = entityManager.createQuery("""
+            SELECT COUNT(l)
+              FROM Listing l
+             WHERE l.building.buildingId = :buildingId
+               AND l.propertyType = :propertyType
+               AND l.deletedAt IS NULL
+            """, Long.class)
+                .setParameter("buildingId", buildingId)
+                .setParameter("propertyType", propertyType)
+                .getSingleResult();
+        return count > 0;
     }
 
 }

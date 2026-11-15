@@ -4,6 +4,7 @@ import io.github.maxim.repository.GenericDao;
 import io.github.maxim.dto.ChangeListingStatusDto;
 import io.github.maxim.dto.CreateListingDto;
 import io.github.maxim.dto.ListingDto;
+import io.github.maxim.dto.ListingFilterDto;
 import io.github.maxim.dto.PageResponse;
 import io.github.maxim.dto.UpdateListingDto;
 import io.github.maxim.dto.mapper.ListingMapper;
@@ -28,6 +29,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.Mock;
+import org.mockito.ArgumentCaptor;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
@@ -44,6 +46,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -103,6 +106,7 @@ class ListingServiceImplTest {
 
         when(userDao.find(OWNER_ID)).thenReturn(seller);
         when(buildingDao.find(BUILDING_ID)).thenReturn(building);
+        when(listingRepository.existsByBuildingIdAndPropertyType(BUILDING_ID, PropertyType.HOUSE)).thenReturn(false);
         when(mapper.toEntity(input)).thenReturn(listing);
         when(listingDao.save(any(Listing.class))).thenReturn(listing);
         when(mapper.toDto(listing)).thenReturn(expected);
@@ -145,6 +149,52 @@ class ListingServiceImplTest {
         // Assert
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatus());
         verify(listingDao, never()).save(any());
+    }
+
+    @Test
+    void create_shouldThrowConflict_whenHouseListingAlreadyExists() {
+        // Arrange
+        CreateListingDto input = createListingRequest();
+        input.setPropertyType(PropertyType.HOUSE);
+        User seller = user(OWNER_ID, RoleType.USER, OWNER_EMAIL);
+        Building building = new Building();
+        building.setBuildingId(BUILDING_ID);
+        when(userDao.find(OWNER_ID)).thenReturn(seller);
+        when(buildingDao.find(BUILDING_ID)).thenReturn(building);
+        when(listingRepository.existsByBuildingIdAndPropertyType(BUILDING_ID, PropertyType.HOUSE)).thenReturn(true);
+
+        // Act
+        ApiException exception = assertThrows(ApiException.class, () -> service.create(input, OWNER_ID));
+
+        // Assert
+        assertEquals(HttpStatus.CONFLICT, exception.getStatus());
+        verify(listingDao, never()).save(any());
+    }
+
+    @Test
+    void create_shouldSetAddressDetailsToNull_whenPropertyTypeIsHouse() {
+        // Arrange
+        CreateListingDto input = createListingRequest();
+        input.setPropertyType(PropertyType.HOUSE);
+        input.setAddressDetails("кв. 5");
+        User seller = user(OWNER_ID, RoleType.USER, OWNER_EMAIL);
+        Building building = new Building();
+        building.setBuildingId(BUILDING_ID);
+        Listing listing = new Listing();
+        listing.setAddressDetails("кв. 5");
+        when(userDao.find(OWNER_ID)).thenReturn(seller);
+        when(buildingDao.find(BUILDING_ID)).thenReturn(building);
+        when(listingRepository.existsByBuildingIdAndPropertyType(BUILDING_ID, PropertyType.HOUSE)).thenReturn(false);
+        when(mapper.toEntity(input)).thenReturn(listing);
+        when(listingDao.save(any(Listing.class))).thenReturn(listing);
+
+        // Act
+        service.create(input, OWNER_ID);
+
+        // Assert
+        ArgumentCaptor<Listing> savedListing = ArgumentCaptor.forClass(Listing.class);
+        verify(listingDao).save(savedListing.capture());
+        assertEquals(null, savedListing.getValue().getAddressDetails());
     }
 
     @Test
@@ -212,16 +262,17 @@ class ListingServiceImplTest {
         // Arrange
         Listing listing = listing(ListingStatusType.ACTIVE, user(OWNER_ID, RoleType.USER, OWNER_EMAIL));
         ListingDto dto = new ListingDto();
-        when(listingRepository.search(null, null, true, 20, 10)).thenReturn(List.of(listing));
-        when(listingRepository.countSearch(null, null, true)).thenReturn(1L);
+        ListingFilterDto filter = new ListingFilterDto();
+        when(listingRepository.search(filter, true, 20, 10)).thenReturn(List.of(listing));
+        when(listingRepository.countSearch(filter, true)).thenReturn(1L);
         when(mapper.toDto(listing)).thenReturn(dto);
 
         // Act
-        PageResponse<ListingDto> result = service.getAllListings(null, null, null, 2, 10);
+        PageResponse<ListingDto> result = service.getAllListings(null, filter, 2, 10);
 
         // Assert
         assertEquals(List.of(dto), result.getContent());
-        verify(listingRepository).search(null, null, true, 20, 10);
+        verify(listingRepository).search(filter, true, 20, 10);
         verify(listingStatsRepository).incrementImpressions(List.of(LISTING_ID));
     }
 
@@ -229,32 +280,34 @@ class ListingServiceImplTest {
     void getAllListings_shouldSearchAllListingsWithoutImpressions_whenViewerIsAdmin() {
         // Arrange
         User admin = user(OTHER_USER_ID, RoleType.ADMIN, ADMIN_EMAIL);
+        ListingFilterDto filter = new ListingFilterDto();
         when(userRepository.findByEmail(ADMIN_EMAIL)).thenReturn(Optional.of(admin));
-        when(listingRepository.search(null, null, false, 0, 20)).thenReturn(List.of());
-        when(listingRepository.countSearch(null, null, false)).thenReturn(0L);
+        when(listingRepository.search(filter, false, 0, 20)).thenReturn(List.of());
+        when(listingRepository.countSearch(filter, false)).thenReturn(0L);
 
         // Act
-        PageResponse<ListingDto> result = service.getAllListings(ADMIN_EMAIL, null, null, 0, 20);
+        PageResponse<ListingDto> result = service.getAllListings(ADMIN_EMAIL, filter, 0, 20);
 
         // Assert
         assertEquals(List.of(), result.getContent());
-        verify(listingRepository).search(null, null, false, 0, 20);
+        verify(listingRepository).search(filter, false, 0, 20);
         verify(listingStatsRepository, never()).incrementImpressions(any());
     }
 
     @Test
     void getAllListings_shouldThrowBadRequest_whenMinimumPriceExceedsMaximum() {
         // Arrange
-        BigDecimal minPrice = new BigDecimal("20000");
-        BigDecimal maxPrice = new BigDecimal("10000");
+        ListingFilterDto filter = new ListingFilterDto();
+        filter.setMinPrice(new BigDecimal("20000"));
+        filter.setMaxPrice(new BigDecimal("10000"));
 
         // Act
         ApiException exception = assertThrows(ApiException.class,
-                () -> service.getAllListings(null, minPrice, maxPrice, 0, 20));
+                () -> service.getAllListings(null, filter, 0, 20));
 
         // Assert
         assertEquals(HttpStatus.BAD_REQUEST, exception.getStatus());
-        verify(listingRepository, never()).search(any(), any(), any(Boolean.class), any(Integer.class), any(Integer.class));
+        verify(listingRepository, never()).search(any(ListingFilterDto.class), anyBoolean(), any(Integer.class), any(Integer.class));
     }
 
     @Test

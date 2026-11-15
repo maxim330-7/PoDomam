@@ -3,6 +3,7 @@ package io.github.maxim.repository.dao;
 import io.github.maxim.repository.GenericDao;
 import io.github.maxim.config.TestJpaConfig;
 import io.github.maxim.controller.IntegrationTestContextInitializer;
+import io.github.maxim.dto.ListingFilterDto;
 import io.github.maxim.entity.Building;
 import io.github.maxim.entity.Listing;
 import io.github.maxim.entity.ListingStatusHistory;
@@ -28,9 +29,12 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(SpringExtension.class)
 @ContextConfiguration(classes = TestJpaConfig.class, initializers = IntegrationTestContextInitializer.class)
@@ -52,11 +56,13 @@ class ListingRepositoryJpaImplTest {
         listingDao.save(listing("active-in-range", "150000", ListingStatusType.ACTIVE, seller, building));
         listingDao.save(listing("draft-in-range", "160000", ListingStatusType.DRAFT, seller, building));
         listingDao.save(listing("active-out-of-range", "350000", ListingStatusType.ACTIVE, seller, building));
+        ListingFilterDto filter = new ListingFilterDto();
+        filter.setMinPrice(new BigDecimal("100000"));
+        filter.setMaxPrice(new BigDecimal("200000"));
         entityManager.flush();
 
         // Act
-        List<Listing> result = listingRepository.search(
-                new BigDecimal("100000"), new BigDecimal("200000"), true, 0, 10);
+        List<Listing> result = listingRepository.search(filter, true, 0, 10);
 
         // Assert
         assertEquals(List.of("active-in-range"), result.stream().map(Listing::getTitle).toList());
@@ -69,11 +75,13 @@ class ListingRepositoryJpaImplTest {
         Building building = building();
         listingDao.save(listing("active-match", "120000", ListingStatusType.ACTIVE, seller, building));
         listingDao.save(listing("draft-match", "140000", ListingStatusType.DRAFT, seller, building));
+        ListingFilterDto filter = new ListingFilterDto();
+        filter.setMinPrice(new BigDecimal("100000"));
+        filter.setMaxPrice(new BigDecimal("200000"));
         entityManager.flush();
 
         // Act
-        List<Listing> result = listingRepository.search(
-                new BigDecimal("100000"), new BigDecimal("200000"), false, 0, 10);
+        List<Listing> result = listingRepository.search(filter, false, 0, 10);
 
         // Assert
         assertEquals(2, result.size());
@@ -86,14 +94,111 @@ class ListingRepositoryJpaImplTest {
         Building building = building();
         listingDao.save(listing("count-active", "150000", ListingStatusType.ACTIVE, seller, building));
         listingDao.save(listing("count-draft", "160000", ListingStatusType.DRAFT, seller, building));
+        ListingFilterDto filter = new ListingFilterDto();
+        filter.setMinPrice(new BigDecimal("100000"));
+        filter.setMaxPrice(new BigDecimal("200000"));
         entityManager.flush();
 
         // Act
-        long result = listingRepository.countSearch(
-                new BigDecimal("100000"), new BigDecimal("200000"), true);
+        long result = listingRepository.countSearch(filter, true);
 
         // Assert
         assertEquals(1L, result);
+    }
+
+    @Test
+    void search_shouldFilterByWallMaterial_whenBuildingHasSpecificMaterial() {
+        // Arrange
+        User seller = user("wall-material-filter-seller");
+        Building brickBuilding = building(WallMaterialType.BRICK);
+        Building panelBuilding = building(WallMaterialType.PANEL);
+        listingDao.save(listing("brick-building-listing", "150000", ListingStatusType.ACTIVE, seller, brickBuilding));
+        listingDao.save(listing("panel-building-listing", "160000", ListingStatusType.ACTIVE, seller, panelBuilding));
+        ListingFilterDto filter = new ListingFilterDto();
+        filter.setWallMaterial(WallMaterialType.BRICK);
+        entityManager.flush();
+
+        // Act
+        List<Listing> result = listingRepository.search(filter, true, 0, 10);
+
+        // Assert
+        assertEquals(List.of("brick-building-listing"), result.stream().map(Listing::getTitle).toList());
+    }
+
+    @Test
+    void search_shouldFilterByMultipleRooms_whenRoomSetIsProvided() {
+        // Arrange
+        User seller = user("multiple-rooms-filter-seller");
+        Building building = building();
+        Listing oneRoom = listing("one-room-listing", "150000", ListingStatusType.ACTIVE, seller, building);
+        oneRoom.setNumberOfRooms(1);
+        listingDao.save(oneRoom);
+        Listing twoRooms = listing("two-room-listing", "160000", ListingStatusType.ACTIVE, seller, building);
+        twoRooms.setNumberOfRooms(2);
+        listingDao.save(twoRooms);
+        Listing threeRooms = listing("three-room-listing", "170000", ListingStatusType.ACTIVE, seller, building);
+        threeRooms.setNumberOfRooms(3);
+        listingDao.save(threeRooms);
+        ListingFilterDto filter = new ListingFilterDto();
+        filter.setNumberOfRooms(Set.of(1, 2));
+        entityManager.flush();
+
+        // Act
+        List<Listing> result = listingRepository.search(filter, true, 0, 10);
+
+        // Assert
+        assertEquals(Set.of("one-room-listing", "two-room-listing"),
+                result.stream().map(Listing::getTitle).collect(java.util.stream.Collectors.toSet()));
+    }
+
+    @Test
+    void existsByBuildingIdAndPropertyType_shouldReturnTrue_whenHouseListingExists() {
+        // Arrange
+        User seller = user("house-exists-seller");
+        Building building = building();
+        Listing house = listing("existing-house", "150000", ListingStatusType.DRAFT, seller, building);
+        house.setPropertyType(PropertyType.HOUSE);
+        listingDao.save(house);
+        entityManager.flush();
+
+        // Act
+        boolean result = listingRepository.existsByBuildingIdAndPropertyType(building.getBuildingId(), PropertyType.HOUSE);
+
+        // Assert
+        assertTrue(result);
+    }
+
+    @Test
+    void existsByBuildingIdAndPropertyType_shouldReturnFalse_whenListingIsDeleted() {
+        // Arrange
+        User seller = user("deleted-house-seller");
+        Building building = building();
+        Listing house = listing("deleted-house", "150000", ListingStatusType.HIDDEN, seller, building);
+        house.setPropertyType(PropertyType.HOUSE);
+        house.setDeletedAt(LocalDateTime.now());
+        listingDao.save(house);
+        entityManager.flush();
+
+        // Act
+        boolean result = listingRepository.existsByBuildingIdAndPropertyType(building.getBuildingId(), PropertyType.HOUSE);
+
+        // Assert
+        assertFalse(result);
+    }
+
+    @Test
+    void existsByBuildingIdAndPropertyType_shouldReturnFalse_whenListingIsApartment() {
+        // Arrange
+        User seller = user("apartment-house-check-seller");
+        Building building = building();
+        listingDao.save(listing("apartment-listing", "150000", ListingStatusType.DRAFT, seller, building));
+        entityManager.flush();
+
+        // Act
+        boolean result = listingRepository.existsByBuildingIdAndPropertyType(building.getBuildingId(), PropertyType.HOUSE);
+
+        // Assert
+        assertFalse(result);
     }
 
     @Test
@@ -217,8 +322,12 @@ class ListingRepositoryJpaImplTest {
     }
 
     private Building building() {
+        return building(WallMaterialType.BRICK);
+    }
+
+    private Building building(WallMaterialType wallMaterial) {
         Building building = new Building();
-        building.setWallMaterial(WallMaterialType.BRICK);
+        building.setWallMaterial(wallMaterial);
         building.setFloorsTotal(9);
         building.setCountry("Россия");
         building.setRegion("Московская область");

@@ -5,6 +5,7 @@ import java.util.UUID;
 import io.github.maxim.dto.ChangeListingStatusDto;
 import io.github.maxim.dto.CreateListingDto;
 import io.github.maxim.dto.ListingDto;
+import io.github.maxim.dto.ListingFilterDto;
 import io.github.maxim.dto.UpdateListingDto;
 import io.github.maxim.service.ListingService;
 import io.github.maxim.security.AuthorizationService;
@@ -13,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -25,7 +27,6 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.access.prepost.PreAuthorize;
 
-import java.math.BigDecimal;
 import io.github.maxim.dto.PageResponse;
 import io.github.maxim.util.Pagination;
 
@@ -51,14 +52,16 @@ public class ListingController {
 
     @GetMapping
     @PreAuthorize("permitAll()")
-    public PageResponse<ListingDto> getAll(@RequestParam(required = false) BigDecimal minPrice,
-                                    @RequestParam(required = false) BigDecimal maxPrice,
-                                    @RequestParam(defaultValue = "0") int page,
-                                    @RequestParam(defaultValue = "20") int size,
-                                    Authentication authentication) {
+    public PageResponse<ListingDto> getAll(
+            @ModelAttribute ListingFilterDto filter,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            Authentication authentication) {
+
         String viewer = authentication == null || !authentication.isAuthenticated()
                 ? null : authentication.getName();
-        return service.getAllListings(viewer, minPrice, maxPrice, Pagination.validatePage(page), Pagination.validateSize(size));
+
+        return service.getAllListings(viewer, filter, Pagination.validatePage(page), Pagination.validateSize(size));
     }
 
     @GetMapping("/owner/{ownerId}")
