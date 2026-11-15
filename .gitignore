@@ -2,4 +2,10 @@
 .idea/
 *.iml
 *.jar
-
+target/
+.smarttomcat/
+.obsidian/
+.env
+.postman/
+postman/
+HELP.md
