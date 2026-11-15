@@ -14,7 +14,14 @@ scripts:
   - type: afterResponse
     code: |-
       pm.test("Статус 201", function () { pm.response.to.have.status(201); });
-      pm.globals.set("supportDialogId", pm.response.json().id);
-      pm.globals.set("unassignedSupportDialogId", pm.response.json().id);
+
+      const body = pm.response.json();
+      const supportDialogId = body.dialogId || body.id;
+
+      pm.test("В ответе есть идентификатор диалога", function () {
+          pm.expect(supportDialogId, "ключи: " + Object.keys(body).join(", ")).to.be.a("string");
+      });
+
+      pm.globals.set("supportDialogId", supportDialogId);
     language: text/javascript
 order: 8000

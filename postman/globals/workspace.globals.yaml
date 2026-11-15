@@ -108,3 +108,18 @@ values:
   - key: passwordChangeActorToken
     value: ''
     enabled: true
+  - key: buyerBusinessProfileId
+    value: ''
+    enabled: true
+  - key: unassignedSupportDialogId
+    value: ''
+    enabled: true
+  - key: messageId
+    value: ''
+    enabled: true
+  - key: deletableMessageId
+    value: ''
+    enabled: true
+  - key: sellerReplyId
+    value: ''
+    enabled: true

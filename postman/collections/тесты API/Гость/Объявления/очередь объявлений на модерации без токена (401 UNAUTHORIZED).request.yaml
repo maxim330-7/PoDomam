@@ -1,7 +1,9 @@
 $kind: http-request
-name: очередь объявлений на модерации без токена (401 UNAUTHORIZED)
 url: "{{baseUrl}}/api/moderation/listings?page=0&size=20"
 method: GET
+queryParams:
+  page: "0"
+  size: "20"
 scripts:
   - type: afterResponse
     code: pm.test("Статус 401", function () { pm.response.to.have.status(401); });

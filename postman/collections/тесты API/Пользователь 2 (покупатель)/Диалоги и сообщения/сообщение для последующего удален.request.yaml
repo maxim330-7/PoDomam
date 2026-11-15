@@ -16,6 +16,13 @@ scripts:
   - type: afterResponse
     code: |-
       pm.test("Статус 201", function () { pm.response.to.have.status(201); });
-      pm.globals.set("deletableMessageId", pm.response.json().id);
+
+      const body = pm.response.json();
+
+      pm.test("В ответе есть messageId", function () {
+          pm.expect(body.messageId, "ключи: " + Object.keys(body).join(", ")).to.be.a("string");
+      });
+
+      pm.globals.set("deletableMessageId", body.messageId);
     language: text/javascript
 order: 17000
