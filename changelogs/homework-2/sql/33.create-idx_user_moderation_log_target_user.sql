@@ -1,1 +1,0 @@
-CREATE INDEX idx_user_moderation_log_target_user ON user_moderation_log(target_user); --33

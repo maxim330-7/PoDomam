@@ -1,0 +1,24 @@
+$kind: http-request
+name: регистрация с паролем короче 8 символов (422 VALIDATION_ERROR)
+url: "{{baseUrl}}/api/auth/registration"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "firstName": "Иван",
+      "lastName": "Иванов",
+      "email": "{{negativeEmail}}",
+      "password": "123",
+      "confirmPassword": "123"
+    }
+scripts:
+  - type: beforeRequest
+    code: pm.globals.set("negativeEmail", "neg_" + Date.now() + "@test.ru");
+    language: text/javascript
+  - type: afterResponse
+    code: pm.test("Статус 422", function () { pm.response.to.have.status(422); });
+    language: text/javascript
+order: 7000

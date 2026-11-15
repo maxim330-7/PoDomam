@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/registration"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "firstName": "И",
+      "lastName": "Иванов",
+      "email": "{{negativeEmail}}",
+      "password": "{{defaultPassword}}",
+      "confirmPassword": "{{defaultPassword}}"
+    }
+scripts:
+  - type: beforeRequest
+    code: pm.globals.set("negativeEmail", "neg_" + Date.now() + "@test.ru");
+    language: text/javascript
+  - type: afterResponse
+    code: pm.test("Статус 422", function () { pm.response.to.have.status(422); });
+    language: text/javascript
+order: 9000

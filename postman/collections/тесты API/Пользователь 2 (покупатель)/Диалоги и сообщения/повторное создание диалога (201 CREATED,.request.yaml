@@ -1,0 +1,21 @@
+$kind: http-request
+name: повторное создание диалога (201 CREATED, возвращается существующий)
+url: "{{baseUrl}}/api/dialogs"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{buyerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "buyerId": "{{buyerId}}",
+      "listingId": "{{mainListingId}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 201", function () { pm.response.to.have.status(201); });
+      pm.test("Возвращён существующий диалог", function () { pm.expect(pm.response.json().id).to.eql(pm.globals.get("dialogId")); });
+    language: text/javascript
+order: 2000

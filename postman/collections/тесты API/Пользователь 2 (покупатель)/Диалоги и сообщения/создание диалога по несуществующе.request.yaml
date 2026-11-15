@@ -1,0 +1,19 @@
+$kind: http-request
+name: создание диалога по несуществующему объявлению (404 NOT_FOUND)
+url: "{{baseUrl}}/api/dialogs"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{buyerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "buyerId": "{{buyerId}}",
+      "listingId": "{{fakeUuid}}"
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test("Статус 404", function () { pm.response.to.have.status(404); });
+    language: text/javascript
+order: 5000

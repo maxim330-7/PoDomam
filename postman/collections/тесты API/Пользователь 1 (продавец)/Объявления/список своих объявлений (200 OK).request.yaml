@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/api/listings/owner/{{sellerId}}?page=0&size=20"
+method: GET
+headers:
+  Authorization: Bearer {{sellerToken}}
+queryParams:
+  page: "0"
+  size: "20"
+scripts:
+  - type: afterResponse
+    code: pm.test("Статус 200", function () { pm.response.to.have.status(200); });
+    language: text/javascript
+order: 19000

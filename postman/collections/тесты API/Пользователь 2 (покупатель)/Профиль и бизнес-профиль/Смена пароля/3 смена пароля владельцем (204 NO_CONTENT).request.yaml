@@ -1,0 +1,23 @@
+$kind: http-request
+name: смена пароля владельцем (204 NO_CONTENT)
+url: "{{baseUrl}}/api/users/{{passwordChangeUserId}}/password"
+method: PUT
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{passwordChangeToken}}
+body:
+  type: json
+  content: |-
+    {
+      "currentPassword": "{{passwordChangeCurrentPassword}}",
+      "newPassword": "{{passwordChangeNewPassword}}",
+      "confirmPassword": "{{passwordChangeNewPassword}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 204", function () { pm.response.to.have.status(204); });
+      pm.test("Ответ без тела", function () { pm.expect(pm.response.text()).to.eql(""); });
+      pm.globals.set("passwordChangeCurrentPassword", pm.globals.get("passwordChangeNewPassword"));
+    language: text/javascript
+order: 3000

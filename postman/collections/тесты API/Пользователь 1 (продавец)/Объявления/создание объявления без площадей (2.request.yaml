@@ -1,0 +1,37 @@
+$kind: http-request
+name: создание объявления без площадей (201 CREATED)
+url: "{{baseUrl}}/api/listings"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{sellerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "buildingId": "{{buildingId}}",
+      "title": "Без площадей",
+      "description": "Тестовое объявление",
+      "price": 8500000,
+      "isPrimaryMarket": false,
+      "isRent": false,
+      "addressDetails": "кв. 12",
+      "renovation": "{{renovation}}",
+      "propertyType": "{{propertyType}}",
+      "floor": 5,
+      "numberOfRooms": 2
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 201", function () { pm.response.to.have.status(201); });
+
+      const body = pm.response.json();
+
+      pm.test("В ответе есть listingId", function () {
+          pm.expect(body.listingId, "ключи: " + Object.keys(body).join(", ")).to.be.a("string");
+      });
+
+      pm.globals.set("noAreaListingId", body.listingId);
+    language: text/javascript
+order: 13000

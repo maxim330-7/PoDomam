@@ -1,0 +1,13 @@
+$kind: http-request
+name: SQL-инъекция в фильтре цены (400 BAD_REQUEST, не 500)
+url: "{{baseUrl}}/api/listings?minPrice=1%27%20OR%20%271%27%3D%271&page=0&size=20"
+method: GET
+queryParams:
+  minPrice: 1%27%20OR%20%271%27%3D%271
+  page: "0"
+  size: "20"
+scripts:
+  - type: afterResponse
+    code: pm.test("Статус 400", function () { pm.response.to.have.status(400); });
+    language: text/javascript
+order: 1000

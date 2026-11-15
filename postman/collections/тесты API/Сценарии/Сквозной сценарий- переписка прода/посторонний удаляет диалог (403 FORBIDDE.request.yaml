@@ -1,0 +1,11 @@
+$kind: http-request
+name: посторонний удаляет диалог (403 FORBIDDEN)
+url: "{{baseUrl}}/api/dialogs/{{dialogId}}"
+method: DELETE
+headers:
+  Authorization: Bearer {{tempToken}}
+scripts:
+  - type: afterResponse
+    code: pm.test("Статус 403", function () { pm.response.to.have.status(403); });
+    language: text/javascript
+order: 11000

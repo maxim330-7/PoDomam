@@ -1,0 +1,435 @@
+openapi: 3.0.0
+info:
+  title: RealEstate Platform API
+  version: 1.0.0
+  description: Коллекция для тестирования RealEstate Platform
+servers:
+  - url: 'http://localhost:8080'
+paths:
+  /api/auth/registration:
+    post:
+      summary: Registration (Create User)
+      responses: {}
+      tags:
+        - Auth & Users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                firstName:
+                  type: string
+                lastName:
+                  type: string
+                login:
+                  type: string
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                confirmPassword:
+                  type: string
+            example:
+              firstName: Ivan
+              lastName: Ivanov
+              login: 'ivan_{{$randomInt}}'
+              email: 'ivan_{{$randomInt}}@example.com'
+              password: password123
+              confirmPassword: password123
+  /api/auth/login:
+    post:
+      summary: Login as ADMIN
+      responses: {}
+      tags:
+        - Auth & Users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  format: email
+                password:
+                  type: string
+            example:
+              name: admin@example.com
+              password: admin123
+  /api/users/1:
+    get:
+      summary: Get My Profile
+      parameters:
+        - name: Authorization
+          in: header
+          schema:
+            type: string
+          example: 'Bearer {{userToken}}'
+      responses: {}
+      tags:
+        - Auth & Users
+  /api/users:
+    get:
+      summary: 'Get All Users (Admin, Paginated)'
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+          example: 0
+        - name: size
+          in: query
+          schema:
+            type: integer
+          example: 10
+        - name: Authorization
+          in: header
+          schema:
+            type: string
+          example: 'Bearer {{adminToken}}'
+      responses: {}
+      tags:
+        - Auth & Users
+  /api/buildings:
+    post:
+      summary: Create Building
+      parameters:
+        - name: Authorization
+          in: header
+          schema:
+            type: string
+          example: 'Bearer {{userToken}}'
+      responses: {}
+      tags:
+        - Buildings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                wallMaterial:
+                  type: string
+                floorsTotal:
+                  type: integer
+                yearBuilt:
+                  type: integer
+                country:
+                  type: string
+                region:
+                  type: string
+                locality:
+                  type: string
+                street:
+                  type: string
+                houseNumber:
+                  type: string
+                  format: utc-millisec
+                elevator:
+                  type: string
+                parking:
+                  type: string
+            example:
+              wallMaterial: BRICK
+              floorsTotal: 9
+              yearBuilt: 2000
+              country: Россия
+              region: Московская область
+              locality: Москва
+              street: Тверская
+              houseNumber: '12'
+              elevator: PASSENGER
+              parking: GROUND
+    get:
+      summary: Get All Buildings
+      responses: {}
+      tags:
+        - Buildings
+  /api/listings:
+    post:
+      summary: Create Listing
+      parameters:
+        - name: Authorization
+          in: header
+          schema:
+            type: string
+          example: 'Bearer {{userToken}}'
+      responses: {}
+      tags:
+        - Listings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                sellerId:
+                  type: integer
+                buildingId:
+                  type: integer
+                title:
+                  type: string
+                description:
+                  type: string
+                price:
+                  type: integer
+                isPrimaryMarket:
+                  type: boolean
+                isRent:
+                  type: boolean
+                totalArea:
+                  type: integer
+                livingArea:
+                  type: integer
+                kitchenArea:
+                  type: integer
+                addressDetails:
+                  type: string
+                renovation:
+                  type: string
+                propertyType:
+                  type: string
+                floor:
+                  type: integer
+                numberOfRooms:
+                  type: integer
+            example:
+              sellerId: 1
+              buildingId: 1
+              title: Квартира в центре
+              description: 'Светлая, уютная'
+              price: 50000
+              isPrimaryMarket: false
+              isRent: false
+              totalArea: 50
+              livingArea: 30
+              kitchenArea: 10
+              addressDetails: Кв. 12
+              renovation: COSMETIC
+              propertyType: APARTMENT
+              floor: 3
+              numberOfRooms: 1
+    get:
+      summary: Get All Listings (Paginated)
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+          example: 0
+        - name: size
+          in: query
+          schema:
+            type: integer
+          example: 10
+      responses: {}
+      tags:
+        - Listings
+  '/api/listings/{listingId}':
+    get:
+      summary: Get Listing by ID
+      responses: {}
+      tags:
+        - Listings
+    parameters:
+      - name: listingId
+        in: path
+        required: true
+        schema:
+          type: integer
+        example: 1
+  '/api/listings/{listingId}/status':
+    patch:
+      summary: Change Status (Moderation)
+      parameters:
+        - name: Authorization
+          in: header
+          schema:
+            type: string
+          example: 'Bearer {{userToken}}'
+      responses: {}
+      tags:
+        - Listings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                comment:
+                  type: string
+            example:
+              status: MODERATION
+              comment: Please review
+    parameters:
+      - name: listingId
+        in: path
+        required: true
+        schema:
+          type: integer
+        example: 1
+  /api/dialogs:
+    post:
+      summary: Create Dialog
+      parameters:
+        - name: Authorization
+          in: header
+          schema:
+            type: string
+          example: 'Bearer {{userToken}}'
+      responses: {}
+      tags:
+        - Dialogs & Messages
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                listingId:
+                  type: integer
+                buyerId:
+                  type: integer
+            example:
+              listingId: 1
+              buyerId: 1
+  /api/messages:
+    post:
+      summary: Send Message
+      parameters:
+        - name: Authorization
+          in: header
+          schema:
+            type: string
+          example: 'Bearer {{userToken}}'
+      responses: {}
+      tags:
+        - Dialogs & Messages
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                dialogId:
+                  type: integer
+                senderId:
+                  type: integer
+                encryptedText:
+                  type: string
+            example:
+              dialogId: 1
+              senderId: 1
+              encryptedText: Привет! Квартира ещё сдаётся?
+  '/api/messages/dialogs/{dialogId}':
+    get:
+      summary: Get Dialog Messages (Paginated)
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+          example: 0
+        - name: size
+          in: query
+          schema:
+            type: integer
+          example: 20
+        - name: Authorization
+          in: header
+          schema:
+            type: string
+          example: 'Bearer {{userToken}}'
+      responses: {}
+      tags:
+        - Dialogs & Messages
+    parameters:
+      - name: dialogId
+        in: path
+        required: true
+        schema:
+          type: integer
+        example: 1
+  /api/favorites:
+    post:
+      summary: Add to Favorites
+      parameters:
+        - name: Authorization
+          in: header
+          schema:
+            type: string
+          example: 'Bearer {{userToken}}'
+      responses: {}
+      tags:
+        - Favorites
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                listingId:
+                  type: integer
+                userId:
+                  type: integer
+            example:
+              listingId: 1
+              userId: 1
+  /api/favorites/users/1:
+    get:
+      summary: Get My Favorites
+      parameters:
+        - name: Authorization
+          in: header
+          schema:
+            type: string
+          example: 'Bearer {{userToken}}'
+      responses: {}
+      tags:
+        - Favorites
+  '/api/stats/{listingId}':
+    get:
+      summary: Get Listing Stats
+      responses: {}
+      tags:
+        - Stats & Images
+    parameters:
+      - name: listingId
+        in: path
+        required: true
+        schema:
+          type: integer
+        example: 1
+  /api/images:
+    post:
+      summary: Upload Image
+      parameters:
+        - name: Authorization
+          in: header
+          schema:
+            type: string
+          example: 'Bearer {{userToken}}'
+      responses: {}
+      tags:
+        - Stats & Images
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                listingId:
+                  type: integer
+                imageUrl:
+                  type: string
+                  format: uri
+                sortOrder:
+                  type: integer
+            example:
+              listingId: 1
+              imageUrl: 'https://example.com/img.jpg'
+              sortOrder: 1

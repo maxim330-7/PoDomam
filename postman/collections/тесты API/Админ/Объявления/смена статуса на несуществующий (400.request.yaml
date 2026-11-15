@@ -1,0 +1,18 @@
+$kind: http-request
+name: смена статуса на несуществующий (400 BAD_REQUEST)
+url: "{{baseUrl}}/api/listings/{{draftListingId}}/status"
+method: PATCH
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{adminToken}}
+body:
+  type: json
+  content: |-
+    {
+      "status": "UNKNOWN"
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test("Статус 400", function () { pm.response.to.have.status(400); });
+    language: text/javascript
+order: 3000

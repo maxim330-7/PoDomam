@@ -1,0 +1,30 @@
+$kind: http-request
+url: "{{baseUrl}}/api/listings/{{mainListingId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{sellerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "buildingId": "{{buildingId}}",
+      "title": "Обновлённое название",
+      "description": "Тестовое объявление",
+      "price": 8700000,
+      "isPrimaryMarket": false,
+      "isRent": false,
+      "totalArea": 54.5,
+      "livingArea": 32,
+      "kitchenArea": 10,
+      "addressDetails": "кв. 12",
+      "renovation": "{{renovation}}",
+      "propertyType": "{{propertyType}}",
+      "floor": 5,
+      "numberOfRooms": 2
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test("Статус 200", function () { pm.response.to.have.status(200); });
+    language: text/javascript
+order: 20000

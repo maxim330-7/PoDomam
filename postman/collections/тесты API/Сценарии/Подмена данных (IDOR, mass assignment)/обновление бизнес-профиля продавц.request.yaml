@@ -1,0 +1,21 @@
+$kind: http-request
+name: обновление бизнес-профиля продавца сбрасывает верификацию (200 OK, isVerified=false)
+url: "{{baseUrl}}/api/business-profiles/{{sellerBusinessProfileId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{sellerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "companyName": "ООО Проверка",
+      "inn": "7707083893"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 200", function () { pm.response.to.have.status(200); });
+      pm.test("Верификация сброшена", function () { pm.expect(pm.response.json().isVerified).to.eql(false); });
+    language: text/javascript
+order: 5000

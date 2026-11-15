@@ -1,0 +1,18 @@
+$kind: http-request
+name: возврат на доработку MODERATION → DRAFT без комментария (400 BAD_REQUEST)
+url: "{{baseUrl}}/api/listings/{{listingForModerationId}}/status"
+method: PATCH
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{moderatorToken}}
+body:
+  type: json
+  content: |-
+    {
+      "status": "DRAFT"
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test("Статус 400", function () { pm.response.to.have.status(400); });
+    language: text/javascript
+order: 7000

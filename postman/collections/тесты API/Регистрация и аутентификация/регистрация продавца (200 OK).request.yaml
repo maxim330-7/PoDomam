@@ -1,0 +1,35 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/registration"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "firstName": "Продавец",
+      "lastName": "Тестов",
+      "email": "{{sellerEmail}}",
+      "password": "{{defaultPassword}}",
+      "confirmPassword": "{{defaultPassword}}",
+      "login": "{{sellerLogin}}"
+    }
+scripts:
+  - type: beforeRequest
+    code: |-
+      pm.globals.set("sellerEmail", "seller_" + Date.now() + "@test.ru");
+      pm.globals.set("sellerLogin", "seller_" + Date.now());
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 200", function () { pm.response.to.have.status(200); });
+
+      const body = pm.response.json();
+
+      pm.test("В ответе есть userId", function () {
+          pm.expect(body.userId, "ключи: " + Object.keys(body).join(", ")).to.be.a("string");
+      });
+
+      pm.globals.set("sellerId", body.userId);
+    language: text/javascript
+order: 1000

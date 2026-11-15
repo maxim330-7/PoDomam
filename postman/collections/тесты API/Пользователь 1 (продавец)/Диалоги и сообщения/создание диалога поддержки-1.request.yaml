@@ -1,0 +1,36 @@
+$kind: http-request
+name: создание диалога поддержки
+url: "{{baseUrl}}/api/dialogs"
+method: POST
+headers:
+  Authorization: Bearer {{sellerToken}}
+body:
+  type: json
+  content: "{\r
+
+    \    \"buyerId\": \"{{sellerId}}\"\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Статус 201\", function () { pm.response.to.have.status(201); });\r
+
+      \r
+
+      const body = pm.response.json();\r
+
+      const supportDialogId = body.dialogId || body.id;\r
+
+      \r
+
+      pm.test(\"В ответе есть идентификатор диалога\", function () {\r
+
+      \    pm.expect(supportDialogId, \"ключи: \" + Object.keys(body).join(\", \")).to.be.a(\"string\");\r
+
+      });\r
+
+      \r
+
+      pm.globals.set(\"supportDialogId\", supportDialogId);"
+    language: text/javascript
+order: 9000

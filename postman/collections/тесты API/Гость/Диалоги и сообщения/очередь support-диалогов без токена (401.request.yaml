@@ -1,0 +1,9 @@
+$kind: http-request
+name: очередь support-диалогов без токена (401 UNAUTHORIZED)
+url: "{{baseUrl}}/api/moderation/dialogs"
+method: GET
+scripts:
+  - type: afterResponse
+    code: pm.test("Статус 401", function () { pm.response.to.have.status(401); });
+    language: text/javascript
+order: 3000

@@ -1,1 +1,0 @@
-CREATE INDEX idx_listing_status_history_updated_at ON listing_status_history(updated_at); --44

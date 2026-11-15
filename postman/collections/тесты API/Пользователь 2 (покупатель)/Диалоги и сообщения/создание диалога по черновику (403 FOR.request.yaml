@@ -1,0 +1,19 @@
+$kind: http-request
+name: создание диалога по черновику (403 FORBIDDEN)
+url: "{{baseUrl}}/api/dialogs"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{buyerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "buyerId": "{{buyerId}}",
+      "listingId": "{{draftListingId}}"
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test("Статус 403", function () { pm.response.to.have.status(403); });
+    language: text/javascript
+order: 3000

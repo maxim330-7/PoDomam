@@ -1,0 +1,12 @@
+$kind: http-request
+name: минимальная цена больше максимальной (400 BAD_REQUEST)
+url: "{{baseUrl}}/api/listings?minPrice=20000000&maxPrice=1000000"
+method: GET
+queryParams:
+  minPrice: "20000000"
+  maxPrice: "1000000"
+scripts:
+  - type: afterResponse
+    code: pm.test("Статус 400", function () { pm.response.to.have.status(400); });
+    language: text/javascript
+order: 3000

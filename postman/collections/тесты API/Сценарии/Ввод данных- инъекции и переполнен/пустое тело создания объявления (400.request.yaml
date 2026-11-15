@@ -1,0 +1,15 @@
+$kind: http-request
+name: пустое тело создания объявления (400 или 422)
+url: "{{baseUrl}}/api/listings"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{sellerToken}}
+body:
+  type: json
+  content: ""
+scripts:
+  - type: afterResponse
+    code: pm.test("Статус из списка [400, 422]", function () { pm.expect([400, 422]).to.include(pm.response.code); });
+    language: text/javascript
+order: 9000

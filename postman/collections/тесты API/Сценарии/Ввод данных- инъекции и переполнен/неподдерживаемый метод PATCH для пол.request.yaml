@@ -1,0 +1,18 @@
+$kind: http-request
+name: неподдерживаемый метод PATCH для пользователя (405 METHOD_NOT_ALLOWED)
+url: "{{baseUrl}}/api/users/{{sellerId}}"
+method: PATCH
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{sellerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "firstName": "x"
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test("Статус 405", function () { pm.response.to.have.status(405); });
+    language: text/javascript
+order: 12000
