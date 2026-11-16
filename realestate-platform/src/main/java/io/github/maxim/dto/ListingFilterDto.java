@@ -1,11 +1,17 @@
 package io.github.maxim.dto;
 
-import io.github.maxim.enums.*;
+
+import io.github.maxim.enums.ElevatorType;
+import io.github.maxim.enums.ParkingType;
+import io.github.maxim.enums.PropertyType;
+import io.github.maxim.enums.RenovationType;
+import io.github.maxim.enums.WallMaterialType;
 import lombok.Getter;
 import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.util.Set;
+
 
 @Getter
 @Setter

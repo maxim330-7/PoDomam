@@ -87,7 +87,6 @@ public class ListingServiceImpl implements ListingService {
         if (seller == null) {
             throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Seller not found: id=" + sellerId);
         }
-
         Building building = buildingDao.find(dto.getBuildingId());
         if (building == null) {
             throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Building not found: id=" + dto.getBuildingId());
@@ -180,6 +179,21 @@ public class ListingServiceImpl implements ListingService {
         if (filter.getMinPrice() != null && filter.getMaxPrice() != null
                 && filter.getMinPrice().compareTo(filter.getMaxPrice()) > 0) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "BAD_REQUEST", "minPrice cannot be greater than maxPrice");
+        }
+
+        if (filter.getMinTotalArea() != null && filter.getMaxTotalArea() != null
+        && filter.getMinTotalArea().compareTo(filter.getMaxTotalArea()) > 0){
+            throw new ApiException(HttpStatus.BAD_REQUEST, "BAD_REQUEST", "minTotalArea cannot be greater than maxTotalArea");
+        }
+
+        if (filter.getMinKitchenArea() != null && filter.getMaxKitchenArea() != null
+                && filter.getMinKitchenArea().compareTo(filter.getMaxKitchenArea()) > 0){
+            throw new ApiException(HttpStatus.BAD_REQUEST, "BAD_REQUEST", "minKitchenArea cannot be greater than maxKitchenArea");
+        }
+
+        if (filter.getMinLivingArea() != null && filter.getMaxLivingArea() != null
+                && filter.getMinLivingArea().compareTo(filter.getMaxLivingArea()) > 0){
+            throw new ApiException(HttpStatus.BAD_REQUEST, "BAD_REQUEST", "minLivingArea cannot be greater than maxLivingArea");
         }
 
         List<Listing> found = dao.search(filter, onlyPublic, offset, size);

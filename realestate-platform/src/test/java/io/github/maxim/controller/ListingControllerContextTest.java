@@ -8,11 +8,9 @@ import io.github.maxim.enums.ElevatorType;
 import io.github.maxim.enums.ParkingType;
 import io.github.maxim.enums.PropertyType;
 import io.github.maxim.enums.RoleType;
-import io.github.maxim.enums.WallMaterialType;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 
-import java.time.LocalDateTime;
 import java.util.UUID;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;

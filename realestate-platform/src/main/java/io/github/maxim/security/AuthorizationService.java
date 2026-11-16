@@ -72,10 +72,17 @@ public class AuthorizationService {
     }
 
     public boolean canReadListing(UUID listingId, String email) {
-        Optional<Listing> listing = Optional.ofNullable(listingDao.find(listingId));
-        if (listing.isEmpty()) return false;
+        Optional<Listing> listingOpt = Optional.ofNullable(listingDao.find(listingId));
+        if (listingOpt.isEmpty()) return false;
+
+        Listing listing = listingOpt.get();
+
+        if (listing.getDeletedAt() != null) {
+            return isAdmin(email);
+        }
+
         if (isStaff(email) || isListingOwner(listingId, email)) return true;
-        return isPublicListing(listing.get());
+        return isPublicListing(listing);
     }
 
     public boolean canManageListingImage(UUID imageId, String email) {
@@ -266,4 +273,5 @@ public class AuthorizationService {
     private Optional<ListingImage> findImage(UUID imageId) {
         return Optional.ofNullable(imageDao.find(imageId));
     }
+
 }

@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import io.github.maxim.dto.ListingFilterDto;
 import io.github.maxim.entity.Building;
+import io.github.maxim.entity.User;
 import io.github.maxim.enums.PropertyType;
 import io.github.maxim.repository.ListingRepository;
 import io.github.maxim.entity.Listing;
@@ -31,22 +32,15 @@ public class ListingRepositoryJpaImpl extends AbstractDao<Listing, UUID> impleme
         CriteriaQuery<Listing> cq = cb.createQuery(Listing.class);
         Root<Listing> root = cq.from(Listing.class);
 
+        cq.distinct(true);
+
         Join<Listing, Building> buildingJoin = root.join("building", JoinType.LEFT);
+        Join<Listing, User> sellerJoin = root.join("seller", JoinType.LEFT);
 
-        cq.select(root).where(buildPredicates(cb, root, buildingJoin, filter, onlyPublic));
+        List<Predicate> predicates = buildPredicates(cb, root, buildingJoin, sellerJoin, filter, onlyPublic);
+        cq.select(root).where(predicates.toArray(new Predicate[0]));
 
-        // --- Динамическая сортировка ---
-        if (filter.getSortBy() != null) {
-            switch (filter.getSortBy()) {
-                case "price_asc" -> cq.orderBy(cb.asc(root.get("price")));
-                case "price_desc" -> cq.orderBy(cb.desc(root.get("price")));
-                case "area_asc" -> cq.orderBy(cb.asc(root.get("totalArea")));
-                case "area_desc" -> cq.orderBy(cb.desc(root.get("totalArea")));
-                default -> cq.orderBy(cb.desc(root.get("createdAt")), cb.desc(root.get("listingId")));
-            }
-        } else {
-            cq.orderBy(cb.desc(root.get("createdAt")), cb.desc(root.get("listingId")));
-        }
+        applySorting(cb, cq, root, filter.getSortBy());
 
         return entityManager.createQuery(cq)
                 .setFirstResult(offset)
@@ -59,43 +53,66 @@ public class ListingRepositoryJpaImpl extends AbstractDao<Listing, UUID> impleme
         CriteriaBuilder cb = entityManager.getCriteriaBuilder();
         CriteriaQuery<Long> cq = cb.createQuery(Long.class);
         Root<Listing> root = cq.from(Listing.class);
-        Join<Listing, Building> buildingJoin = root.join("building", JoinType.LEFT);
 
-        cq.select(cb.count(root)).where(buildPredicates(cb, root, buildingJoin, filter, onlyPublic));
+        Join<Listing, Building> buildingJoin = root.join("building", JoinType.LEFT);
+        Join<Listing, User> sellerJoin = root.join("seller", JoinType.LEFT);
+
+        List<Predicate> predicates = buildPredicates(cb, root, buildingJoin, sellerJoin, filter, onlyPublic);
+        cq.select(cb.count(root)).where(predicates.toArray(new Predicate[0]));
 
         return entityManager.createQuery(cq).getSingleResult();
     }
 
-    private Predicate[] buildPredicates(CriteriaBuilder cb, Root<Listing> root, Join<Listing, Building> building,
-                                        ListingFilterDto filter, boolean onlyPublic) {
+    private List<Predicate> buildPredicates(CriteriaBuilder cb, Root<Listing> root,
+                                            Join<Listing, Building> building,
+                                            Join<Listing, User> seller,
+                                            ListingFilterDto filter, boolean onlyPublic) {
         List<Predicate> predicates = new ArrayList<>();
 
-        // --- Базовые фильтры ---
+        //Цена
         if (filter.getMinPrice() != null) {
             predicates.add(cb.greaterThanOrEqualTo(root.get("price"), filter.getMinPrice()));
         }
         if (filter.getMaxPrice() != null) {
             predicates.add(cb.lessThanOrEqualTo(root.get("price"), filter.getMaxPrice()));
         }
+
+        //Тип объекта
         if (filter.getPropertyType() != null) {
             predicates.add(cb.equal(root.get("propertyType"), filter.getPropertyType()));
         }
+
+        //Количество комнат
         if (filter.getNumberOfRooms() != null && !filter.getNumberOfRooms().isEmpty()) {
             predicates.add(root.get("numberOfRooms").in(filter.getNumberOfRooms()));
         }
+
+        //Ремонт
         if (filter.getRenovation() != null) {
             predicates.add(cb.equal(root.get("renovation"), filter.getRenovation()));
         }
 
-        // --- Фильтры площадей ---
-        if (filter.getMinTotalArea() != null) predicates.add(cb.greaterThanOrEqualTo(root.get("totalArea"), filter.getMinTotalArea()));
-        if (filter.getMaxTotalArea() != null) predicates.add(cb.lessThanOrEqualTo(root.get("totalArea"), filter.getMaxTotalArea()));
-        if (filter.getMinLivingArea() != null) predicates.add(cb.greaterThanOrEqualTo(root.get("livingArea"), filter.getMinLivingArea()));
-        if (filter.getMaxLivingArea() != null) predicates.add(cb.lessThanOrEqualTo(root.get("livingArea"), filter.getMaxLivingArea()));
-        if (filter.getMinKitchenArea() != null) predicates.add(cb.greaterThanOrEqualTo(root.get("kitchenArea"), filter.getMinKitchenArea()));
-        if (filter.getMaxKitchenArea() != null) predicates.add(cb.lessThanOrEqualTo(root.get("kitchenArea"), filter.getMaxKitchenArea()));
+        //Площади
+        if (filter.getMinTotalArea() != null) {
+            predicates.add(cb.greaterThanOrEqualTo(root.get("totalArea"), filter.getMinTotalArea()));
+        }
+        if (filter.getMaxTotalArea() != null) {
+            predicates.add(cb.lessThanOrEqualTo(root.get("totalArea"), filter.getMaxTotalArea()));
+        }
+        if (filter.getMinLivingArea() != null) {
+            predicates.add(cb.greaterThanOrEqualTo(root.get("livingArea"), filter.getMinLivingArea()));
+        }
+        if (filter.getMaxLivingArea() != null) {
+            predicates.add(cb.lessThanOrEqualTo(root.get("livingArea"), filter.getMaxLivingArea()));
+        }
+        if (filter.getMinKitchenArea() != null) {
+            predicates.add(cb.greaterThanOrEqualTo(root.get("kitchenArea"), filter.getMinKitchenArea()));
+        }
+        if (filter.getMaxKitchenArea() != null) {
+            predicates.add(cb.lessThanOrEqualTo(root.get("kitchenArea"), filter.getMaxKitchenArea()));
+        }
 
-        // --- Фильтры по зданию (используем buildingJoin) ---
+        //Фильтры по зданию
         if (filter.getParking() != null) {
             predicates.add(cb.equal(building.get("parking"), filter.getParking()));
         }
@@ -106,14 +123,28 @@ public class ListingRepositoryJpaImpl extends AbstractDao<Listing, UUID> impleme
             predicates.add(cb.equal(building.get("wallMaterial"), filter.getWallMaterial()));
         }
 
+        //Публичность (только активные объявления продавцов без блокировки)
         if (onlyPublic) {
             predicates.add(cb.equal(root.get("status"), ListingStatusType.ACTIVE));
             predicates.add(cb.isNull(root.get("deletedAt")));
-            predicates.add(cb.isFalse(root.get("seller").get("isBlocked")));
-            predicates.add(cb.isNull(root.get("seller").get("deletedAt")));
+            predicates.add(cb.isFalse(seller.get("isBlocked")));
+            predicates.add(cb.isNull(seller.get("deletedAt")));
         }
 
-        return predicates.toArray(new Predicate[0]);
+        return predicates;
+    }
+
+    private void applySorting(CriteriaBuilder cb, CriteriaQuery<?> cq, Root<Listing> root, String sortBy) {
+        if (sortBy == null) {
+            sortBy = "createdAt_desc";
+        }
+        switch (sortBy) {
+            case "price_asc" -> cq.orderBy(cb.asc(root.get("price")), cb.asc(root.get("listingId")));
+            case "price_desc" -> cq.orderBy(cb.desc(root.get("price")), cb.desc(root.get("listingId")));
+            case "area_asc" -> cq.orderBy(cb.asc(root.get("totalArea")), cb.asc(root.get("listingId")));
+            case "area_desc" -> cq.orderBy(cb.desc(root.get("totalArea")), cb.desc(root.get("listingId")));
+            default -> cq.orderBy(cb.desc(root.get("createdAt")), cb.desc(root.get("listingId")));
+        }
     }
 
     @Override
