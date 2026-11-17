@@ -26,6 +26,7 @@ public class ListingStatusPolicy {
     private static final Map<ListingStatusType, Set<ListingStatusType>> MODERATOR = Map.of(
             MODERATION, Set.of(ACTIVE, DRAFT)  // одобрить или отклонить
     );
+
     private static final Map<ListingStatusType, Set<ListingStatusType>> ADMIN = Map.of(
             MODERATION, Set.of(ACTIVE, DRAFT, BLOCKED),
             ACTIVE, Set.of(BLOCKED),
@@ -43,7 +44,6 @@ public class ListingStatusPolicy {
         return isOwner && OWNER.getOrDefault(from, Set.of()).contains(to);
     }
 
-    /** Для блокировки и отклонения модератор обязан указать причину. */
     public boolean requiresReason(ListingStatusType from, ListingStatusType to) {
         return to == BLOCKED || (from == MODERATION && to == DRAFT);
     }

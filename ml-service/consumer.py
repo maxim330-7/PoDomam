@@ -9,10 +9,13 @@ import pandas as pd
 import sklearn
 from confluent_kafka import Consumer, Producer
 
+from pathlib import Path
+
+HEARTBEAT_FILE = Path("/tmp/ml-service.heartbeat")
+
 
 REQUEST_TOPIC = "listing.price-estimation.requests"
 REPLY_TOPIC = "listing.price-estimation.replies"
-CORRELATION_HEADER = "kafka_correlationId"
 EXPECTED_FEATURES = {
     "rooms",
     "livingArea",
@@ -64,69 +67,74 @@ consumer.subscribe([REQUEST_TOPIC])
 
 
 def estimate(request):
+    request_id = request.get("requestId")
     listing_id = request.get("listingId")
     features = request.get("features")
     if not listing_id or not isinstance(features, dict):
-        return {"listingId": listing_id, "status": "INVALID_REQUEST"}
+        return make_reply(request_id, listing_id, "INVALID_REQUEST")
 
     if features.get("isRent") is not False or features.get("propertyType") != "APARTMENT":
-        return {"listingId": listing_id, "status": "UNSUPPORTED"}
+        return make_reply(request_id, listing_id, "UNSUPPORTED")
 
     row = pd.DataFrame(
         [[features.get(name) for name in model_features]],
         columns=model_features,
     ).apply(pd.to_numeric, errors="coerce")
     if row.isna().any(axis=None):
-        return {"listingId": listing_id, "status": "NOT_ENOUGH_DATA"}
+        return make_reply(request_id, listing_id, "NOT_ENOUGH_DATA")
 
     predicted_value = float(bundle["model"].predict(row)[0])
     price = float(np.expm1(predicted_value) if bundle.get("log_target") else predicted_value)
     if not math.isfinite(price) or price < 0:
-        return {"listingId": listing_id, "status": "MODEL_ERROR"}
+        return make_reply(request_id, listing_id, "MODEL_ERROR")
 
-    return {"listingId": listing_id, "status": "OK", "price": round(price)}
+    return make_reply(request_id, listing_id, "OK", round(price))
 
 
-def correlation_headers(message):
-    headers = message.headers() or []
-    correlation_id = next(
-        (value for name, value in headers if name == CORRELATION_HEADER),
-        None,
-    )
-    if correlation_id is None:
-        return None
-    return [(CORRELATION_HEADER, correlation_id)]
+def make_reply(request_id, listing_id, status, price=None):
+    return {
+        "requestId": request_id,
+        "listingId": listing_id,
+        "status": status,
+        "price": price,
+    }
 
 
 while True:
     kafka_message = consumer.poll(1.0)
+    HEARTBEAT_FILE.touch()
     if kafka_message is None:
         continue
     if kafka_message.error():
         logger.error("Kafka consumer error: %s", kafka_message.error())
         continue
 
-    reply_headers = correlation_headers(kafka_message)
-    if reply_headers is None:
-        logger.error("Request message has no %s header", CORRELATION_HEADER)
-        consumer.commit(message=kafka_message, asynchronous=False)
-        continue
-
     request = None
     try:
         request = json.loads(kafka_message.value())
+        if not isinstance(request, dict):
+            raise ValueError("request is not a JSON object")
+        request_id = request.get("requestId")
+        listing_id = request.get("listingId")
+        if not request_id or not listing_id:
+            logger.error("Request without requestId/listingId, skipping: %r", request)
+            consumer.commit(message=kafka_message, asynchronous=False)
+            continue
         result = estimate(request)
     except Exception:
         logger.exception("Failed to process a price estimation request")
         listing_id = request.get("listingId") if isinstance(request, dict) else None
-        result = {"listingId": listing_id, "status": "MODEL_ERROR"}
+        request_id = request.get("requestId") if isinstance(request, dict) else None
+        if not request_id or not listing_id:
+            consumer.commit(message=kafka_message, asynchronous=False)
+            continue
+        result = make_reply(request_id, listing_id, "MODEL_ERROR")
 
     try:
         producer.produce(
             REPLY_TOPIC,
             key=str(result.get("listingId") or ""),
             value=json.dumps(result, allow_nan=False),
-            headers=reply_headers,
         )
         pending_messages = producer.flush(10)
         if pending_messages:

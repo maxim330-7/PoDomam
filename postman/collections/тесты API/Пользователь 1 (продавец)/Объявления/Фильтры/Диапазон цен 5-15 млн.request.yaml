@@ -1,0 +1,15 @@
+$kind: http-request
+name: "Диапазон цен 5–15 млн (200 OK)"
+url: "{{baseUrl}}/api/listings?minPrice=5000000&maxPrice=15000000"
+method: GET
+headers:
+  Authorization: Bearer {{sellerToken}}
+queryParams:
+  minPrice: "5000000"
+  maxPrice: "15000000"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Диапазон цен 5–15 млн (200 OK)", function () { pm.response.to.have.status(200); });
+    language: text/javascript
+order: 1000

@@ -12,6 +12,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 public class MLPriceRequestDto {
+    private UUID requestId;
     private UUID listingId;
     private MLPriceFeaturesDto features;
 }

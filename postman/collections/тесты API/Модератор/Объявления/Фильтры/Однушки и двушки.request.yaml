@@ -1,0 +1,14 @@
+$kind: http-request
+name: "Однушки и двушки (200 OK)"
+url: "{{baseUrl}}/api/listings?numberOfRooms=1,2"
+method: GET
+headers:
+  Authorization: Bearer {{moderatorToken}}
+queryParams:
+  numberOfRooms: "1,2"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Однушки и двушки (200 OK)", function () { pm.response.to.have.status(200); });
+    language: text/javascript
+order: 1000

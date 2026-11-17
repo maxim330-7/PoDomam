@@ -1,7 +1,7 @@
 $kind: http-request
 name: оценка цены чужого неактивного объявления через ML (403 FORBIDDEN)
 url: "{{baseUrl}}/api/ml/listings/{{mainListingId}}"
-method: GET
+method: POST
 headers:
   Authorization: Bearer {{buyerToken}}
 scripts:

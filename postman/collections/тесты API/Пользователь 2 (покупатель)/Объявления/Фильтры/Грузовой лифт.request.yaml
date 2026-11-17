@@ -1,0 +1,14 @@
+$kind: http-request
+name: "Грузовой лифт (200 OK)"
+url: "{{baseUrl}}/api/listings?elevator=CARGO"
+method: GET
+headers:
+  Authorization: Bearer {{buyerToken}}
+queryParams:
+  elevator: CARGO
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Грузовой лифт (200 OK)", function () { pm.response.to.have.status(200); });
+    language: text/javascript
+order: 1000

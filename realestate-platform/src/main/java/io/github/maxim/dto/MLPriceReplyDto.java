@@ -11,6 +11,7 @@ import java.util.UUID;
 @Setter
 @NoArgsConstructor
 public class MLPriceReplyDto {
+    private UUID requestId;
     private UUID listingId;
     private String status;
     private BigDecimal price;

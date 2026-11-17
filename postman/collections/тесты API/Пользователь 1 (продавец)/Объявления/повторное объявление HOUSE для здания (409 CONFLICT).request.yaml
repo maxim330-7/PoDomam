@@ -1,0 +1,28 @@
+$kind: http-request
+name: повторное объявление HOUSE для того же здания (409 CONFLICT)
+url: "{{baseUrl}}/api/listings"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{sellerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "buildingId": "{{houseBuildingId}}",
+      "title": "Повторное объявление дома",
+      "description": "Проверка запрета дубликата дома",
+      "price": 13000000,
+      "isPrimaryMarket": false,
+      "isRent": false,
+      "totalArea": 125,
+      "addressDetails": "кв. 8",
+      "renovation": "{{renovation}}",
+      "propertyType": "HOUSE",
+      "numberOfRooms": 4
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test("Статус 409", function () { pm.response.to.have.status(409); });
+    language: text/javascript
+order: 5000

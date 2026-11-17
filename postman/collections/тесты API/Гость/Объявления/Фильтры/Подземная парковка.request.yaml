@@ -1,0 +1,12 @@
+$kind: http-request
+name: "Подземная парковка (200 OK)"
+url: "{{baseUrl}}/api/listings?parking=UNDERGROUND"
+method: GET
+queryParams:
+  parking: UNDERGROUND
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Подземная парковка (200 OK)", function () { pm.response.to.have.status(200); });
+    language: text/javascript
+order: 1000

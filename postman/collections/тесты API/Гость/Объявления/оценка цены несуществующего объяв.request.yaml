@@ -1,9 +1,9 @@
 $kind: http-request
-name: оценка цены несуществующего объявления через ML (404 NOT_FOUND)
+name: запуск оценки без авторизации (401 UNAUTHORIZED)
 url: "{{baseUrl}}/api/ml/listings/{{fakeUuid}}"
-method: GET
+method: POST
 scripts:
   - type: afterResponse
-    code: pm.test("Статус 404", function () { pm.response.to.have.status(404); });
+    code: pm.test("Статус 401", function () { pm.response.to.have.status(401); });
     language: text/javascript
 order: 11000

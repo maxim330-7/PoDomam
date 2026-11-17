@@ -1,0 +1,14 @@
+$kind: http-request
+name: "Сортировка по площади по убыванию (200 OK)"
+url: "{{baseUrl}}/api/listings?sortBy=area_desc"
+method: GET
+headers:
+  Authorization: Bearer {{buyerToken}}
+queryParams:
+  sortBy: area_desc
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Сортировка по площади по убыванию (200 OK)", function () { pm.response.to.have.status(200); });
+    language: text/javascript
+order: 1000

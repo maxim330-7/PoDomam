@@ -1,0 +1,14 @@
+$kind: http-request
+name: "Панельные здания (200 OK)"
+url: "{{baseUrl}}/api/listings?wallMaterial=PANEL"
+method: GET
+headers:
+  Authorization: Bearer {{buyerToken}}
+queryParams:
+  wallMaterial: PANEL
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Панельные здания (200 OK)", function () { pm.response.to.have.status(200); });
+    language: text/javascript
+order: 1000

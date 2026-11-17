@@ -129,3 +129,9 @@ values:
   - key: houseListingId
     value: ''
     enabled: true
+  - key: testStreet
+    value: ''
+    enabled: true
+  - key: testHouseNumber
+    value: ''
+    enabled: true

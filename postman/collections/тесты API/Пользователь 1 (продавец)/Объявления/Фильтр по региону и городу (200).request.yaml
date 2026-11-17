@@ -1,0 +1,7 @@
+$kind: http-request
+url: "{{baseUrl}}/api/buildings?region=Орловская область&locality=Орел"
+method: GET
+queryParams:
+  region: Орловская область
+  locality: Орел
+order: 50000

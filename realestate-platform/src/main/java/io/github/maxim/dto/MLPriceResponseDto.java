@@ -11,5 +11,7 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @AllArgsConstructor
 public class MLPriceResponseDto {
+    private String status;
     private BigDecimal price;
+    private String errorCode;
 }

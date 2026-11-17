@@ -1,0 +1,17 @@
+$kind: http-request
+name: фильтр по площади, парковке и материалу стен (200 OK)
+url: "{{baseUrl}}/api/listings?minTotalArea=50&maxTotalArea=100&parking=UNDERGROUND&wallMaterial=BRICK&elevator=PASSENGER&page=0&size=20"
+method: GET
+queryParams:
+  minTotalArea: "50"
+  maxTotalArea: "100"
+  parking: UNDERGROUND
+  wallMaterial: BRICK
+  elevator: PASSENGER
+  page: "0"
+  size: "20"
+scripts:
+  - type: afterResponse
+    code: pm.test("Статус 200", function () { pm.response.to.have.status(200); });
+    language: text/javascript
+order: 2500

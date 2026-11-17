@@ -1,0 +1,16 @@
+$kind: http-request
+name: "Квартира 1–2 комнаты в панельном здании (200 OK)"
+url: "{{baseUrl}}/api/listings?propertyType=APARTMENT&numberOfRooms=1,2&wallMaterial=PANEL"
+method: GET
+headers:
+  Authorization: Bearer {{moderatorToken}}
+queryParams:
+  propertyType: APARTMENT
+  numberOfRooms: "1,2"
+  wallMaterial: PANEL
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Квартира 1–2 комнаты в панельном здании (200 OK)", function () { pm.response.to.have.status(200); });
+    language: text/javascript
+order: 1000

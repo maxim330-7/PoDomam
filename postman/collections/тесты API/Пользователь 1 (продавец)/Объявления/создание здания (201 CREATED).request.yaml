@@ -8,16 +8,16 @@ body:
   type: json
   content: |-
     {
-      "wallMaterial": "{{wallMaterial}}",
-      "floorsTotal": 8,
-      "yearBuilt": 1990,
+      "wallMaterial": "MONOLITHIC",
+      "floorsTotal": 25,
+      "yearBuilt": 2024,
       "country": "Россия",
       "region": "Орловская область",
       "locality": "Орел",
-      "street": "Комсомольская",
-      "houseNumber": "10",
-      "elevator": "{{elevator}}",
-      "parking": "{{parking}}"
+      "street": "{{testStreet}}",
+      "houseNumber": "{{testHouseNumber}}",
+      "elevator": "BOTH",
+      "parking": "UNDERGROUND"
     }
 scripts:
   - type: afterResponse
@@ -35,5 +35,12 @@ scripts:
 
       pm.globals.set("buildingId", id);
       pm.globals.set("houseBuildingId", id);
+    language: text/javascript
+  - type: beforeRequest
+    code: "const uniqueId = Date.now();\r
+
+      pm.globals.set(\"testStreet\", \"Улица_\" + uniqueId);\r
+
+      pm.globals.set(\"testHouseNumber\", String(uniqueId).slice(-3));"
     language: text/javascript
 order: 1000

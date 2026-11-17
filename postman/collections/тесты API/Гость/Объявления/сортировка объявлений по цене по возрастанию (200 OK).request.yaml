@@ -1,0 +1,18 @@
+$kind: http-request
+name: сортировка объявлений по цене по возрастанию (200 OK)
+url: "{{baseUrl}}/api/listings?sortBy=price_asc&page=0&size=20"
+method: GET
+queryParams:
+  sortBy: price_asc
+  page: "0"
+  size: "20"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 200", function () { pm.response.to.have.status(200); });
+      pm.test("Цены отсортированы по возрастанию", function () {
+        const prices = pm.response.json().content.map(function (listing) { return Number(listing.price); });
+        pm.expect(prices).to.eql(prices.slice().sort(function (left, right) { return left - right; }));
+      });
+    language: text/javascript
+order: 3000

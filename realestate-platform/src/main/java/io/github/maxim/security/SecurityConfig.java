@@ -38,7 +38,6 @@ public class SecurityConfig {
                         // публичный просмотр
                         .requestMatchers(HttpMethod.GET, "/api/users/*/public").permitAll()
                         .requestMatchers(HttpMethod.GET,
-                                "/api/ml/listings/*",
                                 "/api/listings/**",
                                 "/api/buildings/**",
                                 "/api/images/**",

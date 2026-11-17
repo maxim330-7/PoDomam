@@ -13,85 +13,123 @@ import io.github.maxim.kafka.MLPriceKafkaContract;
 import io.github.maxim.util.JsonHelper;
 import org.slf4j.Logger;
 import org.springframework.http.HttpStatus;
-import org.springframework.kafka.requestreply.ReplyingKafkaTemplate;
-import org.springframework.kafka.requestreply.RequestReplyMessageFuture;
-import org.springframework.kafka.support.KafkaHeaders;
-import org.springframework.messaging.Message;
-import org.springframework.messaging.support.MessageBuilder;
+import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Locale;
 import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 
 @Service
 public class MLPriceService {
-    private final ReplyingKafkaTemplate<String, String, String> kafkaTemplate;
+    private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(60);
+
+    private final KafkaTemplate<String, String> kafkaTemplate;
+    private final PriceEstimationStore store;
     private final Logger logger;
     private final ListingService listingService;
 
-    public MLPriceService(ReplyingKafkaTemplate<String, String, String> kafkaTemplate,
+    public MLPriceService(KafkaTemplate<String, String> kafkaTemplate,
+                          PriceEstimationStore store,
                           Logger logger,
                           ListingService listingService) {
         this.kafkaTemplate = kafkaTemplate;
+        this.store = store;
         this.logger = logger;
         this.listingService = listingService;
     }
 
-    public MLPriceResponseDto getEstimatedPrice(UUID listingId) {
+    public MLPriceResponseDto requestEstimation(UUID listingId) {
         Listing listing = listingService.getListingEntityWithBuilding(listingId);
-        MLPriceRequestDto request = createRequest(listing);
+        MLPriceRequestDto request = createRequest(UUID.randomUUID(), listing);
 
+        PriceEstimationStore.Entry current = store.get(listingId).orElse(null);
+        if (current != null && current.status() == PriceEstimationStore.Status.PENDING
+                && current.updatedAt().plus(REQUEST_TIMEOUT).isAfter(Instant.now())) {
+            return response(current);
+        }
+
+        store.putPending(listingId, request.getRequestId());
         try {
-            Message<String> message = MessageBuilder
-                    .withPayload(JsonHelper.toJson(request))
-                    .setHeader(KafkaHeaders.TOPIC, MLPriceKafkaContract.REQUEST_TOPIC)
-                    .build();
-
-            RequestReplyMessageFuture<String, String> future = kafkaTemplate.sendAndReceive(message);
-            Message<?> replyMessage = future.get(10, TimeUnit.SECONDS);
-            MLPriceReplyDto reply = JsonHelper.fromJson(
-                    String.valueOf(replyMessage.getPayload()), MLPriceReplyDto.class);
-
-            if (reply == null || !listingId.equals(reply.getListingId())) {
-                throw unavailable("Ответ модели не соответствует запросу");
-            }
-
-            if ("OK".equals(reply.getStatus())) {
-                if (reply.getPrice() == null || reply.getPrice().signum() < 0) {
-                    throw unavailable("Модель вернула некорректную цену");
-                }
-                return new MLPriceResponseDto(reply.getPrice());
-            }
-
-            if ("UNSUPPORTED".equals(reply.getStatus())
-                    || "NOT_ENOUGH_DATA".equals(reply.getStatus())) {
-                throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY,
-                        "ML_UNPROCESSABLE", "Недостаточно данных для оценки объявления");
-            }
-
-            if ("INVALID_REQUEST".equals(reply.getStatus())) {
-                throw new ApiException(HttpStatus.BAD_REQUEST,
-                        "ML_BAD_REQUEST", "Не удалось подготовить данные для оценки");
-            }
-
-            throw unavailable("Сервис оценки не смог обработать объявление");
-        } catch (ApiException e) {
-            throw e;
-        } catch (Exception e) {
-            logger.error("ML service communication error for listing {}", listingId, e);
+            kafkaTemplate.send(MLPriceKafkaContract.REQUEST_TOPIC, listingId.toString(), JsonHelper.toJson(request))
+                    .whenComplete((result, error) -> {
+                        if (error != null) {
+                            logger.error("Failed to send ML request for listing {}", listingId, error);
+                            store.complete(listingId, request.getRequestId(), PriceEstimationStore.Status.FAILED,
+                                    null, "ML_UNAVAILABLE");
+                        }
+                    });
+        } catch (Exception error) {
+            logger.error("Failed to send ML request for listing {}", listingId, error);
+            store.complete(listingId, request.getRequestId(), PriceEstimationStore.Status.FAILED,
+                    null, "ML_UNAVAILABLE");
             throw unavailable("Сервис оценки временно недоступен");
+        }
+
+        return new MLPriceResponseDto("PENDING", null, null);
+    }
+
+    public MLPriceResponseDto getEstimation(UUID listingId) {
+        PriceEstimationStore.Entry entry = store.get(listingId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "ML_NOT_REQUESTED",
+                        "Оценка еще не запрашивалась"));
+
+        if (entry.status() == PriceEstimationStore.Status.PENDING
+                && entry.updatedAt().plus(REQUEST_TIMEOUT).isBefore(Instant.now())) {
+            return new MLPriceResponseDto("FAILED", null, "ML_TIMEOUT");
+        }
+        return response(entry);
+    }
+
+    @KafkaListener(topics = MLPriceKafkaContract.REPLY_TOPIC, groupId = "realestate-ml-reply-group")
+    public void onReply(String payload) {
+        try {
+            applyReply(JsonHelper.fromJson(payload, MLPriceReplyDto.class));
+        } catch (Exception error) {
+            logger.error("Failed to parse ML reply", error);
         }
     }
 
-    private MLPriceRequestDto createRequest(Listing listing) {
+    public void applyReply(MLPriceReplyDto reply) {
+        if (reply == null || reply.getListingId() == null || reply.getRequestId() == null) {
+            logger.warn("Invalid ML reply: {}", reply);
+            return;
+        }
+
+        PriceEstimationStore.Status status;
+        String errorCode = null;
+        if ("OK".equals(reply.getStatus()) && reply.getPrice() != null && reply.getPrice().signum() >= 0) {
+            status = PriceEstimationStore.Status.READY;
+        } else {
+            status = PriceEstimationStore.Status.FAILED;
+            if ("UNSUPPORTED".equals(reply.getStatus()) || "NOT_ENOUGH_DATA".equals(reply.getStatus())) {
+                errorCode = "ML_UNPROCESSABLE";
+            } else if ("INVALID_REQUEST".equals(reply.getStatus())) {
+                errorCode = "ML_BAD_REQUEST";
+            } else {
+                errorCode = "ML_UNAVAILABLE";
+            }
+        }
+
+        store.complete(reply.getListingId(), reply.getRequestId(), status,
+                status == PriceEstimationStore.Status.READY ? reply.getPrice() : null, errorCode);
+        logger.info("ML reply applied for listing {}: status={}", reply.getListingId(), status);
+    }
+
+    private MLPriceResponseDto response(PriceEstimationStore.Entry entry) {
+        return new MLPriceResponseDto(entry.status().name(), entry.price(), entry.errorCode());
+    }
+
+    private MLPriceRequestDto createRequest(UUID requestId, Listing listing) {
         if (Boolean.TRUE.equals(listing.getIsRent())) {
-            throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY,
-                    "ML_UNSUPPORTED", "Оценка доступна только для объявлений о продаже");
+            throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "ML_UNSUPPORTED",
+                    "Оценка доступна только для объявлений о продаже");
         }
         if (listing.getPropertyType() != PropertyType.APARTMENT) {
-            throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY,
-                    "ML_UNSUPPORTED", "Оценка доступна только для квартир");
+            throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "ML_UNSUPPORTED",
+                    "Оценка доступна только для квартир");
         }
 
         Building building = listing.getBuilding();
@@ -106,8 +144,8 @@ public class MLPriceService {
                 || listing.getIsPrimaryMarket() == null
                 || building.getRegion() == null || building.getRegion().isBlank()
                 || listing.getRenovation() == null) {
-            throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY,
-                    "ML_NOT_ENOUGH_DATA", "В объявлении или доме недостаточно данных для оценки");
+            throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "ML_NOT_ENOUGH_DATA",
+                    "В объявлении или доме недостаточно данных для оценки");
         }
 
         MLPriceFeaturesDto features = new MLPriceFeaturesDto();
@@ -125,7 +163,7 @@ public class MLPriceService {
         features.setRenovationDesigner(listing.getRenovation() == RenovationType.DESIGNER ? 1 : 0);
         features.setRenovationNone(listing.getRenovation() == RenovationType.NONE ? 1 : 0);
 
-        return new MLPriceRequestDto(listing.getListingId(), features);
+        return new MLPriceRequestDto(requestId, listing.getListingId(), features);
     }
 
     private boolean isMoscow(String region) {

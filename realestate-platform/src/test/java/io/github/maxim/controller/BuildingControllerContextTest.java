@@ -14,6 +14,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class BuildingControllerContextTest extends AbstractControllerIntegrationTest {
 
@@ -57,16 +58,72 @@ class BuildingControllerContextTest extends AbstractControllerIntegrationTest {
     }
 
     @Test
-    void getAll_shouldReturnBuildingArrayWithoutAuthentication() throws Exception {
+    void getAll_shouldReturnPageWithoutAuthentication_whenBuildingsExist() throws Exception {
         // Arrange
         persistBuilding();
 
         // Act
-        var result = mockMvc.perform(get("/api/buildings"));
+        var result = mockMvc.perform(get("/api/buildings").param("page", "0").param("size", "10"));
 
         // Assert
         result.andExpect(status().isOk())
-                .andExpect(jsonPath("$").isArray());
+                .andExpect(jsonPath("$.content").isArray())
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.page").value(0))
+                .andExpect(jsonPath("$.size").value(10))
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.totalPages").value(1));
+    }
+
+    @Test
+    void getAll_shouldFilterByStreet_whenStreetParamProvided() throws Exception {
+        // Arrange
+        persistBuilding();
+        persistBuilding("Россия", "Московская область", "Москва", "Ленина", "10");
+
+        // Act
+        var result = mockMvc.perform(get("/api/buildings").param("street", "твер"));
+
+        // Assert
+        result.andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.content[0].street").value("Тверская"));
+    }
+
+    @Test
+    void create_shouldReturnExistingBuilding_whenAddressMatchesIgnoringCaseAndWhitespace() throws Exception {
+        // Arrange
+        User actor = persistUser(RoleType.USER);
+        Building existing = persistBuilding();
+        String duplicateBody = validBuildingBody().replace("Россия", " Россия ")
+                .replace("Москва", "москва").replace("Тверская", "тверская");
+
+        // Act
+        var result = mockMvc.perform(asUser(post("/api/buildings")
+                .contentType(MediaType.APPLICATION_JSON).content(duplicateBody), actor));
+
+        // Assert
+        result.andExpect(status().isCreated())
+                .andExpect(jsonPath("$.buildingId").value(existing.getBuildingId().toString()));
+        assertEquals(1, inTransaction(() -> buildingDao.findAll().size()));
+    }
+
+    @Test
+    void create_shouldCreateNewBuilding_whenAddressDiffers() throws Exception {
+        // Arrange
+        User actor = persistUser(RoleType.USER);
+        persistBuilding();
+        String differentAddressBody = validBuildingBody().replace("Тверская", "Ленина")
+                .replace("12", "10");
+
+        // Act
+        var result = mockMvc.perform(asUser(post("/api/buildings")
+                .contentType(MediaType.APPLICATION_JSON).content(differentAddressBody), actor));
+
+        // Assert
+        result.andExpect(status().isCreated())
+                .andExpect(jsonPath("$.street").value("Ленина"));
+        assertEquals(2, inTransaction(() -> buildingDao.findAll().size()));
     }
 
     @Test
@@ -180,5 +237,23 @@ class BuildingControllerContextTest extends AbstractControllerIntegrationTest {
         return """
                 {"wallMaterial":"BRICK","floorsTotal":9,"country":"Россия","region":"Московская область","locality":"Москва","street":"Тверская","houseNumber":"12","elevator":"NONE","parking":"NONE"}
                 """;
+    }
+
+    private Building persistBuilding(String country, String region, String locality, String street,
+                                    String houseNumber) {
+        return inTransaction(() -> {
+            Building building = new Building();
+            building.setWallMaterial(io.github.maxim.enums.WallMaterialType.BRICK);
+            building.setFloorsTotal(9);
+            building.setCountry(country);
+            building.setRegion(region);
+            building.setLocality(locality);
+            building.setStreet(street);
+            building.setHouseNumber(houseNumber);
+            building.setElevator(io.github.maxim.enums.ElevatorType.NONE);
+            building.setParking(io.github.maxim.enums.ParkingType.NONE);
+            building.setCreatedAt(java.time.LocalDateTime.now());
+            return buildingDao.save(building);
+        });
     }
 }

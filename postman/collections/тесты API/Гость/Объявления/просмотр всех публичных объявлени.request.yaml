@@ -1,0 +1,5 @@
+$kind: http-request
+name: просмотр всех публичных объявлений (200)
+url: "{{baseUrl}}/api/listings"
+method: GET
+order: 24000

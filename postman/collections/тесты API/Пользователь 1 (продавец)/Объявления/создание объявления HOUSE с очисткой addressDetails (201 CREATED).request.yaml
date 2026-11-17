@@ -1,0 +1,33 @@
+$kind: http-request
+name: создание объявления дома с очисткой addressDetails (201 CREATED)
+url: "{{baseUrl}}/api/listings"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{sellerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "buildingId": "{{houseBuildingId}}",
+      "title": "Дом с участком",
+      "description": "Дом для проверки фильтров и уникальности",
+      "price": 12500000,
+      "isPrimaryMarket": false,
+      "isRent": false,
+      "totalArea": 120,
+      "addressDetails": "кв. 5",
+      "renovation": "{{renovation}}",
+      "propertyType": "HOUSE",
+      "numberOfRooms": 3
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 201", function () { pm.response.to.have.status(201); });
+      pm.test("addressDetails сброшен для дома", function () {
+        pm.expect(pm.response.json().addressDetails).to.eql(null);
+      });
+      pm.globals.set("houseListingId", pm.response.json().listingId);
+    language: text/javascript
+order: 4000

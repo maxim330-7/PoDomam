@@ -1,7 +1,10 @@
 package io.github.maxim.service.serviceimpl;
 
 import io.github.maxim.repository.GenericDao;
+import io.github.maxim.repository.BuildingRepository;
 import io.github.maxim.dto.BuildingDto;
+import io.github.maxim.dto.BuildingFilterDto;
+import io.github.maxim.dto.PageResponse;
 import io.github.maxim.dto.CreateBuildingDto;
 import io.github.maxim.dto.UpdateBuildingDto;
 import io.github.maxim.dto.mapper.BuildingMapper;
@@ -16,6 +19,7 @@ import org.slf4j.Logger;
 import org.springframework.http.HttpStatus;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -30,6 +34,7 @@ class BuildingServiceImplTest {
     private static final UUID BUILDING_ID = UUID.fromString("00000000-0000-0000-0000-000000000021");
 
     @Mock private GenericDao<Building, UUID> buildingDao;
+    @Mock private BuildingRepository buildingRepository;
     @Mock private BuildingMapper mapper;
     @Mock private Logger logger;
     @InjectMocks private BuildingServiceImpl service;
@@ -40,6 +45,7 @@ class BuildingServiceImplTest {
         CreateBuildingDto input = new CreateBuildingDto();
         Building entity = new Building();
         BuildingDto expected = new BuildingDto();
+        when(buildingRepository.findByAddress(null, null, null, null, null)).thenReturn(Optional.empty());
         when(mapper.toEntity(input)).thenReturn(entity);
         when(buildingDao.save(entity)).thenReturn(entity);
         when(mapper.toDto(entity)).thenReturn(expected);
@@ -50,6 +56,23 @@ class BuildingServiceImplTest {
         // Assert
         assertSame(expected, result);
         verify(buildingDao).save(entity);
+    }
+
+    @Test
+    void create_shouldReturnExistingBuilding_whenAddressAlreadyExists() {
+        // Arrange
+        CreateBuildingDto input = new CreateBuildingDto();
+        Building existing = new Building();
+        BuildingDto expected = new BuildingDto();
+        when(buildingRepository.findByAddress(null, null, null, null, null)).thenReturn(Optional.of(existing));
+        when(mapper.toDto(existing)).thenReturn(expected);
+
+        // Act
+        BuildingDto result = service.create(input);
+
+        // Assert
+        assertSame(expected, result);
+        verify(buildingDao, never()).save(org.mockito.ArgumentMatchers.any());
     }
 
     @Test
@@ -81,19 +104,22 @@ class BuildingServiceImplTest {
     }
 
     @Test
-    void getAllBuildings_shouldMapAllDaoResults_whenBuildingsExist() {
+    void getAllBuildings_shouldMapAllSearchResults_whenBuildingsExist() {
         // Arrange
+        BuildingFilterDto filter = new BuildingFilterDto();
         Building entity = new Building();
         BuildingDto expected = new BuildingDto();
-        when(buildingDao.findAll()).thenReturn(List.of(entity));
+        when(buildingRepository.search(filter, 0, 10)).thenReturn(List.of(entity));
+        when(buildingRepository.countSearch(filter)).thenReturn(1L);
         when(mapper.toDto(entity)).thenReturn(expected);
 
         // Act
-        List<BuildingDto> result = service.getAllBuildings();
+        PageResponse<BuildingDto> result = service.getAllBuildings(filter, 0, 10);
 
         // Assert
-        assertEquals(List.of(expected), result);
-        verify(buildingDao).findAll();
+        assertEquals(List.of(expected), result.getContent());
+        verify(buildingRepository).search(filter, 0, 10);
+        verify(buildingRepository).countSearch(filter);
     }
 
     @Test

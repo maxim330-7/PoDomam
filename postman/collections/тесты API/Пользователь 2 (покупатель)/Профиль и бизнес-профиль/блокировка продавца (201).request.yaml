@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/blocked-users"
+method: POST
+headers:
+  Authorization: Bearer {{buyerToken}}
+body:
+  type: json
+  content: "{\r
+
+    \  \"blockedUserId\": \"{{sellerId}}\"\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: pm.test("Статус 201", function () { pm.response.to.have.status(201); });
+    language: text/javascript
+order: 21000

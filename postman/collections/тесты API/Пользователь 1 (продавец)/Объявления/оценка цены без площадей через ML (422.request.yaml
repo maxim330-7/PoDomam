@@ -1,7 +1,7 @@
 $kind: http-request
 name: оценка цены без площадей через ML (422 ML_NOT_ENOUGH_DATA)
 url: "{{baseUrl}}/api/ml/listings/{{noAreaListingId}}"
-method: GET
+method: POST
 headers:
   Authorization: Bearer {{sellerToken}}
 scripts:
