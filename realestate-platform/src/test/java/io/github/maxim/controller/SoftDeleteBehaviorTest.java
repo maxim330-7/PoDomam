@@ -26,6 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+//Класс тестов: проверяет мягкого удаления.
 class SoftDeleteBehaviorTest extends AbstractControllerIntegrationTest {
     @Autowired private UserRepository userRepository;
     @Autowired private UserService userService;
@@ -33,6 +34,7 @@ class SoftDeleteBehaviorTest extends AbstractControllerIntegrationTest {
     @Autowired private DialogService dialogService;
     @Autowired private PasswordEncoder passwordEncoder;
 
+    //Проверяет успешный сценарий: удаление записи выполняется ожидаемо.
     @Test
     void deleteUser_shouldSetDeletedAtAndKeepRow_whenUserExists() {
         // Arrange
@@ -49,6 +51,7 @@ class SoftDeleteBehaviorTest extends AbstractControllerIntegrationTest {
         assertNotNull(deletedAt);
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void findByEmail_shouldReturnEmpty_whenUserWasDeleted() {
         // Arrange
@@ -62,6 +65,7 @@ class SoftDeleteBehaviorTest extends AbstractControllerIntegrationTest {
         assertEquals(java.util.Optional.empty(), result);
     }
 
+    //Проверяет: создание записи отклоняется без верной аутентификации.
     @Test
     void createAuthToken_shouldReturnUnauthorized_whenUserWasDeleted() throws Exception {
         // Arrange
@@ -82,6 +86,7 @@ class SoftDeleteBehaviorTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isUnauthorized());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getAllListings_shouldExcludeListingsOfDeletedSeller_whenOnlyPublic() {
         // Arrange
@@ -98,6 +103,7 @@ class SoftDeleteBehaviorTest extends AbstractControllerIntegrationTest {
                 .anyMatch(item -> item.getListingId().equals(listing.getListingId())));
     }
 
+    //Проверяет успешный сценарий: удаление записи выполняется ожидаемо.
     @Test
     void deleteListing_shouldPersistHiddenStatus_whenListingExists() {
         // Arrange
@@ -115,6 +121,7 @@ class SoftDeleteBehaviorTest extends AbstractControllerIntegrationTest {
         assertEquals(4L, ((Number) statusId).longValue());
     }
 
+    //Проверяет успешный сценарий: удаление записи выполняется ожидаемо.
     @Test
     void deleteListing_shouldSetDeletedAtAndKeepRow_whenListingExists() {
         // Arrange
@@ -132,6 +139,7 @@ class SoftDeleteBehaviorTest extends AbstractControllerIntegrationTest {
         assertNotNull(deletedAt);
     }
 
+    //Проверяет: изменение данных или состояния с некорректными данными отклоняется.
     @Test
     void changeStatus_shouldThrowBadRequest_whenListingWasDeleted() {
         // Arrange
@@ -149,6 +157,7 @@ class SoftDeleteBehaviorTest extends AbstractControllerIntegrationTest {
         assertEquals(HttpStatus.BAD_REQUEST, exception.getStatus());
     }
 
+    //Проверяет: создание записи запрещено без соответствующих прав.
     @Test
     void createDialog_shouldThrowForbidden_whenBuyerWasDeleted() {
         // Arrange
@@ -165,6 +174,7 @@ class SoftDeleteBehaviorTest extends AbstractControllerIntegrationTest {
         assertEquals(HttpStatus.FORBIDDEN, exception.getStatus());
     }
 
+    //Проверяет: создание записи при конфликте или повторной записи.
     @Test
     void createNewUser_shouldReturnConflict_whenEmailAndLoginBelongToDeletedUser() throws Exception {
         // Arrange
@@ -183,6 +193,7 @@ class SoftDeleteBehaviorTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isConflict());
     }
 
+    //Проверяет: получение или поиск данных при отсутствии записи, ожидается 404.
     @Test
     void getPublicUser_shouldThrowNotFound_whenUserWasDeleted() {
         // Arrange

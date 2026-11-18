@@ -30,6 +30,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
+//Класс тестов: проверяет аутентификации и регистрации.
 class AuthServiceImplTest {
     @Mock private UserDetailsService userDetailsService;
     @Mock private UserService userService;
@@ -40,6 +41,7 @@ class AuthServiceImplTest {
 
     @InjectMocks private AuthServiceImpl authService;
 
+    //Проверяет успешный сценарий: создание записи выполняется ожидаемо.
     @Test
     void createAuthToken_shouldReturnGeneratedToken_whenCredentialsAreValid() {
         // Arrange
@@ -57,6 +59,7 @@ class AuthServiceImplTest {
         verify(jwtTokenManager).generateToken(userDetails);
     }
 
+    //Проверяет: создание записи отклоняется без верной аутентификации.
     @Test
     void createAuthToken_shouldThrowUnauthorized_whenCredentialsAreInvalid() {
         // Arrange
@@ -71,6 +74,7 @@ class AuthServiceImplTest {
         verifyNoInteractions(userDetailsService, jwtTokenManager);
     }
 
+    //Проверяет: создание записи отклоняется без верной аутентификации.
     @Test
     void createAuthToken_shouldThrowUnauthorized_whenAccountIsDisabled() {
         // Arrange
@@ -85,6 +89,7 @@ class AuthServiceImplTest {
         verifyNoInteractions(userDetailsService, jwtTokenManager);
     }
 
+    //Проверяет: создание записи с некорректными данными отклоняется.
     @Test
     void createNewUser_shouldThrowBadRequest_whenPasswordsDoNotMatch() {
         // Arrange
@@ -98,6 +103,7 @@ class AuthServiceImplTest {
         verifyNoInteractions(userService);
     }
 
+    //Проверяет: создание записи при конфликте или повторной записи.
     @Test
     void createNewUser_shouldThrowConflict_whenEmailAlreadyExists() {
         // Arrange
@@ -113,6 +119,7 @@ class AuthServiceImplTest {
         verify(userService, never()).create(any());
     }
 
+    //Проверяет успешный сценарий: создание записи выполняется ожидаемо.
     @Test
     void createNewUser_shouldReturnCreatedUser_whenPasswordsMatchAndEmailIsAvailable() {
         // Arrange

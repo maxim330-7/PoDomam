@@ -33,7 +33,7 @@ public class ListingStatsController {
     }
 
     @GetMapping("/{listingId}")
-    @PreAuthorize("@authorization.canReadListing(#p0, authentication.name)")
+    @PreAuthorize("@authorization.canReadListing(#p0, authentication.name) and @authorization.isAccountWritable(authentication.name)")
     public ResponseEntity<?> read(@PathVariable UUID listingId, Authentication authentication) {
         String email = authentication == null ? null : authentication.getName();
 

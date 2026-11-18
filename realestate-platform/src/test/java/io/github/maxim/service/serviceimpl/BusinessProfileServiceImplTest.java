@@ -33,6 +33,7 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
+//Класс тестов: проверяет бизнес-профилей.
 class BusinessProfileServiceImplTest {
     private static final UUID PROFILE_ID = UUID.fromString("00000000-0000-0000-0000-000000000031");
     private static final UUID ADMIN_ID = UUID.fromString("00000000-0000-0000-0000-000000000032");
@@ -53,6 +54,7 @@ class BusinessProfileServiceImplTest {
         );
     }
 
+    //Проверяет успешный сценарий: создание записи выполняется ожидаемо.
     @Test
     void create_shouldSaveProfileForOwner_whenOwnerExists() {
         // Arrange
@@ -74,6 +76,7 @@ class BusinessProfileServiceImplTest {
         verify(profileDao).save(profile);
     }
 
+    //Проверяет: создание записи при отсутствии записи, ожидается 404.
     @Test
     void create_shouldThrowNotFound_whenOwnerDoesNotExist() {
         // Arrange
@@ -89,6 +92,7 @@ class BusinessProfileServiceImplTest {
         verify(profileDao, never()).save(any());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getProfile_shouldReturnPublicDto_whenProfileExists() {
         // Arrange
@@ -105,6 +109,7 @@ class BusinessProfileServiceImplTest {
         verify(profileDao).find(PROFILE_ID);
     }
 
+    //Проверяет: получение или поиск данных при отсутствии записи, ожидается 404.
     @Test
     void getProfile_shouldThrowNotFound_whenProfileDoesNotExist() {
         // Arrange
@@ -117,6 +122,7 @@ class BusinessProfileServiceImplTest {
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatus());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getAllProfiles_shouldMapAllProfilesToPublicDtos_whenProfilesExist() {
         // Arrange
@@ -133,6 +139,7 @@ class BusinessProfileServiceImplTest {
         verify(profileDao).findAll();
     }
 
+    //Проверяет успешный сценарий: изменение данных или состояния выполняется ожидаемо.
     @Test
     void update_shouldPersistChangesAndResetVerification_whenProfileExists() {
         // Arrange
@@ -154,6 +161,7 @@ class BusinessProfileServiceImplTest {
         verify(profileDao).update(existing);
     }
 
+    //Проверяет: изменение данных или состояния при отсутствии записи, ожидается 404.
     @Test
     void update_shouldThrowNotFound_whenProfileDoesNotExist() {
         // Arrange
@@ -168,6 +176,7 @@ class BusinessProfileServiceImplTest {
         verify(profileDao, never()).update(any());
     }
 
+    //Проверяет успешный сценарий: удаление записи выполняется ожидаемо.
     @Test
     void deleteProfile_shouldDelete_whenProfileExists() {
         // Arrange
@@ -180,6 +189,7 @@ class BusinessProfileServiceImplTest {
         verify(profileDao).delete(PROFILE_ID);
     }
 
+    //Проверяет: удаление записи при отсутствии записи, ожидается 404.
     @Test
     void deleteProfile_shouldThrowNotFound_whenProfileDoesNotExist() {
         // Arrange
@@ -193,6 +203,7 @@ class BusinessProfileServiceImplTest {
         verify(profileDao, never()).delete(PROFILE_ID);
     }
 
+    //Проверяет успешный сценарий: изменение данных или состояния выполняется ожидаемо.
     @Test
     void verify_shouldRecordAdminAndVerificationTime_whenAdminAndProfileExist() {
         // Arrange
@@ -213,6 +224,7 @@ class BusinessProfileServiceImplTest {
         verify(profileDao).update(profile);
     }
 
+    //Проверяет: изменение данных или состояния при отсутствии записи, ожидается 404.
     @Test
     void verify_shouldThrowNotFound_whenAdminDoesNotExist() {
         // Arrange
@@ -226,6 +238,7 @@ class BusinessProfileServiceImplTest {
         verify(profileDao, never()).find(PROFILE_ID);
     }
 
+    //Проверяет: изменение данных или состояния при отсутствии записи, ожидается 404.
     @Test
     void verify_shouldThrowNotFound_whenProfileDoesNotExist() {
         // Arrange

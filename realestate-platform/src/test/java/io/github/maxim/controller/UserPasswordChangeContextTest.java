@@ -15,10 +15,12 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+//Класс тестов: проверяет пользователей.
 class UserPasswordChangeContextTest extends AbstractControllerIntegrationTest {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    //Проверяет успешный сценарий: изменение данных или состояния выполняется ожидаемо.
     @Test
     void changePassword_shouldUpdatePasswordHash_whenOwnerProvidesCurrentPassword() throws Exception {
         // Arrange
@@ -39,6 +41,7 @@ class UserPasswordChangeContextTest extends AbstractControllerIntegrationTest {
         assertTrue(passwordEncoder.matches("new-password-2", reloaded.getPasswordHash()));
     }
 
+    //Проверяет: изменение данных или состояния отклоняется без верной аутентификации.
     @Test
     void changePassword_shouldReturnUnauthorized_whenCurrentPasswordIsWrong() throws Exception {
         // Arrange
@@ -58,6 +61,7 @@ class UserPasswordChangeContextTest extends AbstractControllerIntegrationTest {
                 .andExpect(jsonPath("$.errorCode").value("UNAUTHORIZED"));
     }
 
+    //Проверяет: изменение данных или состояния с некорректными данными отклоняется.
     @Test
     void changePassword_shouldReturnBadRequest_whenConfirmationDoesNotMatch() throws Exception {
         // Arrange
@@ -76,6 +80,7 @@ class UserPasswordChangeContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isBadRequest());
     }
 
+    //Проверяет: изменение данных или состояния с некорректными данными отклоняется.
     @Test
     void changePassword_shouldReturnBadRequest_whenNewPasswordMatchesCurrentPassword() throws Exception {
         // Arrange
@@ -94,6 +99,7 @@ class UserPasswordChangeContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isBadRequest());
     }
 
+    //Проверяет: изменение данных или состояния запрещено без соответствующих прав.
     @Test
     void changePassword_shouldReturnForbidden_whenActorIsNotOwner() throws Exception {
         // Arrange
@@ -111,6 +117,7 @@ class UserPasswordChangeContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isForbidden());
     }
 
+    //Проверяет: изменение данных или состояния отклоняется без верной аутентификации.
     @Test
     void changePassword_shouldReturnUnauthorized_whenActorIsAnonymous() throws Exception {
         // Arrange
@@ -127,6 +134,7 @@ class UserPasswordChangeContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isUnauthorized());
     }
 
+    //Проверяет: изменение данных или состояния с некорректными данными отклоняется.
     @Test
     void changePassword_shouldReturnUnprocessableEntity_whenPasswordFieldsAreInvalid() throws Exception {
         // Arrange
@@ -144,6 +152,7 @@ class UserPasswordChangeContextTest extends AbstractControllerIntegrationTest {
                 .andExpect(jsonPath("$.errorCode").value("VALIDATION_ERROR"));
     }
 
+    //Проверяет: изменение данных или состояния запрещено без соответствующих прав.
     @Test
     void changePassword_shouldReturnForbidden_whenOwnerAccountIsDeleted() throws Exception {
         // Arrange
@@ -162,6 +171,7 @@ class UserPasswordChangeContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isForbidden());
     }
 
+    //Проверяет: изменение данных или состояния запрещено без соответствующих прав.
     @Test
     void changePassword_shouldReturnForbidden_whenTargetIsNotCurrentUser() throws Exception {
         // Arrange

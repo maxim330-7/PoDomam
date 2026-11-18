@@ -206,7 +206,6 @@ public class ListingRepositoryJpaImpl extends AbstractDao<Listing, UUID> impleme
                 .getSingleResult();
     }
 
-    // ListingRepositoryJpaImpl.java
     @Override
     public boolean existsByBuildingIdAndPropertyType(UUID buildingId, PropertyType propertyType) {
         Long count = entityManager.createQuery("""

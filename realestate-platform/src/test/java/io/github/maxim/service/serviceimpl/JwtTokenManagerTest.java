@@ -22,6 +22,7 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+//Класс тестов: проверяет JWT-токенов.
 class JwtTokenManagerTest {
     private static final String SECRET = "unit-test-secret-key-with-at-least-thirty-two-bytes";
     private JwtTokenManager tokenManager;
@@ -36,6 +37,7 @@ class JwtTokenManagerTest {
         tokenManager.init();
     }
 
+    //Проверяет успешный сценарий: выполнение сценария выполняется ожидаемо.
     @Test
     void generateToken_shouldPreserveUsernameAsSubject_whenUserDetailsAreProvided() {
         // Arrange
@@ -48,6 +50,7 @@ class JwtTokenManagerTest {
         assertEquals(userDetails.getUsername(), tokenManager.getUsername(token));
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getRoles_shouldReturnAuthorities_whenTokenWasGenerated() {
         // Arrange
@@ -60,6 +63,7 @@ class JwtTokenManagerTest {
         assertEquals(Set.of("ROLE_ADMIN", "ROLE_USER"), roles);
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getAllClaimsFromToken_shouldReturnVerifiedClaims_whenTokenIsValid() throws Exception {
         // Arrange
@@ -74,6 +78,7 @@ class JwtTokenManagerTest {
         assertEquals("ivan@example.com", result.getSubject());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getUsername_shouldThrowJwtException_whenTokenIsExpired() {
         // Arrange

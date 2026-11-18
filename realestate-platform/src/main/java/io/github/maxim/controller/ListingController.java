@@ -83,7 +83,7 @@ public class ListingController {
     }
 
     @PatchMapping("/{id}/status")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MODERATOR') or (@authorization.isListingOwner(#p0, authentication.name) and @authorization.isAccountWritable(authentication.name))")
+    @PreAuthorize("(hasAnyRole('ADMIN', 'MODERATOR') or @authorization.isListingOwner(#p0, authentication.name)) and @authorization.isAccountWritable(authentication.name)")
     public ListingDto changeStatus(@PathVariable UUID id,
                                    @Valid @RequestBody ChangeListingStatusDto dto,
                                    Authentication authentication) {
@@ -98,7 +98,7 @@ public class ListingController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN') or @authorization.isListingOwner(#p0, authentication.name)")
+    @PreAuthorize("(hasRole('ADMIN') and @authorization.isAccountWritable(authentication.name)) or @authorization.isListingOwner(#p0, authentication.name)")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable UUID id, Authentication authentication) {
         service.deleteListing(id, authorization.getCurrentUserId(authentication.getName()));

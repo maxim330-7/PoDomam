@@ -1,6 +1,7 @@
 $kind: http-request
-url: "{{baseUrl}}/api/listings/{{mainListingId}}"
-method: PUT
+name: создание объявления для удаления (201 CREATED)
+url: "{{baseUrl}}/api/listings"
+method: POST
 headers:
   Content-Type: application/json
   Authorization: Bearer {{sellerToken}}
@@ -9,9 +10,9 @@ body:
   content: |-
     {
       "buildingId": "{{buildingId}}",
-      "title": "Обновлённое название",
+      "title": "Удалить",
       "description": "Тестовое объявление",
-      "price": 8700000,
+      "price": 8500000,
       "isPrimaryMarket": false,
       "isRent": false,
       "totalArea": 54.5,
@@ -25,6 +26,15 @@ body:
     }
 scripts:
   - type: afterResponse
-    code: pm.test("Статус 200", function () { pm.response.to.have.status(200); });
+    code: |-
+      pm.test("Статус 201", function () { pm.response.to.have.status(201); });
+
+      const body = pm.response.json();
+
+      pm.test("В ответе есть listingId", function () {
+          pm.expect(body.listingId, "ключи: " + Object.keys(body).join(", ")).to.be.a("string");
+      });
+
+      pm.globals.set("listingForDeleteId", body.listingId);
     language: text/javascript
-order: 20000
+order: 17000

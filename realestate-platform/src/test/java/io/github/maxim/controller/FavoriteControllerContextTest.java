@@ -16,8 +16,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+//Класс тестов: проверяет избранного.
 class FavoriteControllerContextTest extends AbstractControllerIntegrationTest {
 
+    //Проверяет успешный сценарий: создание записи выполняется ожидаемо.
     @Test
     void create_shouldAddListingToCurrentUsersFavorites_whenListingExists() throws Exception {
         // Arrange
@@ -37,6 +39,7 @@ class FavoriteControllerContextTest extends AbstractControllerIntegrationTest {
                 .andExpect(jsonPath("$.listingId").value(listing.getListingId().toString()));
     }
 
+    //Проверяет: создание записи отклоняется без верной аутентификации.
     @Test
     void create_shouldReturnUnauthorized_whenActorIsAnonymous() throws Exception {
         // Arrange
@@ -51,6 +54,7 @@ class FavoriteControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isUnauthorized());
     }
 
+    //Проверяет: создание записи при отсутствии записи, ожидается 404.
     @Test
     void create_shouldReturnNotFound_whenListingDoesNotExist() throws Exception {
         // Arrange
@@ -65,6 +69,7 @@ class FavoriteControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isNotFound());
     }
 
+    //Проверяет: создание записи с некорректными данными отклоняется.
     @Test
     void create_shouldReturnBadRequest_whenBodyIsMalformed() throws Exception {
         // Arrange
@@ -78,6 +83,7 @@ class FavoriteControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isBadRequest());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void readByUser_shouldReturnFavorites_whenActorIsOwner() throws Exception {
         // Arrange
@@ -92,6 +98,7 @@ class FavoriteControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isOk()).andExpect(jsonPath("$[0].listingId").value(listing.getListingId().toString()));
     }
 
+    //Проверяет: получение или поиск данных запрещено без соответствующих прав.
     @Test
     void readByUser_shouldReturnForbidden_whenActorRequestsAnotherUsersFavorites() throws Exception {
         // Arrange
@@ -105,6 +112,7 @@ class FavoriteControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isForbidden());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void readByUser_shouldReturnFavorites_whenActorIsAdmin() throws Exception {
         // Arrange
@@ -120,6 +128,7 @@ class FavoriteControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isOk()).andExpect(jsonPath("$[0].listingId").value(listing.getListingId().toString()));
     }
 
+    //Проверяет успешный сценарий: удаление записи выполняется ожидаемо.
     @Test
     void delete_shouldRemoveCurrentUsersFavorite_whenFavoriteExists() throws Exception {
         // Arrange

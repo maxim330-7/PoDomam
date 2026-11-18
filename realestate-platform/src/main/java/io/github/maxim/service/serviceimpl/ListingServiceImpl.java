@@ -3,6 +3,7 @@ package io.github.maxim.service.serviceimpl;
 import java.util.UUID;
 
 import io.github.maxim.dto.ListingFilterDto;
+import io.github.maxim.dto.mapper.BuildingMapper;
 import io.github.maxim.enums.PropertyType;
 import io.github.maxim.repository.GenericDao;
 import io.github.maxim.exception.ApiException;
@@ -52,6 +53,7 @@ public class ListingServiceImpl implements ListingService {
     private final UserRepository userRepository;
     private final Logger logger;
     private final FavoriteRepository favoriteRepository;
+    private final BuildingMapper buildingMapper;
 
     @Autowired
     public ListingServiceImpl(ListingRepository dao,
@@ -65,7 +67,8 @@ public class ListingServiceImpl implements ListingService {
                               ListingStatusPolicy statusPolicy,
                               UserRepository userRepository,
                               Logger logger,
-                              FavoriteRepository favoriteRepository) {
+                              FavoriteRepository favoriteRepository,
+                              BuildingMapper buildingMapper) {
         this.dao = dao;
         this.listingDao = listingDao;
         this.userDao = userDao;
@@ -78,6 +81,7 @@ public class ListingServiceImpl implements ListingService {
         this.userRepository = userRepository;
         this.logger = logger;
         this.favoriteRepository = favoriteRepository;
+        this.buildingMapper = buildingMapper;
     }
 
     @Override
@@ -134,27 +138,34 @@ public class ListingServiceImpl implements ListingService {
     @Transactional
     public ListingDto getListing(UUID id, String viewerEmail, boolean withBuildings) {
         Listing listing;
-        if (withBuildings){
+        if (withBuildings) {
             listing = dao.findByIdWithBuilding(id)
-                    .orElseThrow(() -> {
-                        logger.warn("Listing not found with building: id={}", id);
-                        return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Listing not found: id=" + id);
-                    });
+                    .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Listing not found: id=" + id));
         } else {
             listing = listingDao.find(id);
-            if (listing == null) {
-                        logger.warn("Listing not found: id={}", id);
-                        throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Listing not found: id=" + id);
-            }
+            if (listing == null) throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Listing not found: id=" + id);
         }
 
         ListingDto dto = mapping.toDto(listing);
         dto.setFavorite(favoriteRepository.existsById(id, viewerEmail));
 
+        if (withBuildings) {
+            enrichWithBuilding(dto, listing, buildingMapper);
+        }
+
         if (viewerEmail == null || !viewerEmail.equals(listing.getSeller().getEmail())) {
             listingStatsRepository.incrementViews(id);
         }
         return dto;
+    }
+
+
+    private void enrichWithBuilding(ListingDto dto, Listing entity, BuildingMapper buildingMapper) {
+        if (dto == null || entity == null || entity.getBuilding() == null) return;
+
+        Building building = entity.getBuilding();
+
+        dto.setBuilding(buildingMapper.toDto(building));
     }
 
     @Override

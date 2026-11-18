@@ -30,6 +30,7 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
+//Класс тестов: проверяет журнала модерации.
 class UserModerationLogServiceImplTest {
     private static final UUID TARGET_ID = UUID.fromString("00000000-0000-0000-0000-000000000111");
     private static final UUID ACTOR_ID = UUID.fromString("00000000-0000-0000-0000-000000000112");
@@ -51,6 +52,7 @@ class UserModerationLogServiceImplTest {
         );
     }
 
+    //Проверяет успешный сценарий: создание записи выполняется ожидаемо.
     @Test
     void create_shouldSaveLogForBothUsers_whenUsersExist() {
         // Arrange
@@ -71,6 +73,7 @@ class UserModerationLogServiceImplTest {
         verify(logDao).save(entity);
     }
 
+    //Проверяет: создание записи при отсутствии записи, ожидается 404.
     @Test
     void create_shouldThrowNotFound_whenTargetUserDoesNotExist() {
         // Arrange
@@ -85,6 +88,7 @@ class UserModerationLogServiceImplTest {
         verify(logDao, never()).save(any());
     }
 
+    //Проверяет: создание записи при отсутствии записи, ожидается 404.
     @Test
     void create_shouldThrowNotFound_whenPerformingUserDoesNotExist() {
         // Arrange
@@ -99,6 +103,7 @@ class UserModerationLogServiceImplTest {
         verify(logDao, never()).save(any());
     }
 
+    //Проверяет: создание записи повторно использует существующую запись.
     @Test
     void create_shouldKeepProvidedEventTime_whenDtoAlreadyContainsEventTime() {
         // Arrange
@@ -119,6 +124,7 @@ class UserModerationLogServiceImplTest {
         verify(logDao).save(entity);
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getUserModerationLog_shouldReturnMappedLog_whenLogExists() {
         // Arrange
@@ -135,6 +141,7 @@ class UserModerationLogServiceImplTest {
         verify(logDao).find(LOG_ID);
     }
 
+    //Проверяет: получение или поиск данных при отсутствии записи, ожидается 404.
     @Test
     void getUserModerationLog_shouldThrowNotFound_whenLogDoesNotExist() {
         // Arrange
@@ -147,6 +154,7 @@ class UserModerationLogServiceImplTest {
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatus());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getAllLogs_shouldMapGenericDaoRows_whenLogsExist() {
         // Arrange

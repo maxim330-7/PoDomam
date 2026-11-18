@@ -26,4 +26,4 @@ scripts:
 
       pm.globals.set("secondImageId", body.imageId);
     language: text/javascript
-order: 30000
+order: 33000

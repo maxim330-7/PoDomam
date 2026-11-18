@@ -4,4 +4,4 @@ url: "{{baseUrl}}/api/buildings?street={{testStreet}}"
 method: GET
 queryParams:
   street: "{{testStreet}}"
-order: 49000
+order: 53000

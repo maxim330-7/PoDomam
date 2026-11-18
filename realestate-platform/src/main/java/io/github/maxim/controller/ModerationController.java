@@ -22,7 +22,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/moderation")
-@PreAuthorize("hasAnyRole('ADMIN', 'MODERATOR')")
+@PreAuthorize("hasAnyRole('ADMIN', 'MODERATOR') and @authorization.isAccountWritable(authentication.name)")
 public class ModerationController {
     private final DialogService dialogService;
     private final ListingService listingService;

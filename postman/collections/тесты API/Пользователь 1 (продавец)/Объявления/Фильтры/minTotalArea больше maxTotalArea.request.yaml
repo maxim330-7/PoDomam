@@ -11,4 +11,4 @@ scripts:
     code: |-
       pm.test("", function () { pm.response.to.have.status(400); });
     language: text/javascript
-order: 1000
+order: 13000

@@ -64,7 +64,7 @@ public class BusinessProfileController {
     }
 
     @PatchMapping("/{id}/verify")
-    @Secured("ROLE_ADMIN")
+    @PreAuthorize("hasRole('ADMIN') and @authorization.isAccountWritable(authentication.name)")
     public BusinessProfileDto verify(@PathVariable UUID id, Authentication authentication) {
         return service.verify(id, authorization.getCurrentUserId(authentication.getName()));
     }

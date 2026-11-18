@@ -23,6 +23,7 @@ import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
+//Класс тестов: проверяет объявлений.
 class ListingStatusHistoryServiceImplTest {
     private static final UUID HISTORY_ID = UUID.fromString("00000000-0000-0000-0000-000000000091");
     private static final UUID LISTING_ID = UUID.fromString("00000000-0000-0000-0000-000000000092");
@@ -32,6 +33,7 @@ class ListingStatusHistoryServiceImplTest {
     @Mock private ListingStatusHistoryMapper mapper;
     @InjectMocks private ListingStatusHistoryServiceImpl service;
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getEntry_shouldReturnMappedHistory_whenEntryExists() {
         // Arrange
@@ -48,6 +50,7 @@ class ListingStatusHistoryServiceImplTest {
         verify(historyDao).find(HISTORY_ID);
     }
 
+    //Проверяет: получение или поиск данных при отсутствии записи, ожидается 404.
     @Test
     void getEntry_shouldThrowNotFound_whenEntryDoesNotExist() {
         // Arrange
@@ -60,6 +63,7 @@ class ListingStatusHistoryServiceImplTest {
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatus());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getAllEntries_shouldMapGenericDaoResults_whenEntriesExist() {
         // Arrange
@@ -76,6 +80,7 @@ class ListingStatusHistoryServiceImplTest {
         verify(historyDao).findAll();
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getByListing_shouldUseListingSpecificRepositoryQuery_whenListingIdIsProvided() {
         // Arrange

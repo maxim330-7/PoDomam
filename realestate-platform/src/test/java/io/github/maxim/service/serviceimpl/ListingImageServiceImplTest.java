@@ -32,6 +32,7 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
+//Класс тестов: проверяет изображений объявлений.
 class ListingImageServiceImplTest {
     private static final UUID LISTING_ID = UUID.fromString("00000000-0000-0000-0000-000000000061");
     private static final UUID IMAGE_ID = UUID.fromString("00000000-0000-0000-0000-000000000062");
@@ -54,6 +55,7 @@ class ListingImageServiceImplTest {
         );
     }
 
+    //Проверяет успешный сценарий: создание записи выполняется ожидаемо.
     @Test
     void create_shouldSaveImage_whenListingAndSortOrderAreValid() {
         // Arrange
@@ -75,6 +77,7 @@ class ListingImageServiceImplTest {
         verify(imageDao).save(image);
     }
 
+    //Проверяет: создание записи при отсутствии записи, ожидается 404.
     @Test
     void create_shouldThrowBadRequest_whenListingIdIsMissing() {
         // Arrange
@@ -88,6 +91,7 @@ class ListingImageServiceImplTest {
         verify(repository, never()).findByListingId(any());
     }
 
+    //Проверяет: создание записи с некорректными данными отклоняется.
     @Test
     void create_shouldThrowBadRequest_whenImageUrlIsBlank() {
         // Arrange
@@ -101,6 +105,7 @@ class ListingImageServiceImplTest {
         verify(imageDao, never()).save(any());
     }
 
+    //Проверяет: создание записи с некорректными данными отклоняется.
     @Test
     void create_shouldThrowBadRequest_whenSortOrderIsBelowOne() {
         // Arrange
@@ -114,6 +119,7 @@ class ListingImageServiceImplTest {
         verify(imageDao, never()).save(any());
     }
 
+    //Проверяет: создание записи с некорректными данными отклоняется.
     @Test
     void create_shouldThrowBadRequest_whenSortOrderIsAlreadyUsed() {
         // Arrange
@@ -130,6 +136,7 @@ class ListingImageServiceImplTest {
         verify(listingDao, never()).find(LISTING_ID);
     }
 
+    //Проверяет: создание записи при отсутствии записи, ожидается 404.
     @Test
     void create_shouldThrowNotFound_whenListingDoesNotExist() {
         // Arrange
@@ -145,6 +152,7 @@ class ListingImageServiceImplTest {
         verify(imageDao, never()).save(any());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getImage_shouldReturnMappedImage_whenImageExists() {
         // Arrange
@@ -161,6 +169,7 @@ class ListingImageServiceImplTest {
         verify(imageDao).find(IMAGE_ID);
     }
 
+    //Проверяет: получение или поиск данных при отсутствии записи, ожидается 404.
     @Test
     void getImage_shouldThrowNotFound_whenImageDoesNotExist() {
         // Arrange
@@ -173,6 +182,7 @@ class ListingImageServiceImplTest {
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatus());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getImagesByListing_shouldUseListingSpecificQuery_whenListingIdIsProvided() {
         // Arrange
@@ -189,6 +199,7 @@ class ListingImageServiceImplTest {
         verify(repository).findByListingId(LISTING_ID);
     }
 
+    //Проверяет успешный сценарий: изменение данных или состояния выполняется ожидаемо.
     @Test
     void update_shouldPersistImage_whenImageExistsAndSortOrderIsAvailable() {
         // Arrange
@@ -208,6 +219,7 @@ class ListingImageServiceImplTest {
         verify(imageDao).update(existing);
     }
 
+    //Проверяет: изменение данных или состояния при отсутствии записи, ожидается 404.
     @Test
     void update_shouldThrowNotFound_whenImageDoesNotExist() {
         // Arrange
@@ -222,6 +234,7 @@ class ListingImageServiceImplTest {
         verify(imageDao, never()).update(any());
     }
 
+    //Проверяет: изменение данных или состояния с некорректными данными отклоняется.
     @Test
     void update_shouldThrowBadRequest_whenNewSortOrderIsAlreadyUsed() {
         // Arrange
@@ -240,6 +253,7 @@ class ListingImageServiceImplTest {
         verify(imageDao, never()).update(any());
     }
 
+    //Проверяет успешный сценарий: удаление записи выполняется ожидаемо.
     @Test
     void deleteImage_shouldDelete_whenImageExists() {
         // Arrange
@@ -252,6 +266,7 @@ class ListingImageServiceImplTest {
         verify(imageDao).delete(IMAGE_ID);
     }
 
+    //Проверяет: удаление записи при отсутствии записи, ожидается 404.
     @Test
     void deleteImage_shouldThrowNotFound_whenImageDoesNotExist() {
         // Arrange

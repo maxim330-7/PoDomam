@@ -17,8 +17,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+//Класс тестов: проверяет изображений объявлений.
 class ListingImageControllerContextTest extends AbstractControllerIntegrationTest {
 
+    //Проверяет успешный сценарий: создание записи выполняется ожидаемо.
     @Test
     void create_shouldAddImage_whenActorOwnsListing() throws Exception {
         // Arrange
@@ -35,6 +37,7 @@ class ListingImageControllerContextTest extends AbstractControllerIntegrationTes
         result.andExpect(status().isCreated()).andExpect(jsonPath("$.listingId").value(listing.getListingId().toString()));
     }
 
+    //Проверяет: создание записи отклоняется без верной аутентификации.
     @Test
     void create_shouldReturnUnauthorized_whenActorIsAnonymous() throws Exception {
         // Arrange
@@ -50,6 +53,7 @@ class ListingImageControllerContextTest extends AbstractControllerIntegrationTes
         result.andExpect(status().isUnauthorized());
     }
 
+    //Проверяет: создание записи запрещено без соответствующих прав.
     @Test
     void create_shouldReturnForbidden_whenActorDoesNotOwnListing() throws Exception {
         // Arrange
@@ -67,6 +71,7 @@ class ListingImageControllerContextTest extends AbstractControllerIntegrationTes
         result.andExpect(status().isForbidden());
     }
 
+    //Проверяет: создание записи при отсутствии записи, ожидается 404.
     @Test
     void create_shouldReturnUnprocessableEntity_whenRequiredFieldsAreMissing() throws Exception {
         // Arrange
@@ -80,6 +85,7 @@ class ListingImageControllerContextTest extends AbstractControllerIntegrationTes
         result.andExpect(status().isUnprocessableEntity());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void read_shouldReturnImageWithoutAuthentication_whenListingIsPublic() throws Exception {
         // Arrange
@@ -94,6 +100,7 @@ class ListingImageControllerContextTest extends AbstractControllerIntegrationTes
         result.andExpect(status().isOk()).andExpect(jsonPath("$.imageUrl").value(image.getImageUrl()));
     }
 
+    //Проверяет: получение или поиск данных при отсутствии записи, ожидается 404.
     @Test
     void read_shouldReturnForbidden_whenImageDoesNotExist() throws Exception {
         // Arrange
@@ -106,6 +113,7 @@ class ListingImageControllerContextTest extends AbstractControllerIntegrationTes
         result.andExpect(status().isForbidden());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void readByListing_shouldReturnImagesWithoutAuthentication_whenListingIsActive() throws Exception {
         // Arrange
@@ -120,6 +128,7 @@ class ListingImageControllerContextTest extends AbstractControllerIntegrationTes
         result.andExpect(status().isOk()).andExpect(jsonPath("$[0].sortOrder").value(1));
     }
 
+    //Проверяет: получение или поиск данных запрещено без соответствующих прав.
     @Test
     void readByListing_shouldReturnForbidden_whenListingIsDraftAndActorIsAnonymous() throws Exception {
         // Arrange
@@ -133,6 +142,7 @@ class ListingImageControllerContextTest extends AbstractControllerIntegrationTes
         result.andExpect(status().isForbidden());
     }
 
+    //Проверяет успешный сценарий: изменение данных или состояния выполняется ожидаемо.
     @Test
     void update_shouldChangeImage_whenActorOwnsListing() throws Exception {
         // Arrange
@@ -148,6 +158,7 @@ class ListingImageControllerContextTest extends AbstractControllerIntegrationTes
         result.andExpect(status().isOk()).andExpect(jsonPath("$.imageUrl").value("https://example.test/new.jpg"));
     }
 
+    //Проверяет: изменение данных или состояния запрещено без соответствующих прав.
     @Test
     void update_shouldReturnForbidden_whenActorDoesNotOwnListing() throws Exception {
         // Arrange
@@ -164,6 +175,7 @@ class ListingImageControllerContextTest extends AbstractControllerIntegrationTes
         result.andExpect(status().isForbidden());
     }
 
+    //Проверяет успешный сценарий: удаление записи выполняется ожидаемо.
     @Test
     void delete_shouldRemoveImage_whenActorOwnsListing() throws Exception {
         // Arrange

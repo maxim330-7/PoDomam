@@ -1,0 +1,36 @@
+$kind: http-request
+name: регистрация временного пользователя (200 OK)
+url: "{{baseUrl}}/api/auth/registration"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "firstName": "Временный",
+      "lastName": "Пользователь",
+      "email": "{{tempEmail}}",
+      "password": "{{defaultPassword}}",
+      "confirmPassword": "{{defaultPassword}}",
+      "login": "{{tempLogin}}"
+    }
+scripts:
+  - type: beforeRequest
+    code: |-
+      pm.globals.set("tempEmail", "temp_" + Date.now() + "@test.ru");
+      pm.globals.set("tempLogin", "temp_" + Date.now());
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 200", function () { pm.response.to.have.status(200); });
+
+      const body = pm.response.json();
+
+      pm.test("В ответе есть userId", function () {
+          pm.expect(body.userId, "ключи: " + Object.keys(body).join(", ")).to.be.a("string");
+      });
+
+      pm.globals.set("tempId", body.userId);
+    language: text/javascript
+order: 29

@@ -1,0 +1,21 @@
+$kind: http-request
+name: очередь объявлений на модерации (200 OK)
+url: "{{baseUrl}}/api/moderation/listings?page=0&size=20"
+method: GET
+headers:
+  Authorization: Bearer {{moderatorToken}}
+queryParams:
+  page: "0"
+  size: "20"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 200", function () { pm.response.to.have.status(200); });
+      pm.test("Ответ содержит массив объявлений", function () { pm.expect(pm.response.json().content).to.be.an("array"); });
+      pm.test("Очередь содержит только объявления MODERATION", function () {
+        pm.response.json().content.forEach(function (listing) {
+          pm.expect(listing.status).to.eql("MODERATION");
+        });
+      });
+    language: text/javascript
+order: 14473

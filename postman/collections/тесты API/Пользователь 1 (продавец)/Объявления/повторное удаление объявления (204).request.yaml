@@ -7,4 +7,4 @@ scripts:
   - type: afterResponse
     code: pm.test("Статус 404", function () { pm.response.to.have.status(404); });
     language: text/javascript
-order: 27000
+order: 30000

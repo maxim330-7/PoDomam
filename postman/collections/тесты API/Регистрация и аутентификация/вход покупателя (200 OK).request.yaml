@@ -16,4 +16,4 @@ scripts:
       pm.test("Статус 200", function () { pm.response.to.have.status(200); });
       pm.globals.set("buyerToken", pm.response.json().token);
     language: text/javascript
-order: 13000
+order: 14000

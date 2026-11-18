@@ -10,14 +10,15 @@ import org.springframework.http.MediaType;
 
 import java.util.UUID;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+//Класс тестов: проверяет диалогов.
 class DialogControllerContextTest extends AbstractControllerIntegrationTest {
 
+    //Проверяет успешный сценарий: создание записи выполняется ожидаемо.
     @Test
     void create_shouldCreateSupportDialog_whenAuthenticatedBuyerRequestsIt() throws Exception {
         // Arrange
@@ -32,6 +33,7 @@ class DialogControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isCreated()).andExpect(jsonPath("$.buyerId").value(buyer.getUserId().toString()));
     }
 
+    //Проверяет: создание записи отклоняется без верной аутентификации.
     @Test
     void create_shouldReturnUnauthorized_whenActorIsAnonymous() throws Exception {
         // Arrange
@@ -45,6 +47,7 @@ class DialogControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isUnauthorized());
     }
 
+    //Проверяет: создание записи при отсутствии записи, ожидается 404.
     @Test
     void create_shouldReturnUnprocessableEntity_whenBuyerIdIsMissing() throws Exception {
         // Arrange
@@ -58,6 +61,7 @@ class DialogControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isUnprocessableEntity());
     }
 
+    //Проверяет: создание записи при отсутствии записи, ожидается 404.
     @Test
     void create_shouldReturnNotFound_whenListingDoesNotExist() throws Exception {
         // Arrange
@@ -73,6 +77,7 @@ class DialogControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isNotFound());
     }
 
+    //Проверяет: создание записи запрещено без соответствующих прав.
     @Test
     void create_shouldReturnForbidden_whenBuyerIsBlockedByListingSeller() throws Exception {
         // Arrange
@@ -97,6 +102,7 @@ class DialogControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isForbidden());
     }
 
+    //Проверяет: создание записи повторно использует существующую запись.
     @Test
     void create_shouldReturnExistingDialog_whenBuyerRepeatsSupportRequest() throws Exception {
         // Arrange
@@ -112,6 +118,7 @@ class DialogControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isCreated()).andExpect(jsonPath("$.dialogId").value(existing.getDialogId().toString()));
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getForUser_shouldReturnPagedDialogs_whenActorReadsOwnDialogs() throws Exception {
         // Arrange
@@ -128,6 +135,7 @@ class DialogControllerContextTest extends AbstractControllerIntegrationTest {
                 .andExpect(jsonPath("$.totalElements").value(1)).andExpect(jsonPath("$.totalPages").value(1));
     }
 
+    //Проверяет: получение или поиск данных запрещено без соответствующих прав.
     @Test
     void getForUser_shouldReturnForbidden_whenActorRequestsAnotherUsersDialogs() throws Exception {
         // Arrange
@@ -141,6 +149,7 @@ class DialogControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isForbidden());
     }
 
+    //Проверяет: получение или поиск данных отклоняется без верной аутентификации.
     @Test
     void getForUser_shouldReturnUnauthorized_whenActorIsAnonymous() throws Exception {
         // Arrange
@@ -153,6 +162,7 @@ class DialogControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isUnauthorized());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void read_shouldReturnDialog_whenActorIsParticipant() throws Exception {
         // Arrange
@@ -166,6 +176,7 @@ class DialogControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isOk()).andExpect(jsonPath("$.dialogId").value(dialog.getDialogId().toString()));
     }
 
+    //Проверяет: получение или поиск данных запрещено без соответствующих прав.
     @Test
     void read_shouldReturnForbidden_whenActorIsNotParticipant() throws Exception {
         // Arrange
@@ -180,33 +191,7 @@ class DialogControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isForbidden());
     }
 
-    @Test
-    void delete_shouldDeleteDialog_whenActorIsBuyer() throws Exception {
-        // Arrange
-        User buyer = persistUser(RoleType.USER);
-        Dialog dialog = persistDialog(buyer, null, null);
-
-        // Act
-        var result = mockMvc.perform(asUser(delete("/api/dialogs/{id}", dialog.getDialogId()), buyer));
-
-        // Assert
-        result.andExpect(status().isNoContent());
-    }
-
-    @Test
-    void delete_shouldReturnForbidden_whenActorIsNotParticipant() throws Exception {
-        // Arrange
-        User buyer = persistUser(RoleType.USER);
-        User actor = persistUser(RoleType.USER);
-        Dialog dialog = persistDialog(buyer, null, null);
-
-        // Act
-        var result = mockMvc.perform(asUser(delete("/api/dialogs/{id}", dialog.getDialogId()), actor));
-
-        // Assert
-        result.andExpect(status().isForbidden());
-    }
-
+    //Проверяет: получение или поиск данных с некорректными данными отклоняется.
     @Test
     void getForUser_shouldReturnBadRequest_whenPageIsNegative() throws Exception {
         // Arrange

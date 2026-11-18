@@ -13,8 +13,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+//Класс тестов: проверяет журнала модерации.
 class UserModerationLogControllerContextTest extends AbstractControllerIntegrationTest {
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void readAll_shouldReturnLogs_whenActorIsAdmin() throws Exception {
         // Arrange
@@ -30,6 +32,7 @@ class UserModerationLogControllerContextTest extends AbstractControllerIntegrati
                 .andExpect(jsonPath("$[0].eventType").value("BLOCKED"));
     }
 
+    //Проверяет: получение или поиск данных отклоняется без верной аутентификации.
     @Test
     void readAll_shouldReturnUnauthorized_whenActorIsAnonymous() throws Exception {
         // Arrange
@@ -40,6 +43,7 @@ class UserModerationLogControllerContextTest extends AbstractControllerIntegrati
         result.andExpect(status().isUnauthorized());
     }
 
+    //Проверяет: получение или поиск данных запрещено без соответствующих прав.
     @Test
     void readAll_shouldReturnForbidden_whenActorIsModerator() throws Exception {
         // Arrange
@@ -52,6 +56,7 @@ class UserModerationLogControllerContextTest extends AbstractControllerIntegrati
         result.andExpect(status().isForbidden());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void read_shouldReturnLog_whenActorIsAdmin() throws Exception {
         // Arrange
@@ -66,6 +71,7 @@ class UserModerationLogControllerContextTest extends AbstractControllerIntegrati
         result.andExpect(status().isOk()).andExpect(jsonPath("$.targetUser").value(target.getUserId().toString()));
     }
 
+    //Проверяет: получение или поиск данных при отсутствии записи, ожидается 404.
     @Test
     void read_shouldReturnNotFound_whenLogDoesNotExistAndActorIsAdmin() throws Exception {
         // Arrange

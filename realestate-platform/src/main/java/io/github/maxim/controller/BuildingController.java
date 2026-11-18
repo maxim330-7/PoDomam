@@ -58,7 +58,7 @@ public class BuildingController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MODERATOR')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MODERATOR') and @authorization.isAccountWritable(authentication.name)")
     public BuildingDto update(@PathVariable UUID id, @Valid @RequestBody UpdateBuildingDto dto) {
         return service.update(id, dto);
     }

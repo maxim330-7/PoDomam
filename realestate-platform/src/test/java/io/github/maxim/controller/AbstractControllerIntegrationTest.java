@@ -52,6 +52,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
         initializers = IntegrationTestContextInitializer.class)
 @WebAppConfiguration
 @TestPropertySource(properties = "encryption.key=unit-test-key-16")
+//абстрактный класс с набором методов для интеграционных тестов
 abstract class AbstractControllerIntegrationTest {
     @Autowired protected WebApplicationContext webApplicationContext;
     @Autowired protected PlatformTransactionManager transactionManager;

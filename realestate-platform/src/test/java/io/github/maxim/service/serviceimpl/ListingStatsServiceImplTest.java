@@ -29,6 +29,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
+//Класс тестов: проверяет объявлений.
 class ListingStatsServiceImplTest {
     private static final UUID LISTING_ID = UUID.fromString("00000000-0000-0000-0000-000000000081");
     private static final String VIEWER_EMAIL = "viewer@example.com";
@@ -41,6 +42,7 @@ class ListingStatsServiceImplTest {
     @Mock private org.slf4j.Logger logger;
     @InjectMocks private ListingStatsServiceImpl service;
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getStatsForViewer_shouldReturnPrivateStats_whenViewerCanReadStats() {
         // Arrange
@@ -63,6 +65,7 @@ class ListingStatsServiceImplTest {
         verify(favoriteRepository).countByListingId(LISTING_ID);
     }
 
+    //Проверяет: получение или поиск данных запрещено без соответствующих прав.
     @Test
     void getStatsForViewer_shouldReturnPublicViewsOnly_whenViewerCannotReadFullStats() {
         // Arrange
@@ -80,6 +83,7 @@ class ListingStatsServiceImplTest {
         verify(favoriteRepository, never()).countByListingId(LISTING_ID);
     }
 
+    //Проверяет: получение или поиск данных при отсутствии записи, ожидается 404.
     @Test
     void getStatsForViewer_shouldThrowNotFound_whenStatsDoNotExist() {
         // Arrange
@@ -93,6 +97,7 @@ class ListingStatsServiceImplTest {
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatus());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @ParameterizedTest
     @CsvSource({"0,100,0.0", "25,0,0.0", "25,100,25.0"})
     void getStatsForViewer_shouldCalculateCtr_whenFullStatsAreVisible(long views, long impressions, double expectedCtr) {
@@ -112,6 +117,7 @@ class ListingStatsServiceImplTest {
         assertEquals(expectedCtr, result.getCtr());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getAllStats_shouldMapAllGenericDaoRows_whenStatsExist() {
         // Arrange

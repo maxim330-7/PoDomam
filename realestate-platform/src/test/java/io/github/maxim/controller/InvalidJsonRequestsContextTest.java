@@ -12,8 +12,10 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+//Класс тестов: проверяет невалидного JSON.
 class InvalidJsonRequestsContextTest extends AbstractControllerIntegrationTest {
 
+    //Проверяет: выполнение сценария с некорректными данными отклоняется.
     @ParameterizedTest(name = "{0} {1} rejects malformed JSON")
     @MethodSource("bodyEndpoints")
     void bodyEndpoint_shouldReturnBadRequest_whenJsonCannotBeParsed(HttpMethod method, String path) throws Exception {

@@ -13,8 +13,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+//Класс тестов: проверяет пользователей.
 class UserControllerContextTest extends AbstractControllerIntegrationTest {
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void readAll_shouldReturnPagedUsers_whenActorIsAdmin() throws Exception {
         // Arrange
@@ -32,6 +34,7 @@ class UserControllerContextTest extends AbstractControllerIntegrationTest {
                 .andExpect(jsonPath("$.totalPages").value(1));
     }
 
+    //Проверяет: получение или поиск данных отклоняется без верной аутентификации.
     @Test
     void readAll_shouldReturnUnauthorized_whenActorIsAnonymous() throws Exception {
         // Arrange
@@ -42,6 +45,7 @@ class UserControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isUnauthorized());
     }
 
+    //Проверяет: получение или поиск данных запрещено без соответствующих прав.
     @Test
     void readAll_shouldReturnForbidden_whenActorIsRegularUser() throws Exception {
         // Arrange
@@ -54,6 +58,7 @@ class UserControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isForbidden());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void read_shouldReturnPrivateProfile_whenActorReadsOwnId() throws Exception {
         // Arrange
@@ -67,6 +72,7 @@ class UserControllerContextTest extends AbstractControllerIntegrationTest {
                 .andExpect(jsonPath("$.email").value(actor.getEmail()));
     }
 
+    //Проверяет: получение или поиск данных отклоняется без верной аутентификации.
     @Test
     void read_shouldReturnUnauthorized_whenActorIsAnonymous() throws Exception {
         // Arrange
@@ -79,6 +85,7 @@ class UserControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isUnauthorized());
     }
 
+    //Проверяет: получение или поиск данных запрещено без соответствующих прав.
     @Test
     void read_shouldReturnForbidden_whenActorRequestsAnotherUsersPrivateProfile() throws Exception {
         // Arrange
@@ -92,6 +99,7 @@ class UserControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isForbidden());
     }
 
+    //Проверяет: получение или поиск данных с некорректными данными отклоняется.
     @Test
     void read_shouldReturnBadRequest_whenIdIsNotUuid() throws Exception {
         // Arrange
@@ -104,6 +112,7 @@ class UserControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isBadRequest());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void readPublic_shouldReturnPublicFieldsWithoutAuthentication_whenUserExists() throws Exception {
         // Arrange
@@ -121,6 +130,7 @@ class UserControllerContextTest extends AbstractControllerIntegrationTest {
                 .andExpect(jsonPath("$.email").doesNotExist());
     }
 
+    //Проверяет: получение или поиск данных при отсутствии записи, ожидается 404.
     @Test
     void readPublic_shouldReturnNotFound_whenUserDoesNotExist() throws Exception {
         // Arrange
@@ -133,6 +143,7 @@ class UserControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isNotFound());
     }
 
+    //Проверяет успешный сценарий: изменение данных или состояния выполняется ожидаемо.
     @Test
     void update_shouldUpdateOwnProfile_whenBodyIsValid() throws Exception {
         // Arrange
@@ -150,6 +161,7 @@ class UserControllerContextTest extends AbstractControllerIntegrationTest {
                 .andExpect(jsonPath("$.firstName").value("Иван"));
     }
 
+    //Проверяет: изменение данных или состояния отклоняется без верной аутентификации.
     @Test
     void update_shouldReturnUnauthorized_whenActorIsAnonymous() throws Exception {
         // Arrange
@@ -164,6 +176,7 @@ class UserControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isUnauthorized());
     }
 
+    //Проверяет: изменение данных или состояния запрещено без соответствующих прав.
     @Test
     void update_shouldReturnForbidden_whenActorRequestsAnotherUsersProfile() throws Exception {
         // Arrange
@@ -178,6 +191,7 @@ class UserControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isForbidden());
     }
 
+    //Проверяет: изменение данных или состояния при отсутствии записи, ожидается 404.
     @Test
     void update_shouldReturnUnprocessableEntity_whenRequiredFieldsAreMissing() throws Exception {
         // Arrange
@@ -192,6 +206,7 @@ class UserControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isUnprocessableEntity());
     }
 
+    //Проверяет успешный сценарий: удаление записи выполняется ожидаемо.
     @Test
     void delete_shouldDeleteOwnAccount_whenActorIsOwner() throws Exception {
         // Arrange
@@ -204,6 +219,7 @@ class UserControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isOk());
     }
 
+    //Проверяет: удаление записи отклоняется без верной аутентификации.
     @Test
     void delete_shouldReturnUnauthorized_whenActorIsAnonymous() throws Exception {
         // Arrange
@@ -216,6 +232,7 @@ class UserControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isUnauthorized());
     }
 
+    //Проверяет: удаление записи запрещено без соответствующих прав.
     @Test
     void delete_shouldReturnForbidden_whenRegularUserTargetsAnotherAccount() throws Exception {
         // Arrange
@@ -229,6 +246,7 @@ class UserControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isForbidden());
     }
 
+    //Проверяет: удаление записи при отсутствии записи, ожидается 404.
     @Test
     void delete_shouldReturnNotFound_whenAdminTargetsMissingAccount() throws Exception {
         // Arrange
@@ -242,6 +260,7 @@ class UserControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isNotFound());
     }
 
+    //Проверяет успешный сценарий: изменение данных или состояния выполняется ожидаемо.
     @Test
     void block_shouldReturnOk_whenActorIsAdmin() throws Exception {
         // Arrange
@@ -256,6 +275,7 @@ class UserControllerContextTest extends AbstractControllerIntegrationTest {
                 .andExpect(jsonPath("$.blocked").value(true));
     }
 
+    //Проверяет: изменение данных или состояния запрещено без соответствующих прав.
     @Test
     void block_shouldReturnForbidden_whenActorIsNotAdmin() throws Exception {
         // Arrange
@@ -269,6 +289,7 @@ class UserControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isForbidden());
     }
 
+    //Проверяет: изменение данных или состояния при отсутствии записи, ожидается 404.
     @Test
     void block_shouldReturnNotFound_whenAdminTargetsMissingUser() throws Exception {
         // Arrange
@@ -282,6 +303,7 @@ class UserControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isNotFound());
     }
 
+    //Проверяет успешный сценарий: изменение данных или состояния выполняется ожидаемо.
     @Test
     void unblock_shouldReturnOk_whenActorIsAdmin() throws Exception {
         // Arrange
@@ -298,6 +320,7 @@ class UserControllerContextTest extends AbstractControllerIntegrationTest {
                 .andExpect(jsonPath("$.blocked").value(false));
     }
 
+    //Проверяет: изменение данных или состояния запрещено без соответствующих прав.
     @Test
     void unblock_shouldReturnForbidden_whenActorIsNotAdmin() throws Exception {
         // Arrange
@@ -311,6 +334,7 @@ class UserControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isForbidden());
     }
 
+    //Проверяет: изменение данных или состояния при отсутствии записи, ожидается 404.
     @Test
     void unblock_shouldReturnNotFound_whenAdminTargetsMissingUser() throws Exception {
         // Arrange

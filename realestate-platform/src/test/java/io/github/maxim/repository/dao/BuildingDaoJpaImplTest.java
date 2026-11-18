@@ -29,11 +29,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 @ContextConfiguration(classes = TestJpaConfig.class, initializers = IntegrationTestContextInitializer.class)
 @TestPropertySource(properties = "encryption.key=unit-test-key-16")
 @Transactional
+//Класс тестов: проверяет зданий.
 class BuildingDaoJpaImplTest {
     @Autowired private BuildingRepository buildingRepository;
     @Autowired private GenericDao<Building, UUID> buildingDao;
     @PersistenceContext private EntityManager entityManager;
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void search_shouldFilterByLocality_whenProvided() {
         // Arrange
@@ -50,6 +52,7 @@ class BuildingDaoJpaImplTest {
         assertEquals(List.of("Москва"), result.stream().map(Building::getLocality).toList());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void search_shouldFilterByFloorRange_whenMinimumAndMaximumProvided() {
         // Arrange
@@ -68,6 +71,7 @@ class BuildingDaoJpaImplTest {
         assertEquals(List.of(9), result.stream().map(Building::getFloorsTotal).toList());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void search_shouldSortByYearBuiltAscending_whenRequested() {
         // Arrange
@@ -85,6 +89,7 @@ class BuildingDaoJpaImplTest {
         assertEquals(List.of(1990, 2000, 2010), result.stream().map(Building::getYearBuilt).toList());
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void countSearch_shouldCountBuildingsMatchingFilters_whenFilterProvided() {
         // Arrange

@@ -8,4 +8,4 @@ scripts:
   - type: afterResponse
     code: pm.test("Статус 202", function () { pm.response.to.have.status(202); });
     language: text/javascript
-order: 39000
+order: 56000

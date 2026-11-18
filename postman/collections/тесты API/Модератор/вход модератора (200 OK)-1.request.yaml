@@ -1,4 +1,5 @@
 $kind: http-request
+name: вход модератора (200 OK)
 description: Учётка модератора заводится в БД с ролью MODERATOR.
 url: "{{baseUrl}}/api/auth/login"
 method: POST
@@ -17,4 +18,4 @@ scripts:
       pm.test("Статус 200", function () { pm.response.to.have.status(200); });
       pm.globals.set("moderatorToken", pm.response.json().token);
     language: text/javascript
-order: 4000
+order: 4745

@@ -9,6 +9,7 @@ body:
   content: "{}"
 scripts:
   - type: afterResponse
-    code: pm.test("Статус из списка [400, 422]", function () { pm.expect([400, 422]).to.include(pm.response.code); });
+    code: pm.test("Статус из списка [400, 422]", function () { pm.expect([400,
+      422]).to.include(pm.response.code); });
     language: text/javascript
 order: 11000

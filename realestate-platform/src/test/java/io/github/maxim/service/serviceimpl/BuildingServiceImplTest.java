@@ -30,6 +30,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
+//Класс тестов: проверяет зданий.
 class BuildingServiceImplTest {
     private static final UUID BUILDING_ID = UUID.fromString("00000000-0000-0000-0000-000000000021");
 
@@ -39,6 +40,7 @@ class BuildingServiceImplTest {
     @Mock private Logger logger;
     @InjectMocks private BuildingServiceImpl service;
 
+    //Проверяет успешный сценарий: создание записи выполняется ожидаемо.
     @Test
     void create_shouldSaveMappedBuildingAndReturnDto_whenInputIsValid() {
         // Arrange
@@ -58,6 +60,7 @@ class BuildingServiceImplTest {
         verify(buildingDao).save(entity);
     }
 
+    //Проверяет: создание записи при конфликте или повторной записи.
     @Test
     void create_shouldReturnExistingBuilding_whenAddressAlreadyExists() {
         // Arrange
@@ -75,6 +78,7 @@ class BuildingServiceImplTest {
         verify(buildingDao, never()).save(org.mockito.ArgumentMatchers.any());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getBuilding_shouldReturnMappedBuilding_whenBuildingExists() {
         // Arrange
@@ -91,6 +95,7 @@ class BuildingServiceImplTest {
         verify(buildingDao).find(BUILDING_ID);
     }
 
+    //Проверяет: получение или поиск данных при отсутствии записи, ожидается 404.
     @Test
     void getBuilding_shouldThrowNotFound_whenBuildingDoesNotExist() {
         // Arrange
@@ -103,6 +108,7 @@ class BuildingServiceImplTest {
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatus());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getAllBuildings_shouldMapAllSearchResults_whenBuildingsExist() {
         // Arrange
@@ -122,6 +128,7 @@ class BuildingServiceImplTest {
         verify(buildingRepository).countSearch(filter);
     }
 
+    //Проверяет успешный сценарий: изменение данных или состояния выполняется ожидаемо.
     @Test
     void update_shouldUpdateAndReturnBuilding_whenBuildingExists() {
         // Arrange
@@ -142,6 +149,7 @@ class BuildingServiceImplTest {
         verify(buildingDao).update(existing);
     }
 
+    //Проверяет: изменение данных или состояния при отсутствии записи, ожидается 404.
     @Test
     void update_shouldThrowNotFound_whenBuildingDoesNotExist() {
         // Arrange
@@ -156,6 +164,7 @@ class BuildingServiceImplTest {
         verify(buildingDao, never()).update(org.mockito.ArgumentMatchers.any());
     }
 
+    //Проверяет успешный сценарий: удаление записи выполняется ожидаемо.
     @Test
     void deleteBuilding_shouldDelete_whenBuildingExists() {
         // Arrange
@@ -168,6 +177,7 @@ class BuildingServiceImplTest {
         verify(buildingDao).delete(BUILDING_ID);
     }
 
+    //Проверяет: удаление записи при отсутствии записи, ожидается 404.
     @Test
     void deleteBuilding_shouldThrowNotFound_whenBuildingDoesNotExist() {
         // Arrange

@@ -31,6 +31,7 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
+//Класс тестов: проверяет избранного.
 class FavoriteServiceImplTest {
     private static final UUID LISTING_ID = UUID.fromString("00000000-0000-0000-0000-000000000051");
     private static final UUID USER_ID = UUID.fromString("00000000-0000-0000-0000-000000000052");
@@ -55,6 +56,7 @@ class FavoriteServiceImplTest {
         );
     }
 
+    //Проверяет успешный сценарий: создание записи выполняется ожидаемо.
     @Test
     void create_shouldSaveFavorite_whenListingAndUserExist() {
         // Arrange
@@ -76,6 +78,7 @@ class FavoriteServiceImplTest {
         verify(favoriteDao).save(any(Favorite.class));
     }
 
+    //Проверяет: создание записи при отсутствии записи, ожидается 404.
     @Test
     void create_shouldThrowNotFound_whenListingDoesNotExist() {
         // Arrange
@@ -90,6 +93,7 @@ class FavoriteServiceImplTest {
         verify(favoriteDao, never()).save(any());
     }
 
+    //Проверяет: создание записи при отсутствии записи, ожидается 404.
     @Test
     void create_shouldThrowNotFound_whenUserDoesNotExist() {
         // Arrange
@@ -104,6 +108,7 @@ class FavoriteServiceImplTest {
         verify(favoriteDao, never()).save(any());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getAllFavorites_shouldMapGenericDaoRows_whenFavoritesExist() {
         // Arrange
@@ -120,6 +125,7 @@ class FavoriteServiceImplTest {
         verify(favoriteDao).findAll();
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getFavoritesByUser_shouldUseUserSpecificRepositoryQuery_whenUserIdIsProvided() {
         // Arrange
@@ -136,6 +142,7 @@ class FavoriteServiceImplTest {
         verify(favoriteRepository).findByUserId(USER_ID);
     }
 
+    //Проверяет успешный сценарий: удаление записи выполняется ожидаемо.
     @Test
     void deleteFavorite_shouldUseListingAndUserSpecificDeleteQuery_whenCalled() {
         // Arrange

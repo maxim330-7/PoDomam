@@ -8,7 +8,6 @@ import io.github.maxim.service.DialogService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -52,7 +51,7 @@ public class DialogController {
     }
 
     @GetMapping("/support")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MODERATOR')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MODERATOR') and @authorization.isAccountWritable(authentication.name)")
     public PageResponse<DialogDto> getSupportDialogs(
                     @RequestParam(defaultValue = "0") int page,
                     @RequestParam(defaultValue = "20") int size,
@@ -66,10 +65,4 @@ public class DialogController {
         return service.getDialog(id, authentication.getName());
     }
 
-    @DeleteMapping("/{id}")
-    @PreAuthorize("@authorization.canReadDialog(#p0, authentication.name)")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable UUID id, Authentication authentication) {
-        service.deleteDialog(id, authentication.getName());
-    }
 }

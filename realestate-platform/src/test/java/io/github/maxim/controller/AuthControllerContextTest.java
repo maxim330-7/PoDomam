@@ -3,6 +3,7 @@ package io.github.maxim.controller;
 import io.github.maxim.entity.User;
 import io.github.maxim.enums.RoleType;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
@@ -10,11 +11,14 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+//Интеграционный тест аутенфикации
 class AuthControllerContextTest extends AbstractControllerIntegrationTest {
-    @org.springframework.beans.factory.annotation.Autowired
+    @Autowired
     private PasswordEncoder passwordEncoder;
 
+    //Проверяет успешный сценарий: создание записи выполняется ожидаемо.
     @Test
+    //Тест регистрации, возвращается токен при корректных данных
     void createAuthToken_shouldReturnJwt_whenCredentialsAreCorrect() throws Exception {
         // Arrange
         String email = "login_" + java.util.UUID.randomUUID() + "@example.com";
@@ -35,6 +39,7 @@ class AuthControllerContextTest extends AbstractControllerIntegrationTest {
                 .andExpect(jsonPath("$.token").isNotEmpty());
     }
 
+    //Проверяет: создание записи отклоняется без верной аутентификации.
     @Test
     void createAuthToken_shouldReturnUnauthorized_whenPasswordIsIncorrect() throws Exception {
         // Arrange
@@ -56,6 +61,7 @@ class AuthControllerContextTest extends AbstractControllerIntegrationTest {
                 .andExpect(jsonPath("$.errorCode").value("UNAUTHORIZED"));
     }
 
+    //Проверяет успешный сценарий: создание записи выполняется ожидаемо.
     @Test
     void createNewUser_shouldReturnCreatedUser_whenRegistrationIsValid() throws Exception {
         // Arrange
@@ -74,6 +80,7 @@ class AuthControllerContextTest extends AbstractControllerIntegrationTest {
                 .andExpect(jsonPath("$.email").value(email));
     }
 
+    //Проверяет: создание записи с некорректными данными отклоняется.
     @Test
     void createNewUser_shouldReturnBadRequest_whenPasswordsDoNotMatch() throws Exception {
         // Arrange
@@ -90,6 +97,7 @@ class AuthControllerContextTest extends AbstractControllerIntegrationTest {
                 .andExpect(jsonPath("$.errorCode").value("BAD_REQUEST"));
     }
 
+    //Проверяет: создание записи при конфликте или повторной записи.
     @Test
     void createNewUser_shouldReturnConflict_whenEmailAlreadyExists() throws Exception {
         // Arrange
@@ -108,6 +116,7 @@ class AuthControllerContextTest extends AbstractControllerIntegrationTest {
                 .andExpect(jsonPath("$.errorCode").value("CONFLICT"));
     }
 
+    //Проверяет: создание записи с некорректными данными отклоняется.
     @Test
     void createNewUser_shouldReturnUnprocessableEntity_whenRequiredFieldsAreInvalid() throws Exception {
         // Arrange

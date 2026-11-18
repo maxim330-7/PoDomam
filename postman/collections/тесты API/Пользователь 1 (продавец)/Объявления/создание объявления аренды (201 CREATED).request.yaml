@@ -36,4 +36,4 @@ scripts:
 
       pm.globals.set("rentListingId", body.listingId);
     language: text/javascript
-order: 11000
+order: 14000

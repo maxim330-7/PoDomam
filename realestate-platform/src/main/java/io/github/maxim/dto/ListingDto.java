@@ -21,6 +21,7 @@ public class ListingDto {
     private UUID sellerId;
     private PublicUserDto seller;
     private UUID buildingId;
+    private BuildingDto building;
     private String title;
     private String description;
     private BigDecimal price;

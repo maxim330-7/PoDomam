@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+//Класс тестов: проверяет сообщений.
 class MessageTextEncryptorTest {
     private MessageTextEncryptor encryptor;
 
@@ -18,6 +19,7 @@ class MessageTextEncryptorTest {
         encryptor.init();
     }
 
+    //Проверяет успешный сценарий: шифрование или преобразование данных выполняется ожидаемо.
     @Test
     void convertToDatabaseColumn_shouldEncryptTextThatCanBeDecrypted_whenTextIsProvided() {
         // Arrange
@@ -31,6 +33,7 @@ class MessageTextEncryptorTest {
         assertEquals(message, decrypted);
     }
 
+    //Проверяет успешный сценарий: шифрование или преобразование данных выполняется ожидаемо.
     @Test
     void convertToDatabaseColumn_shouldReturnNull_whenAttributeIsNull() {
         // Arrange
@@ -41,6 +44,7 @@ class MessageTextEncryptorTest {
         assertNull(result);
     }
 
+    //Проверяет успешный сценарий: шифрование или преобразование данных выполняется ожидаемо.
     @Test
     void convertToEntityAttribute_shouldReturnNull_whenDatabaseValueIsNull() {
         // Arrange
@@ -51,6 +55,7 @@ class MessageTextEncryptorTest {
         assertNull(result);
     }
 
+    //Проверяет: шифрование или преобразование данных с некорректными данными отклоняется.
     @Test
     void convertToEntityAttribute_shouldThrowRuntimeException_whenCiphertextIsInvalid() {
         // Arrange

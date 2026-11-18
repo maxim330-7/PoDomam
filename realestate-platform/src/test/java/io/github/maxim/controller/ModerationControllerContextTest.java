@@ -22,9 +22,11 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+//Класс тестов: проверяет модерации.
 class ModerationControllerContextTest extends AbstractControllerIntegrationTest {
     private static final String MISSING_ID = "00000000-0000-0000-0000-000000000999";
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getModerationListings_shouldReturnOnlyModerationListingsInFifoOrder() throws Exception {
         // Arrange
@@ -59,6 +61,7 @@ class ModerationControllerContextTest extends AbstractControllerIntegrationTest 
                 .andExpect(jsonPath("$.content[1].status").value("MODERATION"));
     }
 
+    //Проверяет: получение или поиск данных запрещено без соответствующих прав.
     @Test
     void getModerationListings_shouldReturnForbidden_whenActorIsRegularUser() throws Exception {
         // Arrange
@@ -71,6 +74,7 @@ class ModerationControllerContextTest extends AbstractControllerIntegrationTest 
         result.andExpect(status().isForbidden());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getSupportDialogs_shouldReturnSupportQueue_whenActorIsModerator() throws Exception {
         // Arrange
@@ -88,6 +92,7 @@ class ModerationControllerContextTest extends AbstractControllerIntegrationTest 
                 .andExpect(jsonPath("$.totalElements").value(1));
     }
 
+    //Проверяет успешный сценарий: изменение данных или состояния выполняется ожидаемо.
     @Test
     void claim_shouldAssignDialogToModerator_whenDialogIsAvailable() throws Exception {
         // Arrange
@@ -103,6 +108,7 @@ class ModerationControllerContextTest extends AbstractControllerIntegrationTest 
                 .andExpect(jsonPath("$.assignedAdminId").value(moderator.getUserId().toString()));
     }
 
+    //Проверяет успешный сценарий: изменение данных или состояния выполняется ожидаемо.
     @Test
     void release_shouldClearAssignment_whenModeratorReleasesOwnDialog() throws Exception {
         // Arrange
@@ -119,6 +125,7 @@ class ModerationControllerContextTest extends AbstractControllerIntegrationTest 
         org.junit.jupiter.api.Assertions.assertNull(reloaded.getAssignedAdmin());
     }
 
+    //Проверяет: изменение данных или состояния запрещено без соответствующих прав.
     @Test
     void release_shouldReturnForbidden_whenAnotherModeratorReleasesAssignedDialog() throws Exception {
         // Arrange
@@ -134,6 +141,7 @@ class ModerationControllerContextTest extends AbstractControllerIntegrationTest 
         result.andExpect(status().isForbidden());
     }
 
+    //Проверяет: изменение данных или состояния запрещено без соответствующих прав.
     @Test
     void release_shouldReturnForbidden_whenDialogIsUnassigned() throws Exception {
         // Arrange
@@ -148,6 +156,7 @@ class ModerationControllerContextTest extends AbstractControllerIntegrationTest 
         result.andExpect(status().isForbidden());
     }
 
+    //Проверяет: выполнение сценария отклоняется без верной аутентификации.
     @ParameterizedTest
     @MethodSource("moderationEndpoints")
     void moderationEndpoint_shouldReturnUnauthorized_whenActorIsAnonymous(HttpMethod method, String path) throws Exception {

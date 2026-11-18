@@ -16,4 +16,4 @@ scripts:
       pm.test("Статус 200", function () { pm.response.to.have.status(200); });
       pm.globals.set("tempToken", pm.response.json().token);
     language: text/javascript
-order: 14000
+order: 15000

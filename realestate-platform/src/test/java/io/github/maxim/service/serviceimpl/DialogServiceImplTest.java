@@ -36,6 +36,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
+//Класс тестов: проверяет диалогов.
 class DialogServiceImplTest {
     private static final String BUYER_EMAIL = "ivan@example.com";
     private static final UUID BUYER_ID = UUID.fromString("00000000-0000-0000-0000-000000000041");
@@ -64,6 +65,7 @@ class DialogServiceImplTest {
         );
     }
 
+    //Проверяет успешный сценарий: создание записи выполняется ожидаемо.
     @Test
     void create_shouldSaveListingDialog_whenAuthorizationAllowsAndNoDialogExists() {
         // Arrange
@@ -88,6 +90,7 @@ class DialogServiceImplTest {
         verify(dialogDao).save(any(Dialog.class));
     }
 
+    //Проверяет: создание записи запрещено без соответствующих прав.
     @Test
     void create_shouldThrowForbidden_whenAuthorizationDeniesListingDialog() {
         // Arrange
@@ -105,6 +108,7 @@ class DialogServiceImplTest {
         verify(dialogDao, never()).save(any());
     }
 
+    //Проверяет: создание записи при конфликте или повторной записи.
     @Test
     void create_shouldReturnExistingDialog_whenSameListingDialogAlreadyExists() {
         // Arrange
@@ -125,6 +129,7 @@ class DialogServiceImplTest {
         verify(dialogDao, never()).save(any());
     }
 
+    //Проверяет: создание записи при отсутствии записи, ожидается 404.
     @Test
     void create_shouldThrowNotFound_whenBuyerDoesNotExist() {
         // Arrange
@@ -139,6 +144,7 @@ class DialogServiceImplTest {
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatus());
     }
 
+    //Проверяет: создание записи при отсутствии записи, ожидается 404.
     @Test
     void create_shouldThrowNotFound_whenListingDoesNotExist() {
         // Arrange
@@ -154,6 +160,7 @@ class DialogServiceImplTest {
         verify(authorization, never()).canCreateDialog(any(), any(), any());
     }
 
+    //Проверяет: создание записи повторно использует существующую запись.
     @Test
     void create_shouldSaveSupportDialog_whenNoExistingSupportDialogExists() {
         // Arrange
@@ -174,6 +181,7 @@ class DialogServiceImplTest {
         verify(dialogDao).save(any(Dialog.class));
     }
 
+    //Проверяет: создание записи при конфликте или повторной записи.
     @Test
     void create_shouldReturnExistingSupportDialog_whenOneAlreadyExists() {
         // Arrange
@@ -192,6 +200,7 @@ class DialogServiceImplTest {
         verify(dialogDao, never()).save(any());
     }
 
+    //Проверяет: создание записи запрещено без соответствующих прав.
     @Test
     void create_shouldThrowForbidden_whenDeletedBuyerRequestsSupportDialog() {
         // Arrange
@@ -208,6 +217,7 @@ class DialogServiceImplTest {
         verify(dialogDao, never()).save(any());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getDialog_shouldReturnDialog_whenAuthorizationAllowsAndDialogExists() {
         // Arrange
@@ -225,6 +235,7 @@ class DialogServiceImplTest {
         verify(dialogDao).find(DIALOG_ID);
     }
 
+    //Проверяет: получение или поиск данных запрещено без соответствующих прав.
     @Test
     void getDialog_shouldThrowForbidden_whenAuthorizationDeniesRead() {
         // Arrange
@@ -238,6 +249,7 @@ class DialogServiceImplTest {
         verify(dialogDao, never()).find(DIALOG_ID);
     }
 
+    //Проверяет: получение или поиск данных при отсутствии записи, ожидается 404.
     @Test
     void getDialog_shouldThrowNotFound_whenAuthorizedDialogIsMissing() {
         // Arrange
@@ -251,6 +263,7 @@ class DialogServiceImplTest {
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatus());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getAllSupportDialogs_shouldReturnPage_whenActorIsStaff() {
         // Arrange
@@ -269,6 +282,7 @@ class DialogServiceImplTest {
         verify(dialogRepository).findAllSupportDialogs(20, 10);
     }
 
+    //Проверяет: получение или поиск данных запрещено без соответствующих прав.
     @Test
     void getAllSupportDialogs_shouldThrowForbidden_whenActorIsNotStaff() {
         // Arrange
@@ -283,6 +297,7 @@ class DialogServiceImplTest {
         verify(dialogRepository, never()).findAllSupportDialogs(any(Integer.class), any(Integer.class));
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getDialogsForUser_shouldReturnPage_whenActorRequestsOwnDialogs() {
         // Arrange
@@ -301,6 +316,7 @@ class DialogServiceImplTest {
         verify(dialogRepository).findAccessibleByUserId(BUYER_ID, 0, 10);
     }
 
+    //Проверяет: получение или поиск данных запрещено без соответствующих прав.
     @Test
     void getDialogsForUser_shouldThrowForbidden_whenActorRequestsAnotherUsersDialogs() {
         // Arrange
@@ -315,6 +331,7 @@ class DialogServiceImplTest {
         verify(dialogRepository, never()).findAccessibleByUserId(any(), any(Integer.class), any(Integer.class));
     }
 
+    //Проверяет успешный сценарий: изменение данных или состояния выполняется ожидаемо.
     @Test
     void update_shouldAssignStaffMember_whenSupportDialogCanBeClaimed() {
         // Arrange
@@ -335,6 +352,7 @@ class DialogServiceImplTest {
         verify(dialogDao).update(dialog);
     }
 
+    //Проверяет: изменение данных или состояния запрещено без соответствующих прав.
     @Test
     void update_shouldThrowForbidden_whenSupportDialogCannotBeClaimed() {
         // Arrange
@@ -348,6 +366,7 @@ class DialogServiceImplTest {
         verify(dialogDao, never()).find(DIALOG_ID);
     }
 
+    //Проверяет: изменение данных или состояния при отсутствии записи, ожидается 404.
     @Test
     void update_shouldThrowNotFound_whenAuthorizedDialogDoesNotExist() {
         // Arrange
@@ -361,6 +380,7 @@ class DialogServiceImplTest {
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatus());
     }
 
+    //Проверяет: изменение данных или состояния при отсутствии записи, ожидается 404.
     @Test
     void update_shouldThrowNotFound_whenStaffUserCannotBeLoaded() {
         // Arrange
@@ -375,6 +395,7 @@ class DialogServiceImplTest {
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatus());
     }
 
+    //Проверяет успешный сценарий: изменение данных или состояния выполняется ожидаемо.
     @Test
     void claim_shouldAssignStaffMember_whenAuthorizationAllowsClaim() {
         // Arrange
@@ -395,6 +416,7 @@ class DialogServiceImplTest {
         verify(dialogDao).update(dialog);
     }
 
+    //Проверяет: изменение данных или состояния запрещено без соответствующих прав.
     @Test
     void claim_shouldThrowForbidden_whenAuthorizationDeniesClaim() {
         // Arrange
@@ -408,6 +430,7 @@ class DialogServiceImplTest {
         verify(dialogDao, never()).find(DIALOG_ID);
     }
 
+    //Проверяет: изменение данных или состояния при отсутствии записи, ожидается 404.
     @Test
     void claim_shouldThrowNotFound_whenAuthorizedDialogDoesNotExist() {
         // Arrange
@@ -421,6 +444,7 @@ class DialogServiceImplTest {
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatus());
     }
 
+    //Проверяет успешный сценарий: изменение данных или состояния выполняется ожидаемо.
     @Test
     void release_shouldClearAssignment_whenAuthorizationAllowsRelease() {
         // Arrange
@@ -438,6 +462,7 @@ class DialogServiceImplTest {
         verify(dialogDao).update(dialog);
     }
 
+    //Проверяет: изменение данных или состояния запрещено без соответствующих прав.
     @Test
     void release_shouldThrowForbidden_whenAuthorizationDeniesRelease() {
         // Arrange
@@ -451,6 +476,7 @@ class DialogServiceImplTest {
         verify(dialogDao, never()).find(DIALOG_ID);
     }
 
+    //Проверяет: изменение данных или состояния при отсутствии записи, ожидается 404.
     @Test
     void release_shouldThrowNotFound_whenAuthorizedDialogDoesNotExist() {
         // Arrange
@@ -462,48 +488,6 @@ class DialogServiceImplTest {
 
         // Assert
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatus());
-    }
-
-    @Test
-    void deleteDialog_shouldDelete_whenActorCanReadDialog() {
-        // Arrange
-        when(authorization.canReadDialog(DIALOG_ID, BUYER_EMAIL)).thenReturn(true);
-        when(dialogDao.find(DIALOG_ID)).thenReturn(new Dialog());
-
-        // Act
-        service.deleteDialog(DIALOG_ID, BUYER_EMAIL);
-
-        // Assert
-        verify(dialogDao).delete(DIALOG_ID);
-    }
-
-    @Test
-    void deleteDialog_shouldThrowForbidden_whenActorCannotReadDialog() {
-        // Arrange
-        when(authorization.canReadDialog(DIALOG_ID, BUYER_EMAIL)).thenReturn(false);
-
-        // Act
-        ApiException exception = assertThrows(ApiException.class,
-                () -> service.deleteDialog(DIALOG_ID, BUYER_EMAIL));
-
-        // Assert
-        assertEquals(HttpStatus.FORBIDDEN, exception.getStatus());
-        verify(dialogDao, never()).delete(DIALOG_ID);
-    }
-
-    @Test
-    void deleteDialog_shouldThrowNotFound_whenAuthorizedDialogDoesNotExist() {
-        // Arrange
-        when(authorization.canReadDialog(DIALOG_ID, BUYER_EMAIL)).thenReturn(true);
-        when(dialogDao.find(DIALOG_ID)).thenReturn(null);
-
-        // Act
-        ApiException exception = assertThrows(ApiException.class,
-                () -> service.deleteDialog(DIALOG_ID, BUYER_EMAIL));
-
-        // Assert
-        assertEquals(HttpStatus.NOT_FOUND, exception.getStatus());
-        verify(dialogDao, never()).delete(DIALOG_ID);
     }
 
     private static User buyer() {

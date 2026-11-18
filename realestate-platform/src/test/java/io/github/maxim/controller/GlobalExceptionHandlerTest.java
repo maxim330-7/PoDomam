@@ -32,6 +32,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebAppConfiguration
 @TestPropertySource(properties = "encryption.key=unit-test-key-16")
 @ActiveProfiles("global-exception-test")
+//Класс тестов: проверяет обработки ошибок API.
 class GlobalExceptionHandlerTest {
     @Autowired
     private WebApplicationContext webApplicationContext;
@@ -45,6 +46,7 @@ class GlobalExceptionHandlerTest {
                 .build();
     }
 
+    //Проверяет успешный сценарий: выполнение сценария выполняется ожидаемо.
     @Test
     void handleApiException_shouldReturnErrorEnvelope_whenApiExceptionIsThrown() throws Exception {
         // Arrange
@@ -59,6 +61,7 @@ class GlobalExceptionHandlerTest {
                 .andExpect(jsonPath("$.timestamp").isNumber());
     }
 
+    //Проверяет: выполнение сценария и возврат ошибки валидации.
     @Test
     void handleValidation_shouldReturnUnprocessableEntity_whenRequestBodyViolatesConstraints() throws Exception {
         // Arrange
@@ -74,6 +77,7 @@ class GlobalExceptionHandlerTest {
                 .andExpect(jsonPath("$.timestamp").isNumber());
     }
 
+    //Проверяет: выполнение сценария и возврат ошибки валидации.
     @Test
     void handleConstraint_shouldReturnUnprocessableEntity_whenMethodParameterViolatesConstraint() throws Exception {
         // Arrange
@@ -88,6 +92,7 @@ class GlobalExceptionHandlerTest {
                 .andExpect(jsonPath("$.timestamp").isNumber());
     }
 
+    //Проверяет: выполнение сценария отклоняется без верной аутентификации.
     @Test
     void handleUnauthorized_shouldReturnUnauthorizedEnvelope_whenAuthenticationExceptionIsThrown() throws Exception {
         // Arrange
@@ -102,6 +107,7 @@ class GlobalExceptionHandlerTest {
                 .andExpect(jsonPath("$.timestamp").isNumber());
     }
 
+    //Проверяет: выполнение сценария запрещено без соответствующих прав.
     @Test
     void handleForbidden_shouldReturnForbiddenEnvelope_whenAccessDeniedExceptionIsThrown() throws Exception {
         // Arrange
@@ -115,6 +121,7 @@ class GlobalExceptionHandlerTest {
                 .andExpect(jsonPath("$.status").value(403)).andExpect(jsonPath("$.timestamp").isNumber());
     }
 
+    //Проверяет: выполнение сценария при отсутствии записи, ожидается 404.
     @Test
     void handleNoHandler_shouldReturnNotFoundEnvelope_whenRouteDoesNotExist() throws Exception {
         // Arrange
@@ -129,6 +136,7 @@ class GlobalExceptionHandlerTest {
                 .andExpect(jsonPath("$.timestamp").isNumber());
     }
 
+    //Проверяет: выполнение сценария с некорректными данными отклоняется.
     @Test
     void handleUnreadable_shouldReturnBadRequestEnvelope_whenJsonIsMalformed() throws Exception {
         // Arrange
@@ -143,6 +151,7 @@ class GlobalExceptionHandlerTest {
                 .andExpect(jsonPath("$.status").value(400)).andExpect(jsonPath("$.timestamp").isNumber());
     }
 
+    //Проверяет: выполнение сценария при конфликте или повторной записи.
     @Test
     void handleConflict_shouldReturnConflictEnvelope_whenDataIntegrityViolationIsThrown() throws Exception {
         // Arrange
@@ -156,6 +165,7 @@ class GlobalExceptionHandlerTest {
                 .andExpect(jsonPath("$.status").value(409)).andExpect(jsonPath("$.timestamp").isNumber());
     }
 
+    //Проверяет успешный сценарий: выполнение сценария выполняется ожидаемо.
     @Test
     void handleAll_shouldReturnInternalServerErrorEnvelope_whenUnexpectedExceptionIsThrown() throws Exception {
         // Arrange

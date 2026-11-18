@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
+//Класс тестов: проверяет загрузки учётных записей.
 class MyUserDetailsServiceTest {
     private static final String EMAIL = "ivan@example.com";
 
@@ -27,6 +28,7 @@ class MyUserDetailsServiceTest {
     @Mock private Logger logger;
     @InjectMocks private MyUserDetailsService service;
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void loadUserByUsername_shouldEnableUserReturnedByRepository_whenEmailExists() {
         // Arrange
@@ -40,6 +42,7 @@ class MyUserDetailsServiceTest {
         assertTrue(result.isEnabled());
     }
 
+    //Проверяет: получение или поиск данных при отсутствии записи, ожидается 404.
     @Test
     void loadUserByUsername_shouldThrowUsernameNotFound_whenEmailDoesNotExist() {
         // Arrange
@@ -53,6 +56,7 @@ class MyUserDetailsServiceTest {
         assertEquals("User not found with email: " + EMAIL, exception.getMessage());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void loadUserByUsername_shouldAllowLogin_whenAccountIsBlocked() {
         // Arrange

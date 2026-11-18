@@ -17,8 +17,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+//Класс тестов: проверяет бизнес-профилей.
 class BusinessProfileControllerContextTest extends AbstractControllerIntegrationTest {
 
+    //Проверяет успешный сценарий: создание записи выполняется ожидаемо.
     @Test
     void create_shouldCreateProfile_whenOwnerIsAuthenticated() throws Exception {
         // Arrange
@@ -34,6 +36,7 @@ class BusinessProfileControllerContextTest extends AbstractControllerIntegration
         result.andExpect(status().isCreated()).andExpect(jsonPath("$.companyName").value("Недвижимость"));
     }
 
+    //Проверяет: создание записи отклоняется без верной аутентификации.
     @Test
     void create_shouldReturnUnauthorized_whenActorIsAnonymous() throws Exception {
         // Arrange
@@ -48,6 +51,7 @@ class BusinessProfileControllerContextTest extends AbstractControllerIntegration
         result.andExpect(status().isUnauthorized());
     }
 
+    //Проверяет: создание записи запрещено без соответствующих прав.
     @Test
     void create_shouldReturnForbidden_whenActorCreatesProfileForAnotherUser() throws Exception {
         // Arrange
@@ -64,6 +68,7 @@ class BusinessProfileControllerContextTest extends AbstractControllerIntegration
         result.andExpect(status().isForbidden());
     }
 
+    //Проверяет: создание записи и возврат ошибки валидации.
     @Test
     void create_shouldReturnUnprocessableEntity_whenInnDoesNotMeetValidation() throws Exception {
         // Arrange
@@ -79,6 +84,7 @@ class BusinessProfileControllerContextTest extends AbstractControllerIntegration
         result.andExpect(status().isUnprocessableEntity());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getAll_shouldReturnPublicProfilesWithoutAuthentication_whenProfilesExist() throws Exception {
         // Arrange
@@ -93,6 +99,7 @@ class BusinessProfileControllerContextTest extends AbstractControllerIntegration
                 .andExpect(jsonPath("$[0].inn").doesNotExist());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void read_shouldReturnPublicProfileWithoutAuthentication_whenProfileExists() throws Exception {
         // Arrange
@@ -107,6 +114,7 @@ class BusinessProfileControllerContextTest extends AbstractControllerIntegration
                 .andExpect(jsonPath("$.inn").doesNotExist());
     }
 
+    //Проверяет: получение или поиск данных при отсутствии записи, ожидается 404.
     @Test
     void read_shouldReturnNotFound_whenProfileDoesNotExist() throws Exception {
         // Arrange
@@ -119,6 +127,7 @@ class BusinessProfileControllerContextTest extends AbstractControllerIntegration
         result.andExpect(status().isNotFound());
     }
 
+    //Проверяет успешный сценарий: изменение данных или состояния выполняется ожидаемо.
     @Test
     void update_shouldUpdateOwnProfile_whenActorIsOwner() throws Exception {
         // Arrange
@@ -135,6 +144,7 @@ class BusinessProfileControllerContextTest extends AbstractControllerIntegration
         result.andExpect(status().isOk()).andExpect(jsonPath("$.companyName").value("Новое агентство"));
     }
 
+    //Проверяет: изменение данных или состояния запрещено без соответствующих прав.
     @Test
     void update_shouldReturnForbidden_whenActorIsNotOwner() throws Exception {
         // Arrange
@@ -152,6 +162,7 @@ class BusinessProfileControllerContextTest extends AbstractControllerIntegration
         result.andExpect(status().isForbidden());
     }
 
+    //Проверяет: изменение данных или состояния при отсутствии записи, ожидается 404.
     @Test
     void update_shouldReturnNotFound_whenProfileDoesNotExistAndActorOwnsId() throws Exception {
         // Arrange
@@ -168,6 +179,7 @@ class BusinessProfileControllerContextTest extends AbstractControllerIntegration
         result.andExpect(status().isForbidden());
     }
 
+    //Проверяет успешный сценарий: изменение данных или состояния выполняется ожидаемо.
     @Test
     void verify_shouldMarkProfileVerified_whenActorIsAdmin() throws Exception {
         // Arrange
@@ -182,6 +194,7 @@ class BusinessProfileControllerContextTest extends AbstractControllerIntegration
         result.andExpect(status().isOk()).andExpect(jsonPath("$.isVerified").value(true));
     }
 
+    //Проверяет: изменение данных или состояния запрещено без соответствующих прав.
     @Test
     void verify_shouldReturnForbidden_whenActorIsModerator() throws Exception {
         // Arrange
@@ -196,6 +209,7 @@ class BusinessProfileControllerContextTest extends AbstractControllerIntegration
         result.andExpect(status().isForbidden());
     }
 
+    //Проверяет: изменение данных или состояния при отсутствии записи, ожидается 404.
     @Test
     void verify_shouldReturnNotFound_whenProfileDoesNotExistAndActorIsAdmin() throws Exception {
         // Arrange
@@ -209,6 +223,7 @@ class BusinessProfileControllerContextTest extends AbstractControllerIntegration
         result.andExpect(status().isNotFound());
     }
 
+    //Проверяет успешный сценарий: удаление записи выполняется ожидаемо.
     @Test
     void delete_shouldDeleteOwnProfile_whenActorIsOwner() throws Exception {
         // Arrange
@@ -222,6 +237,7 @@ class BusinessProfileControllerContextTest extends AbstractControllerIntegration
         result.andExpect(status().isNoContent());
     }
 
+    //Проверяет: удаление записи запрещено без соответствующих прав.
     @Test
     void delete_shouldReturnForbidden_whenRegularUserTargetsAnotherProfile() throws Exception {
         // Arrange
@@ -236,6 +252,7 @@ class BusinessProfileControllerContextTest extends AbstractControllerIntegration
         result.andExpect(status().isForbidden());
     }
 
+    //Проверяет: удаление записи при отсутствии записи, ожидается 404.
     @Test
     void delete_shouldReturnNotFound_whenAdminTargetsMissingProfile() throws Exception {
         // Arrange

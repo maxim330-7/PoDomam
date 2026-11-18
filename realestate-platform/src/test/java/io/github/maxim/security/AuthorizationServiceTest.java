@@ -35,6 +35,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
+//Класс тестов: проверяет аутентификации и регистрации.
 class AuthorizationServiceTest {
     private static final String BUYER_EMAIL = "buyer@example.com";
     private static final UUID BUYER_ID = UUID.fromString("00000000-0000-0000-0000-000000000001");
@@ -64,6 +65,7 @@ class AuthorizationServiceTest {
         );
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getCurrentUserId_shouldReturnUserId_whenEmailExists() {
         // Arrange
@@ -77,6 +79,7 @@ class AuthorizationServiceTest {
         assertEquals(BUYER_ID, result);
     }
 
+    //Проверяет: получение или поиск данных при отсутствии записи, ожидается 404.
     @Test
     void getCurrentUserId_shouldThrowNotFound_whenEmailDoesNotExist() {
         // Arrange
@@ -90,6 +93,7 @@ class AuthorizationServiceTest {
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatus());
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void isCurrentUser_shouldReturnTrue_whenIdsMatch() {
         // Arrange
@@ -102,6 +106,7 @@ class AuthorizationServiceTest {
         assertTrue(result);
     }
 
+    //Проверяет: проверка условия или подсчёт при отсутствии записи, ожидается 404.
     @Test
     void isCurrentUser_shouldReturnFalse_whenUserDoesNotExist() {
         // Arrange
@@ -114,6 +119,7 @@ class AuthorizationServiceTest {
         assertFalse(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void isAccountWritable_shouldReturnTrue_whenUserIsActiveAndUnblocked() {
         // Arrange
@@ -126,6 +132,7 @@ class AuthorizationServiceTest {
         assertTrue(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void isAccountWritable_shouldReturnFalse_whenUserIsBlocked() {
         // Arrange
@@ -140,6 +147,7 @@ class AuthorizationServiceTest {
         assertFalse(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void isAccountWritable_shouldReturnFalse_whenUserIsDeleted() {
         // Arrange
@@ -154,6 +162,7 @@ class AuthorizationServiceTest {
         assertFalse(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void isAccountNotDeleted_shouldReturnTrue_whenUserIsActive() {
         // Arrange
@@ -166,6 +175,7 @@ class AuthorizationServiceTest {
         assertTrue(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void isAccountNotDeleted_shouldReturnFalse_whenUserIsDeleted() {
         // Arrange
@@ -180,6 +190,7 @@ class AuthorizationServiceTest {
         assertFalse(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void isListingOwner_shouldReturnTrue_whenUserOwnsListing() {
         // Arrange
@@ -194,6 +205,7 @@ class AuthorizationServiceTest {
         assertTrue(result);
     }
 
+    //Проверяет: проверка условия или подсчёт при отсутствии записи, ожидается 404.
     @Test
     void isListingOwner_shouldReturnFalse_whenListingDoesNotExist() {
         // Arrange
@@ -207,6 +219,7 @@ class AuthorizationServiceTest {
         assertFalse(result);
     }
 
+    //Проверяет: проверка условия или подсчёт отклоняется без верной аутентификации.
     @Test
     void canReadListing_shouldAllowPublicListing_whenViewerIsAnonymous() {
         // Arrange
@@ -219,6 +232,7 @@ class AuthorizationServiceTest {
         assertTrue(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void canReadListing_shouldAllowPrivateListing_whenViewerIsOwner() {
         // Arrange
@@ -234,6 +248,7 @@ class AuthorizationServiceTest {
         assertTrue(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void canReadListing_shouldDenyPrivateListing_whenViewerIsNotOwner() {
         // Arrange
@@ -247,6 +262,7 @@ class AuthorizationServiceTest {
         assertFalse(result);
     }
 
+    //Проверяет: проверка условия или подсчёт при отсутствии записи, ожидается 404.
     @Test
     void canReadListing_shouldDeny_whenListingDoesNotExist() {
         // Arrange
@@ -259,6 +275,7 @@ class AuthorizationServiceTest {
         assertFalse(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void canManageListingImage_shouldAllow_whenViewerIsStaff() {
         // Arrange
@@ -273,6 +290,7 @@ class AuthorizationServiceTest {
         assertTrue(result);
     }
 
+    //Проверяет: проверка условия или подсчёт при отсутствии записи, ожидается 404.
     @Test
     void canManageListingImage_shouldDeny_whenImageDoesNotExist() {
         // Arrange
@@ -285,6 +303,7 @@ class AuthorizationServiceTest {
         assertFalse(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void canReadImage_shouldAllowPublicImage_whenListingIsActive() {
         // Arrange
@@ -297,6 +316,7 @@ class AuthorizationServiceTest {
         assertTrue(result);
     }
 
+    //Проверяет: проверка условия или подсчёт при отсутствии записи, ожидается 404.
     @Test
     void canReadImage_shouldDeny_whenImageDoesNotExist() {
         // Arrange
@@ -309,6 +329,7 @@ class AuthorizationServiceTest {
         assertFalse(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void canReadListingStats_shouldAllow_whenViewerIsAdmin() {
         // Arrange
@@ -321,6 +342,7 @@ class AuthorizationServiceTest {
         assertTrue(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void canReadListingStats_shouldDeny_whenViewerIsNotAdminOrOwner() {
         // Arrange
@@ -334,6 +356,7 @@ class AuthorizationServiceTest {
         assertFalse(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void canReadStatusHistoryEntry_shouldAllow_whenViewerIsModerator() {
         // Arrange
@@ -349,6 +372,7 @@ class AuthorizationServiceTest {
         assertTrue(result);
     }
 
+    //Проверяет: проверка условия или подсчёт при отсутствии записи, ожидается 404.
     @Test
     void canReadStatusHistoryEntry_shouldDeny_whenEntryDoesNotExist() {
         // Arrange
@@ -361,6 +385,7 @@ class AuthorizationServiceTest {
         assertFalse(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void canReadListingStatusHistory_shouldAllow_whenViewerIsStaff() {
         // Arrange
@@ -373,6 +398,7 @@ class AuthorizationServiceTest {
         assertTrue(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void isBlockInitiator_shouldMatchCurrentUserCheck() {
         // Arrange
@@ -385,6 +411,7 @@ class AuthorizationServiceTest {
         assertTrue(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void isBlockedUser_shouldMatchCurrentUserCheck() {
         // Arrange
@@ -397,6 +424,7 @@ class AuthorizationServiceTest {
         assertTrue(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void canReadDialog_shouldAllow_whenActorIsBuyer() {
         // Arrange
@@ -412,6 +440,7 @@ class AuthorizationServiceTest {
         assertTrue(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void canReadDialog_shouldDeny_whenActorIsNotParticipant() {
         // Arrange
@@ -427,6 +456,7 @@ class AuthorizationServiceTest {
         assertFalse(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void canClaimSupportDialog_shouldAllow_whenUnassignedAndActorIsActiveStaff() {
         // Arrange
@@ -442,6 +472,7 @@ class AuthorizationServiceTest {
         assertTrue(result);
     }
 
+    //Проверяет: проверка условия или подсчёт повторно использует существующую запись.
     @Test
     void canClaimSupportDialog_shouldDeny_whenDialogIsAlreadyAssigned() {
         // Arrange
@@ -457,6 +488,7 @@ class AuthorizationServiceTest {
         assertFalse(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void canReleaseSupportDialog_shouldAllow_whenSupportDialogIsAssignedToActor() {
         // Arrange
@@ -473,6 +505,7 @@ class AuthorizationServiceTest {
         assertTrue(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void canReleaseSupportDialog_shouldDeny_whenDialogIsAssignedToAnotherStaffMember() {
         // Arrange
@@ -488,6 +521,7 @@ class AuthorizationServiceTest {
         assertFalse(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void canReleaseSupportDialog_shouldDeny_whenDialogIsUnassigned() {
         // Arrange
@@ -501,6 +535,7 @@ class AuthorizationServiceTest {
         assertFalse(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void canReleaseSupportDialog_shouldDeny_whenDialogIsNotSupportDialog() {
         // Arrange
@@ -517,6 +552,7 @@ class AuthorizationServiceTest {
         assertFalse(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void canReleaseSupportDialog_shouldDeny_whenActorIsDeleted() {
         // Arrange
@@ -534,6 +570,7 @@ class AuthorizationServiceTest {
         assertFalse(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void canReleaseSupportDialog_shouldDeny_whenActorIsBlocked() {
         // Arrange
@@ -551,6 +588,7 @@ class AuthorizationServiceTest {
         assertFalse(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void canCreateDialog_shouldAllowSupportDialog_whenBuyerIsCurrentAndActive() {
         // Arrange
@@ -563,6 +601,7 @@ class AuthorizationServiceTest {
         assertTrue(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void canCreateDialog_shouldAllowListingDialog_whenListingIsPublicAndUnblocked() {
         // Arrange
@@ -578,6 +617,7 @@ class AuthorizationServiceTest {
         assertTrue(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void canCreateDialog_shouldDeny_whenSellerBlockedBuyer() {
         // Arrange
@@ -593,6 +633,7 @@ class AuthorizationServiceTest {
         assertFalse(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void canCreateDialog_shouldDeny_whenBuyerBlockedSeller() {
         // Arrange
@@ -607,6 +648,7 @@ class AuthorizationServiceTest {
         assertFalse(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void canCreateDialog_shouldDeny_whenBuyerIdDoesNotMatchAuthenticatedUser() {
         // Arrange
@@ -620,6 +662,7 @@ class AuthorizationServiceTest {
         verify(listingDao, never()).find(LISTING_ID);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void canStartDialogWith_shouldAllow_whenUsersAreDistinctAndUnblocked() {
         // Arrange
@@ -633,6 +676,7 @@ class AuthorizationServiceTest {
         assertTrue(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void canStartDialogWith_shouldDeny_whenIdsAreEqual() {
         // Arrange
@@ -644,6 +688,7 @@ class AuthorizationServiceTest {
         verify(blocks, never()).findByBlockedByUserIdAndBlockedUserId(BUYER_ID, BUYER_ID);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void canStartDialogWith_shouldDeny_whenFirstParticipantBlockedSecond() {
         // Arrange
@@ -656,6 +701,7 @@ class AuthorizationServiceTest {
         assertFalse(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void canStartDialogWith_shouldDeny_whenSecondParticipantBlockedFirst() {
         // Arrange
@@ -669,6 +715,7 @@ class AuthorizationServiceTest {
         assertFalse(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void canReadMessage_shouldAllow_whenMessageBelongsToReadableDialog() {
         // Arrange
@@ -688,6 +735,7 @@ class AuthorizationServiceTest {
         assertTrue(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void canReadMessagesInDialog_shouldDelegateToDialogAccessCheck() {
         // Arrange
@@ -703,6 +751,7 @@ class AuthorizationServiceTest {
         assertTrue(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void canSendMessage_shouldAllow_whenActorIsUnblockedDialogParticipant() {
         // Arrange
@@ -719,6 +768,7 @@ class AuthorizationServiceTest {
         assertTrue(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void canSendMessage_shouldDeny_whenEitherParticipantBlockedTheOther() {
         // Arrange
@@ -733,6 +783,7 @@ class AuthorizationServiceTest {
         assertFalse(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void canEditMessage_shouldAllow_whenActorIsSenderAndMessageIsWithinPolicy() {
         // Arrange
@@ -751,6 +802,7 @@ class AuthorizationServiceTest {
         assertTrue(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void canEditMessage_shouldDeny_whenActorIsNotSender() {
         // Arrange
@@ -766,6 +818,7 @@ class AuthorizationServiceTest {
         assertFalse(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void canDeleteMessage_shouldAllow_whenActorIsSenderAndNotDeleted() {
         // Arrange
@@ -784,6 +837,7 @@ class AuthorizationServiceTest {
         assertTrue(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void canDeleteMessage_shouldDeny_whenActorIsNotSender() {
         // Arrange
@@ -799,6 +853,7 @@ class AuthorizationServiceTest {
         assertFalse(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void canReadFavorites_shouldAllow_whenViewerIsStaff() {
         // Arrange
@@ -811,6 +866,7 @@ class AuthorizationServiceTest {
         assertTrue(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void canReadFavorites_shouldDeny_whenViewerIsAnotherRegularUser() {
         // Arrange
@@ -823,6 +879,7 @@ class AuthorizationServiceTest {
         assertFalse(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void canDeleteFavorite_shouldAllow_whenViewerOwnsFavorites() {
         // Arrange
@@ -835,6 +892,7 @@ class AuthorizationServiceTest {
         assertTrue(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void isStaff_shouldReturnTrue_whenActiveUserIsAdmin() {
         // Arrange
@@ -847,6 +905,7 @@ class AuthorizationServiceTest {
         assertTrue(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void isStaff_shouldReturnFalse_whenUserIsBlocked() {
         // Arrange
@@ -861,6 +920,7 @@ class AuthorizationServiceTest {
         assertFalse(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void isAdmin_shouldReturnTrue_whenUserRoleIsAdmin() {
         // Arrange
@@ -873,6 +933,7 @@ class AuthorizationServiceTest {
         assertTrue(result);
     }
 
+    //Проверяет: проверка условия или подсчёт при отсутствии записи, ожидается 404.
     @Test
     void isAdmin_shouldReturnFalse_whenUserDoesNotExist() {
         // Arrange
@@ -885,6 +946,7 @@ class AuthorizationServiceTest {
         assertFalse(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void isPublicListing_shouldReturnTrue_whenListingAndSellerAreActive() {
         // Arrange
@@ -897,6 +959,7 @@ class AuthorizationServiceTest {
         assertTrue(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void isPublicListing_shouldReturnFalse_whenListingIsDraft() {
         // Arrange
@@ -909,6 +972,7 @@ class AuthorizationServiceTest {
         assertFalse(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void isPublicListing_shouldReturnFalse_whenSellerIsBlocked() {
         // Arrange

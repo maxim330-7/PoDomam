@@ -7,9 +7,11 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+//Класс тестов: проверяет объявлений.
 class ListingStatusPolicyTest {
     private final ListingStatusPolicy policy = new ListingStatusPolicy();
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @ParameterizedTest
     @CsvSource(value = {
             "USER,true,DRAFT,MODERATION,true",
@@ -44,6 +46,7 @@ class ListingStatusPolicyTest {
         assertEquals(expected, result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @ParameterizedTest
     @CsvSource(value = {
             "ACTIVE,BLOCKED,true",

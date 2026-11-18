@@ -27,11 +27,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 @ContextConfiguration(classes = TestJpaConfig.class, initializers = IntegrationTestContextInitializer.class)
 @TestPropertySource(properties = "encryption.key=unit-test-key-16")
 @Transactional
+//Класс тестов: проверяет пользователей.
 class UserRepositoryJpaImplTest {
     @Autowired private UserRepository userRepository;
     @Autowired private GenericDao<User, UUID> userDao;
     @PersistenceContext private EntityManager entityManager;
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void findByEmail_shouldReturnMatchingUser_whenEmailExists() {
         // Arrange
@@ -45,6 +47,7 @@ class UserRepositoryJpaImplTest {
         assertEquals(saved.getUserId(), result.orElseThrow().getUserId());
     }
 
+    //Проверяет: получение или поиск данных при отсутствии записи, ожидается 404.
     @Test
     void findByEmail_shouldReturnEmpty_whenEmailDoesNotExist() {
         // Arrange
@@ -55,6 +58,7 @@ class UserRepositoryJpaImplTest {
         assertEquals(Optional.empty(), result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void existsByLogin_shouldReturnTrue_whenLoginExists() {
         // Arrange
@@ -68,6 +72,7 @@ class UserRepositoryJpaImplTest {
         assertEquals(true, result);
     }
 
+    //Проверяет: проверка условия или подсчёт при отсутствии записи, ожидается 404.
     @Test
     void existsByLogin_shouldReturnFalse_whenLoginDoesNotExist() {
         // Arrange
@@ -78,6 +83,7 @@ class UserRepositoryJpaImplTest {
         assertEquals(false, result);
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void findAll_shouldReturnOnlyRequestedPage_whenOffsetAndSizeAreProvided() {
         // Arrange
@@ -93,6 +99,7 @@ class UserRepositoryJpaImplTest {
         assertEquals(1, result.size());
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void countAll_shouldReturnNumberOfUsers_whenUsersExist() {
         // Arrange

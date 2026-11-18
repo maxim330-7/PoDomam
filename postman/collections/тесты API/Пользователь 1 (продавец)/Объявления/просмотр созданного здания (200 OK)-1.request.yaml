@@ -1,4 +1,5 @@
 $kind: http-request
+name: просмотр созданного здания (200 OK)
 url: "{{baseUrl}}/api/buildings/{{buildingId}}"
 method: GET
 headers:

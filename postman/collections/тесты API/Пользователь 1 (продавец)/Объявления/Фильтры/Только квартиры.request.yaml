@@ -11,4 +11,4 @@ scripts:
     code: |-
       pm.test("Только квартиры (200 OK)", function () { pm.response.to.have.status(200); });
     language: text/javascript
-order: 1000
+order: 12000

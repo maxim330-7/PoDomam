@@ -30,4 +30,4 @@ scripts:
       });
       pm.globals.set("houseListingId", pm.response.json().listingId);
     language: text/javascript
-order: 4000
+order: 5000

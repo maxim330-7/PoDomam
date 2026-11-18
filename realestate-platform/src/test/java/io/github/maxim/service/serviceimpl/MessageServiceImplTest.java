@@ -38,6 +38,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
+//Класс тестов: проверяет сообщений.
 class MessageServiceImplTest {
     private static final String ACTOR_EMAIL = "ivan@example.com";
     private static final UUID DIALOG_ID = UUID.fromString("00000000-0000-0000-0000-000000000101");
@@ -65,6 +66,7 @@ class MessageServiceImplTest {
         );
     }
 
+    //Проверяет успешный сценарий: создание записи выполняется ожидаемо.
     @Test
     void create_shouldSaveMessageFromAuthenticatedUser_whenDialogCanReceiveMessages() {
         // Arrange
@@ -88,6 +90,7 @@ class MessageServiceImplTest {
         verify(messageDao).save(entity);
     }
 
+    //Проверяет: создание записи с некорректными данными отклоняется.
     @Test
     void create_shouldThrowBadRequest_whenRequestIsNull() {
         // Arrange
@@ -99,6 +102,7 @@ class MessageServiceImplTest {
         verify(messageDao, never()).save(any());
     }
 
+    //Проверяет: создание записи при отсутствии записи, ожидается 404.
     @Test
     void create_shouldThrowBadRequest_whenDialogIdIsMissing() {
         // Arrange
@@ -113,6 +117,7 @@ class MessageServiceImplTest {
         verify(authorization, never()).canSendMessage(any(), any());
     }
 
+    //Проверяет: создание записи с некорректными данными отклоняется.
     @Test
     void create_shouldThrowBadRequest_whenMessageTextIsBlank() {
         // Arrange
@@ -126,6 +131,7 @@ class MessageServiceImplTest {
         verify(messageDao, never()).save(any());
     }
 
+    //Проверяет: создание записи запрещено без соответствующих прав.
     @Test
     void create_shouldThrowForbidden_whenAuthorizationDeniesSending() {
         // Arrange
@@ -141,6 +147,7 @@ class MessageServiceImplTest {
         verify(messageDao, never()).save(any());
     }
 
+    //Проверяет: создание записи при отсутствии записи, ожидается 404.
     @Test
     void create_shouldThrowNotFound_whenDialogDoesNotExist() {
         // Arrange
@@ -156,6 +163,7 @@ class MessageServiceImplTest {
         verify(messageDao, never()).save(any());
     }
 
+    //Проверяет: создание записи при отсутствии записи, ожидается 404.
     @Test
     void create_shouldThrowNotFound_whenSenderCannotBeLoaded() {
         // Arrange
@@ -172,6 +180,7 @@ class MessageServiceImplTest {
         verify(messageDao, never()).save(any());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getMessage_shouldMarkMessageAsReadAndReturnDto_whenAccessIsAllowed() {
         // Arrange
@@ -190,6 +199,7 @@ class MessageServiceImplTest {
         verify(messageDao).update(message);
     }
 
+    //Проверяет: получение или поиск данных запрещено без соответствующих прав.
     @Test
     void getMessage_shouldThrowForbidden_whenAccessIsDenied() {
         // Arrange
@@ -203,6 +213,7 @@ class MessageServiceImplTest {
         verify(messageDao, never()).update(any());
     }
 
+    //Проверяет: получение или поиск данных при отсутствии записи, ожидается 404.
     @Test
     void getMessage_shouldThrowNotFound_whenMessageDoesNotExist() {
         // Arrange
@@ -216,6 +227,7 @@ class MessageServiceImplTest {
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatus());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getMessagesByDialog_shouldReturnPage_whenActorCanReadDialog() {
         // Arrange
@@ -234,6 +246,7 @@ class MessageServiceImplTest {
         verify(repository).findByDialogId(DIALOG_ID, 20, 10);
     }
 
+    //Проверяет: получение или поиск данных запрещено без соответствующих прав.
     @Test
     void getMessagesByDialog_shouldThrowForbidden_whenActorCannotReadDialog() {
         // Arrange
@@ -248,6 +261,7 @@ class MessageServiceImplTest {
         verify(repository, never()).findByDialogId(any(), any(Integer.class), any(Integer.class));
     }
 
+    //Проверяет успешный сценарий: изменение данных или состояния выполняется ожидаемо.
     @Test
     void update_shouldChangeText_whenMessageWasSentWithinLastDay() {
         // Arrange
@@ -268,6 +282,7 @@ class MessageServiceImplTest {
         verify(messageDao).update(message);
     }
 
+    //Проверяет: изменение данных или состояния запрещено без соответствующих прав.
     @Test
     void update_shouldThrowForbidden_whenMessageWasSentMoreThanOneDayAgo() {
         // Arrange
@@ -283,6 +298,7 @@ class MessageServiceImplTest {
         verify(messageDao, never()).update(any());
     }
 
+    //Проверяет: изменение данных или состояния запрещено без соответствующих прав.
     @Test
     void update_shouldThrowForbidden_whenMessageHasNoSentAt() {
         // Arrange
@@ -297,6 +313,7 @@ class MessageServiceImplTest {
         assertEquals(HttpStatus.FORBIDDEN, exception.getStatus());
     }
 
+    //Проверяет: изменение данных или состояния запрещено без соответствующих прав.
     @Test
     void update_shouldThrowForbidden_whenAuthorizationDeniesEdit() {
         // Arrange
@@ -311,6 +328,7 @@ class MessageServiceImplTest {
         verify(messageDao, never()).find(MESSAGE_ID);
     }
 
+    //Проверяет: изменение данных или состояния при отсутствии записи, ожидается 404.
     @Test
     void update_shouldThrowNotFound_whenAuthorizedMessageDoesNotExist() {
         // Arrange
@@ -325,6 +343,7 @@ class MessageServiceImplTest {
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatus());
     }
 
+    //Проверяет: изменение данных или состояния с некорректными данными отклоняется.
     @Test
     void update_shouldThrowBadRequest_whenNewTextIsBlank() {
         // Arrange
@@ -340,6 +359,7 @@ class MessageServiceImplTest {
         verify(messageDao, never()).update(any());
     }
 
+    //Проверяет успешный сценарий: удаление записи выполняется ожидаемо.
     @Test
     void deleteMessage_shouldDelete_whenAuthorizationAllows() {
         // Arrange
@@ -353,6 +373,7 @@ class MessageServiceImplTest {
         verify(messageDao).delete(MESSAGE_ID);
     }
 
+    //Проверяет: удаление записи запрещено без соответствующих прав.
     @Test
     void deleteMessage_shouldThrowForbidden_whenAuthorizationDenies() {
         // Arrange
@@ -367,6 +388,7 @@ class MessageServiceImplTest {
         verify(messageDao, never()).delete(MESSAGE_ID);
     }
 
+    //Проверяет: удаление записи при отсутствии записи, ожидается 404.
     @Test
     void deleteMessage_shouldThrowNotFound_whenAuthorizedMessageDoesNotExist() {
         // Arrange

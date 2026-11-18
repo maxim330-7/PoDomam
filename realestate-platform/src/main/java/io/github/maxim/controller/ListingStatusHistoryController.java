@@ -25,7 +25,7 @@ public class ListingStatusHistoryController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'MODERATOR')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MODERATOR') and @authorization.isAccountWritable(authentication.name)")
     public List<ListingStatusHistoryDto> readAll() {
         return service.getAllEntries();
     }

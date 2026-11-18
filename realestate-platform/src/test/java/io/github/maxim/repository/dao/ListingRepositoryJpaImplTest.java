@@ -40,6 +40,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @ContextConfiguration(classes = TestJpaConfig.class, initializers = IntegrationTestContextInitializer.class)
 @TestPropertySource(properties = "encryption.key=unit-test-key-16")
 @Transactional
+//Класс тестов: проверяет объявлений.
 class ListingRepositoryJpaImplTest {
     @Autowired private ListingRepository listingRepository;
     @Autowired private GenericDao<Listing, UUID> listingDao;
@@ -48,6 +49,7 @@ class ListingRepositoryJpaImplTest {
     @Autowired private GenericDao<ListingStatusHistory, UUID> historyDao;
     @PersistenceContext private EntityManager entityManager;
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void search_shouldReturnPublicListingsInPriceRange_whenOnlyPublicIsTrue() {
         // Arrange
@@ -68,6 +70,7 @@ class ListingRepositoryJpaImplTest {
         assertEquals(List.of("active-in-range"), result.stream().map(Listing::getTitle).toList());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void search_shouldIncludeNonPublicMatches_whenOnlyPublicIsFalse() {
         // Arrange
@@ -87,6 +90,7 @@ class ListingRepositoryJpaImplTest {
         assertEquals(2, result.size());
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void countSearch_shouldCountOnlyPublicMatches_whenOnlyPublicIsTrue() {
         // Arrange
@@ -106,6 +110,7 @@ class ListingRepositoryJpaImplTest {
         assertEquals(1L, result);
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void search_shouldFilterByWallMaterial_whenBuildingHasSpecificMaterial() {
         // Arrange
@@ -125,6 +130,7 @@ class ListingRepositoryJpaImplTest {
         assertEquals(List.of("brick-building-listing"), result.stream().map(Listing::getTitle).toList());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void search_shouldFilterByMultipleRooms_whenRoomSetIsProvided() {
         // Arrange
@@ -151,6 +157,7 @@ class ListingRepositoryJpaImplTest {
                 result.stream().map(Listing::getTitle).collect(java.util.stream.Collectors.toSet()));
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void existsByBuildingIdAndPropertyType_shouldReturnTrue_whenHouseListingExists() {
         // Arrange
@@ -168,6 +175,7 @@ class ListingRepositoryJpaImplTest {
         assertTrue(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void existsByBuildingIdAndPropertyType_shouldReturnFalse_whenListingIsDeleted() {
         // Arrange
@@ -186,6 +194,7 @@ class ListingRepositoryJpaImplTest {
         assertFalse(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void existsByBuildingIdAndPropertyType_shouldReturnFalse_whenListingIsApartment() {
         // Arrange
@@ -201,6 +210,7 @@ class ListingRepositoryJpaImplTest {
         assertFalse(result);
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void findBySellerId_shouldReturnRequestedSellerListings_whenSellerHasListings() {
         // Arrange
@@ -218,6 +228,7 @@ class ListingRepositoryJpaImplTest {
         assertEquals(List.of("owner-listing"), result.stream().map(Listing::getTitle).toList());
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void countBySellerId_shouldCountListingsForSeller_whenListingsExist() {
         // Arrange
@@ -234,6 +245,7 @@ class ListingRepositoryJpaImplTest {
         assertEquals(2L, result);
     }
 
+    //Проверяет успешный сценарий: выполнение сценария выполняется ожидаемо.
     @Test
     void hideActiveBySeller_shouldHideOnlyActiveListings_whenSellerIsBlocked() {
         // Arrange
@@ -253,6 +265,7 @@ class ListingRepositoryJpaImplTest {
                 new HideOutcome(updatedRows, listingDao.find(active.getListingId()).getStatus()));
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void findByIdWithBuilding_shouldReturnListingWithBuilding_whenListingExists() {
         // Arrange
@@ -269,6 +282,7 @@ class ListingRepositoryJpaImplTest {
         assertEquals("Тверская", result.getBuilding().getStreet());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void findModerationQueue_shouldReturnOnlyModerationListingsInFifoOrder_whenListingReturnsToQueue() {
         // Arrange

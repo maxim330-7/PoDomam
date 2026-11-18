@@ -1,0 +1,18 @@
+$kind: http-request
+description: Предполагается, что избранное доступно для объявления на модерации.
+url: "{{baseUrl}}/api/favorites"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{buyerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "listingId": "{{mainListingId}}"
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test("Статус 201", function () { pm.response.to.have.status(201); });
+    language: text/javascript
+order: 17000

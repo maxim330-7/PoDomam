@@ -1,6 +1,5 @@
 $kind: http-request
-name: создание основного объявления (201 CREATED)
-description: Создаётся в статусе DRAFT. Основное объявление для всех остальных тестов.
+name: создание объявления для удаления (201 CREATED)
 url: "{{baseUrl}}/api/listings"
 method: POST
 headers:
@@ -11,7 +10,7 @@ body:
   content: |-
     {
       "buildingId": "{{buildingId}}",
-      "title": "2-комнатная квартира",
+      "title": "Удалить",
       "description": "Тестовое объявление",
       "price": 8500000,
       "isPrimaryMarket": false,
@@ -36,6 +35,6 @@ scripts:
           pm.expect(body.listingId, "ключи: " + Object.keys(body).join(", ")).to.be.a("string");
       });
 
-      pm.globals.set("mainListingId", body.listingId);
+      pm.globals.set("listingForDeleteId", body.listingId);
     language: text/javascript
-order: 5000
+order: 9000

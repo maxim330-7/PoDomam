@@ -9,8 +9,10 @@ import org.springframework.http.HttpStatus;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+//Класс тестов: проверяет пагинации.
 class PaginationTest {
 
+    //Проверяет: выполнение сценария с некорректными данными отклоняется.
     @ParameterizedTest
     @CsvSource({"0", "1", "25"})
     void validatePage_shouldReturnPage_whenPageIsNonNegative(int page) {
@@ -22,6 +24,7 @@ class PaginationTest {
         assertEquals(page, result);
     }
 
+    //Проверяет: выполнение сценария с некорректными данными отклоняется.
     @Test
     void validatePage_shouldThrowBadRequest_whenPageIsNegative() {
         // Arrange
@@ -34,6 +37,7 @@ class PaginationTest {
         assertEquals(HttpStatus.BAD_REQUEST, exception.getStatus());
     }
 
+    //Проверяет успешный сценарий: выполнение сценария выполняется ожидаемо.
     @ParameterizedTest
     @CsvSource({"1", "20", "100"})
     void validateSize_shouldReturnSize_whenSizeIsWithinAllowedRange(int size) {
@@ -45,6 +49,7 @@ class PaginationTest {
         assertEquals(size, result);
     }
 
+    //Проверяет: выполнение сценария с некорректными данными отклоняется.
     @ParameterizedTest
     @CsvSource({"0", "101"})
     void validateSize_shouldThrowBadRequest_whenSizeIsOutsideAllowedRange(int size) {
@@ -56,6 +61,7 @@ class PaginationTest {
         assertEquals(HttpStatus.BAD_REQUEST, exception.getStatus());
     }
 
+    //Проверяет успешный сценарий: вычисление результата выполняется ожидаемо.
     @ParameterizedTest
     @CsvSource({"0,20,0", "1,20,20", "3,100,300"})
     void offset_shouldReturnProduct_whenOffsetFitsInteger(int page, int size, int expected) {
@@ -67,6 +73,7 @@ class PaginationTest {
         assertEquals(expected, result);
     }
 
+    //Проверяет: вычисление результата с некорректными данными отклоняется.
     @Test
     void offset_shouldThrowBadRequest_whenProductOverflowsInteger() {
         // Arrange

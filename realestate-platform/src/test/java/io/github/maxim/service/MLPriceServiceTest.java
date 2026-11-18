@@ -30,6 +30,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
+//Класс тестов: проверяет асинхронной оценки цены.
 class MLPriceServiceTest {
     private static final UUID LISTING_ID = UUID.fromString("00000000-0000-0000-0000-000000000051");
     private static final UUID REQUEST_ID = UUID.fromString("00000000-0000-0000-0000-000000000052");
@@ -40,6 +41,7 @@ class MLPriceServiceTest {
     @Mock private ListingService listingService;
     @InjectMocks private MLPriceService service;
 
+    //Проверяет успешный сценарий: выполнение сценария выполняется ожидаемо.
     @Test
     void requestEstimation_shouldReturnPendingAndPublishRequest_whenListingIsValid() {
         // Arrange
@@ -58,6 +60,7 @@ class MLPriceServiceTest {
         verify(store).putPending(eq(LISTING_ID), org.mockito.ArgumentMatchers.any(UUID.class));
     }
 
+    //Проверяет успешный сценарий: выполнение сценария выполняется ожидаемо.
     @Test
     void requestEstimation_shouldReusePendingRequest_whenRequestIsStillFresh() {
         // Arrange
@@ -76,6 +79,7 @@ class MLPriceServiceTest {
                 eq(LISTING_ID.toString()), anyString());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getEstimation_shouldReturnReadyPrice_whenReplyWasReceived() {
         // Arrange
@@ -90,6 +94,7 @@ class MLPriceServiceTest {
         assertEquals(new BigDecimal("12661629.00"), result.getPrice());
     }
 
+    //Проверяет успешный сценарий: выполнение сценария выполняется ожидаемо.
     @Test
     void applyReply_shouldCompleteMatchingRequest_whenReplyContainsPrice() {
         // Arrange

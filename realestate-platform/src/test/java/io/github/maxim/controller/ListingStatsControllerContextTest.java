@@ -14,8 +14,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+//Класс тестов: проверяет объявлений.
 class ListingStatsControllerContextTest extends AbstractControllerIntegrationTest {
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void readAll_shouldReturnStats_whenActorIsAdmin() throws Exception {
         // Arrange
@@ -31,6 +33,7 @@ class ListingStatsControllerContextTest extends AbstractControllerIntegrationTes
         result.andExpect(status().isOk()).andExpect(jsonPath("$[0].listingId").value(listing.getListingId().toString()));
     }
 
+    //Проверяет: получение или поиск данных отклоняется без верной аутентификации.
     @Test
     void readAll_shouldReturnUnauthorized_whenActorIsAnonymous() throws Exception {
         // Arrange
@@ -41,6 +44,7 @@ class ListingStatsControllerContextTest extends AbstractControllerIntegrationTes
         result.andExpect(status().isUnauthorized());
     }
 
+    //Проверяет: получение или поиск данных запрещено без соответствующих прав.
     @Test
     void readAll_shouldReturnForbidden_whenActorIsUser() throws Exception {
         // Arrange
@@ -53,6 +57,7 @@ class ListingStatsControllerContextTest extends AbstractControllerIntegrationTes
         result.andExpect(status().isForbidden());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void read_shouldReturnPublicViews_whenListingIsActiveAndActorIsAuthenticated() throws Exception {
         // Arrange
@@ -69,6 +74,7 @@ class ListingStatsControllerContextTest extends AbstractControllerIntegrationTes
                 .andExpect(jsonPath("$.favoriteCount").doesNotExist());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void read_shouldReturnFullStats_whenActorIsListingOwner() throws Exception {
         // Arrange
@@ -84,6 +90,7 @@ class ListingStatsControllerContextTest extends AbstractControllerIntegrationTes
                 .andExpect(jsonPath("$.favoriteCount").value(0));
     }
 
+    //Проверяет: получение или поиск данных отклоняется без верной аутентификации.
     @Test
     void read_shouldReturnUnauthorized_whenActorIsAnonymous() throws Exception {
         // Arrange
@@ -98,6 +105,7 @@ class ListingStatsControllerContextTest extends AbstractControllerIntegrationTes
         result.andExpect(status().isUnauthorized());
     }
 
+    //Проверяет: получение или поиск данных при отсутствии записи, ожидается 404.
     @Test
     void read_shouldReturnNotFound_whenStatsAreMissingAndActorCanReadListing() throws Exception {
         // Arrange
@@ -112,6 +120,7 @@ class ListingStatsControllerContextTest extends AbstractControllerIntegrationTes
         result.andExpect(status().isNotFound());
     }
 
+    //Проверяет: получение или поиск данных запрещено без соответствующих прав.
     @Test
     void read_shouldReturnForbidden_whenActorCannotReadDraftListing() throws Exception {
         // Arrange

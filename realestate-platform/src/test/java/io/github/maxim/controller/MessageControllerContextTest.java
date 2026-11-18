@@ -16,8 +16,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+//Класс тестов: проверяет сообщений.
 class MessageControllerContextTest extends AbstractControllerIntegrationTest {
 
+    //Проверяет успешный сценарий: создание записи выполняется ожидаемо.
     @Test
     void create_shouldUseAuthenticatedParticipantAsSender_whenMessageIsValid() throws Exception {
         // Arrange
@@ -35,6 +37,7 @@ class MessageControllerContextTest extends AbstractControllerIntegrationTest {
                 .andExpect(jsonPath("$.encryptedText").value("Привет"));
     }
 
+    //Проверяет: создание записи отклоняется без верной аутентификации.
     @Test
     void create_shouldReturnUnauthorized_whenActorIsAnonymous() throws Exception {
         // Arrange
@@ -49,6 +52,7 @@ class MessageControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isUnauthorized());
     }
 
+    //Проверяет: создание записи при отсутствии записи, ожидается 404.
     @Test
     void create_shouldReturnUnprocessableEntity_whenMessageTextIsMissing() throws Exception {
         // Arrange
@@ -64,6 +68,7 @@ class MessageControllerContextTest extends AbstractControllerIntegrationTest {
                 .andExpect(jsonPath("$.errorCode").value("VALIDATION_ERROR"));
     }
 
+    //Проверяет: создание записи запрещено без соответствующих прав.
     @Test
     void create_shouldReturnForbidden_whenActorIsNotDialogParticipant() throws Exception {
         // Arrange
@@ -80,6 +85,7 @@ class MessageControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isForbidden());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void read_shouldReturnMessageAndMarkItRead_whenActorIsDialogParticipant() throws Exception {
         // Arrange
@@ -95,6 +101,7 @@ class MessageControllerContextTest extends AbstractControllerIntegrationTest {
                 .andExpect(jsonPath("$.isRead").value(true));
     }
 
+    //Проверяет: получение или поиск данных запрещено без соответствующих прав.
     @Test
     void read_shouldReturnForbidden_whenActorIsNotDialogParticipant() throws Exception {
         // Arrange
@@ -110,6 +117,7 @@ class MessageControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isForbidden());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void readByDialog_shouldReturnPagedMessages_whenActorIsParticipant() throws Exception {
         // Arrange
@@ -127,6 +135,7 @@ class MessageControllerContextTest extends AbstractControllerIntegrationTest {
                 .andExpect(jsonPath("$.totalElements").value(1)).andExpect(jsonPath("$.totalPages").value(1));
     }
 
+    //Проверяет: получение или поиск данных запрещено без соответствующих прав.
     @Test
     void readByDialog_shouldReturnForbidden_whenActorIsNotParticipant() throws Exception {
         // Arrange
@@ -141,6 +150,7 @@ class MessageControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isForbidden());
     }
 
+    //Проверяет: получение или поиск данных с некорректными данными отклоняется.
     @Test
     void readByDialog_shouldReturnBadRequest_whenPageIsNegative() throws Exception {
         // Arrange
@@ -155,6 +165,7 @@ class MessageControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isBadRequest());
     }
 
+    //Проверяет успешный сценарий: изменение данных или состояния выполняется ожидаемо.
     @Test
     void update_shouldEditMessageWithin24Hours_whenActorIsSender() throws Exception {
         // Arrange
@@ -170,6 +181,7 @@ class MessageControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isOk()).andExpect(jsonPath("$.encryptedText").value("Изменённый текст"));
     }
 
+    //Проверяет: изменение данных или состояния запрещено без соответствующих прав.
     @Test
     void update_shouldReturnForbidden_whenMessageIsOlderThan24Hours() throws Exception {
         // Arrange
@@ -185,6 +197,7 @@ class MessageControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isForbidden());
     }
 
+    //Проверяет: изменение данных или состояния с некорректными данными отклоняется.
     @Test
     void update_shouldReturnBadRequest_whenTextIsBlank() throws Exception {
         // Arrange
@@ -200,6 +213,7 @@ class MessageControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isBadRequest());
     }
 
+    //Проверяет успешный сценарий: удаление записи выполняется ожидаемо.
     @Test
     void delete_shouldDeleteMessage_whenActorIsSender() throws Exception {
         // Arrange
@@ -214,6 +228,7 @@ class MessageControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isNoContent());
     }
 
+    //Проверяет: удаление записи запрещено без соответствующих прав.
     @Test
     void delete_shouldReturnForbidden_whenActorIsNotSender() throws Exception {
         // Arrange
@@ -239,6 +254,7 @@ class MessageControllerContextTest extends AbstractControllerIntegrationTest {
         return inTransaction(() -> messageDao.save(message));
     }
 
+    //Проверяет: создание записи при отсутствии записи, ожидается 404.
     @Test
     void create_shouldReturnUnprocessableEntity_whenDialogIdIsMissing() throws Exception {
         // Arrange

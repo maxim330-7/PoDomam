@@ -1,5 +1,6 @@
 package io.github.maxim.service.serviceimpl;
 
+import io.github.maxim.dto.mapper.BuildingMapper;
 import io.github.maxim.repository.GenericDao;
 import io.github.maxim.dto.ChangeListingStatusDto;
 import io.github.maxim.dto.CreateListingDto;
@@ -53,6 +54,7 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
+//Класс тестов: проверяет объявлений.
 class ListingServiceImplTest {
     private static final String OWNER_EMAIL = "seller@example.com";
     private static final String ADMIN_EMAIL = "admin@example.com";
@@ -74,6 +76,8 @@ class ListingServiceImplTest {
     @Mock private UserRepository userRepository;
     @Mock private Logger logger;
     @Mock private FavoriteRepository favoriteRepository;
+    @Mock private BuildingMapper buildingMapper;
+
     private ListingServiceImpl service;
 
     @BeforeEach
@@ -90,10 +94,12 @@ class ListingServiceImplTest {
                 statusPolicy,
                 userRepository,
                 logger,
-                favoriteRepository
+                favoriteRepository,
+                buildingMapper
         );
     }
 
+    //Проверяет успешный сценарий: создание записи выполняется ожидаемо.
     @Test
     void create_shouldSaveDraftAndInitializeStats_whenSellerAndBuildingExist() {
         // Arrange
@@ -121,6 +127,7 @@ class ListingServiceImplTest {
         verify(statsDao).save(any(ListingStats.class));
     }
 
+    //Проверяет: создание записи при отсутствии записи, ожидается 404.
     @Test
     void create_shouldThrowNotFound_whenSellerDoesNotExist() {
         // Arrange
@@ -136,6 +143,7 @@ class ListingServiceImplTest {
         verify(listingDao, never()).save(any());
     }
 
+    //Проверяет: создание записи при отсутствии записи, ожидается 404.
     @Test
     void create_shouldThrowNotFound_whenBuildingDoesNotExist() {
         // Arrange
@@ -151,6 +159,7 @@ class ListingServiceImplTest {
         verify(listingDao, never()).save(any());
     }
 
+    //Проверяет: создание записи при конфликте или повторной записи.
     @Test
     void create_shouldThrowConflict_whenHouseListingAlreadyExists() {
         // Arrange
@@ -171,6 +180,7 @@ class ListingServiceImplTest {
         verify(listingDao, never()).save(any());
     }
 
+    //Проверяет успешный сценарий: создание записи выполняется ожидаемо.
     @Test
     void create_shouldSetAddressDetailsToNull_whenPropertyTypeIsHouse() {
         // Arrange
@@ -197,6 +207,7 @@ class ListingServiceImplTest {
         assertEquals(null, savedListing.getValue().getAddressDetails());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getListing_shouldUseGenericDaoWithoutBuildingFetch_whenWithBuildingsIsFalse() {
         // Arrange
@@ -215,6 +226,7 @@ class ListingServiceImplTest {
         verify(listingStatsRepository).incrementViews(LISTING_ID);
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getListing_shouldUseBuildingFetch_whenWithBuildingsIsTrue() {
         // Arrange
@@ -233,6 +245,7 @@ class ListingServiceImplTest {
         verify(listingStatsRepository, never()).incrementViews(any());
     }
 
+    //Проверяет: получение или поиск данных при отсутствии записи, ожидается 404.
     @Test
     void getListing_shouldThrowNotFound_whenListingDoesNotExist() {
         // Arrange
@@ -245,6 +258,7 @@ class ListingServiceImplTest {
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatus());
     }
 
+    //Проверяет: получение или поиск данных при отсутствии записи, ожидается 404.
     @Test
     void getListing_shouldThrowNotFound_whenBuildingFetchDoesNotFindListing() {
         // Arrange
@@ -257,6 +271,7 @@ class ListingServiceImplTest {
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatus());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getAllListings_shouldSearchPublicListingsAndCountImpressions_whenViewerIsNotStaff() {
         // Arrange
@@ -276,6 +291,7 @@ class ListingServiceImplTest {
         verify(listingStatsRepository).incrementImpressions(List.of(LISTING_ID));
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getAllListings_shouldSearchAllListingsWithoutImpressions_whenViewerIsAdmin() {
         // Arrange
@@ -294,6 +310,7 @@ class ListingServiceImplTest {
         verify(listingStatsRepository, never()).incrementImpressions(any());
     }
 
+    //Проверяет: получение или поиск данных с некорректными данными отклоняется.
     @Test
     void getAllListings_shouldThrowBadRequest_whenMinimumPriceExceedsMaximum() {
         // Arrange
@@ -310,6 +327,7 @@ class ListingServiceImplTest {
         verify(listingRepository, never()).search(any(ListingFilterDto.class), anyBoolean(), any(Integer.class), any(Integer.class));
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getListingsByOwner_shouldReturnOwnerPage_whenListingsExist() {
         // Arrange
@@ -327,6 +345,7 @@ class ListingServiceImplTest {
         verify(listingRepository).findBySellerId(OWNER_ID, 20, 10);
     }
 
+    //Проверяет успешный сценарий: изменение данных или состояния выполняется ожидаемо.
     @Test
     void update_shouldSaveMappedListing_whenListingExists() {
         // Arrange
@@ -346,6 +365,7 @@ class ListingServiceImplTest {
         verify(listingDao).update(listing);
     }
 
+    //Проверяет: изменение данных или состояния при отсутствии записи, ожидается 404.
     @Test
     void update_shouldThrowNotFound_whenListingDoesNotExist() {
         // Arrange
@@ -360,6 +380,7 @@ class ListingServiceImplTest {
         verify(listingDao, never()).update(any());
     }
 
+    //Проверяет успешный сценарий: удаление записи выполняется ожидаемо.
     @Test
     void deleteListing_shouldSetHiddenStatusAndSoftDelete_whenListingExists() {
         // Arrange
@@ -378,6 +399,7 @@ class ListingServiceImplTest {
         verify(listingDao, never()).delete(LISTING_ID);
     }
 
+    //Проверяет успешный сценарий: удаление записи выполняется ожидаемо.
     @Test
     void deleteListing_shouldSetDeletedAt_whenListingExists() {
         // Arrange
@@ -393,6 +415,7 @@ class ListingServiceImplTest {
         verify(listingDao).update(listing);
     }
 
+    //Проверяет успешный сценарий: удаление записи выполняется ожидаемо.
     @Test
     void deleteListing_shouldRecordDeletingUser_whenActorExists() {
         // Arrange
@@ -410,6 +433,7 @@ class ListingServiceImplTest {
         verify(listingDao).update(listing);
     }
 
+    //Проверяет: удаление записи при отсутствии записи, ожидается 404.
     @Test
     void deleteListing_shouldThrowNotFound_whenListingDoesNotExist() {
         // Arrange
@@ -423,6 +447,7 @@ class ListingServiceImplTest {
         verify(listingDao, never()).update(any());
     }
 
+    //Проверяет успешный сценарий: изменение данных или состояния выполняется ожидаемо.
     @ParameterizedTest
     @CsvSource(value = {
             "USER,true,DRAFT,MODERATION,NULL",
@@ -460,6 +485,7 @@ class ListingServiceImplTest {
         verify(historyDao).save(any(ListingStatusHistory.class));
     }
 
+    //Проверяет: изменение данных или состояния запрещено без соответствующих прав.
     @Test
     void changeStatus_shouldThrowForbidden_whenPolicyRejectsTransition() {
         // Arrange
@@ -480,6 +506,7 @@ class ListingServiceImplTest {
         verify(historyDao, never()).save(any());
     }
 
+    //Проверяет: изменение данных или состояния при отсутствии записи, ожидается 404.
     @Test
     void changeStatus_shouldThrowBadRequest_whenRequiredReasonIsMissing() {
         // Arrange
@@ -501,6 +528,7 @@ class ListingServiceImplTest {
         verify(historyDao, never()).save(any());
     }
 
+    //Проверяет успешный сценарий: изменение данных или состояния выполняется ожидаемо.
     @Test
     void changeStatus_shouldReturnCurrentListing_whenStatusDoesNotChange() {
         // Arrange

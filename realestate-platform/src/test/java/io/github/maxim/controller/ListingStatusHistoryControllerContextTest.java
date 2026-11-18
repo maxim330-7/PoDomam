@@ -14,8 +14,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+//Класс тестов: проверяет объявлений.
 class ListingStatusHistoryControllerContextTest extends AbstractControllerIntegrationTest {
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void readAll_shouldReturnEntries_whenActorIsModerator() throws Exception {
         // Arrange
@@ -31,6 +33,7 @@ class ListingStatusHistoryControllerContextTest extends AbstractControllerIntegr
         result.andExpect(status().isOk()).andExpect(jsonPath("$[0].logId").value(history.getLogId().toString()));
     }
 
+    //Проверяет: получение или поиск данных отклоняется без верной аутентификации.
     @Test
     void readAll_shouldReturnUnauthorized_whenActorIsAnonymous() throws Exception {
         // Arrange
@@ -41,6 +44,7 @@ class ListingStatusHistoryControllerContextTest extends AbstractControllerIntegr
         result.andExpect(status().isUnauthorized());
     }
 
+    //Проверяет: получение или поиск данных запрещено без соответствующих прав.
     @Test
     void readAll_shouldReturnForbidden_whenActorIsRegularUser() throws Exception {
         // Arrange
@@ -53,6 +57,7 @@ class ListingStatusHistoryControllerContextTest extends AbstractControllerIntegr
         result.andExpect(status().isForbidden());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void read_shouldReturnEntry_whenActorIsListingOwner() throws Exception {
         // Arrange
@@ -67,6 +72,7 @@ class ListingStatusHistoryControllerContextTest extends AbstractControllerIntegr
         result.andExpect(status().isOk()).andExpect(jsonPath("$.newStatus").value("ACTIVE"));
     }
 
+    //Проверяет: получение или поиск данных запрещено без соответствующих прав.
     @Test
     void read_shouldReturnForbidden_whenActorDoesNotOwnListing() throws Exception {
         // Arrange
@@ -82,6 +88,7 @@ class ListingStatusHistoryControllerContextTest extends AbstractControllerIntegr
         result.andExpect(status().isForbidden());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void readByListing_shouldReturnEntries_whenActorIsOwner() throws Exception {
         // Arrange
@@ -96,6 +103,7 @@ class ListingStatusHistoryControllerContextTest extends AbstractControllerIntegr
         result.andExpect(status().isOk()).andExpect(jsonPath("$[0].listingId").value(listing.getListingId().toString()));
     }
 
+    //Проверяет: получение или поиск данных запрещено без соответствующих прав.
     @Test
     void readByListing_shouldReturnForbidden_whenActorIsNotOwnerOrStaff() throws Exception {
         // Arrange
@@ -110,6 +118,7 @@ class ListingStatusHistoryControllerContextTest extends AbstractControllerIntegr
         result.andExpect(status().isForbidden());
     }
 
+    //Проверяет: получение или поиск данных при отсутствии записи, ожидается 404.
     @Test
     void read_shouldReturnForbidden_whenEntryDoesNotExist() throws Exception {
         // Arrange

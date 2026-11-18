@@ -37,4 +37,4 @@ scripts:
 
       pm.globals.set("listingForModerationId", body.listingId);
     language: text/javascript
-order: 15000
+order: 18000

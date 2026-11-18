@@ -11,4 +11,4 @@ scripts:
     code: |-
       pm.test("Сортировка по цене по возрастанию (200 OK)", function () { pm.response.to.have.status(200); });
     language: text/javascript
-order: 1000
+order: 11000

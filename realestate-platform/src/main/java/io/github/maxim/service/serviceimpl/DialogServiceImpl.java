@@ -165,21 +165,6 @@ public class DialogServiceImpl implements DialogService {
         return mapping.toDto(dialogDao.update(existing));
     }
 
-    @Override
-    @Transactional
-    public void deleteDialog(UUID id, String actorEmail) {
-        if (!authorization.canReadDialog(id, actorEmail)) {
-            throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "Only a dialog participant can delete it");
-        }
-        Dialog dialog = dialogDao.find(id);
-        if (dialog == null) {
-            logger.warn("Dialog not found for deletion: id={}", id);
-            throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Dialog not found: id=" + id);
-        }
-        dialogDao.delete(id);
-        logger.info("Dialog deleted: id={}", id);
-    }
-
     private void validate(CreateDialogDto dto) {
         if (dto == null) throw new ApiException(HttpStatus.BAD_REQUEST, "BAD_REQUEST", "Dialog request is required");
     }

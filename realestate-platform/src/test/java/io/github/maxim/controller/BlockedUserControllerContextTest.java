@@ -14,8 +14,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+//Класс тестов: проверяет блокировок пользователей.
 class BlockedUserControllerContextTest extends AbstractControllerIntegrationTest {
 
+    //Проверяет успешный сценарий: создание записи выполняется ожидаемо.
     @Test
     void create_shouldBlockTargetAsAuthenticatedInitiator_whenTargetExists() throws Exception {
         // Arrange
@@ -32,6 +34,7 @@ class BlockedUserControllerContextTest extends AbstractControllerIntegrationTest
                 .andExpect(jsonPath("$.blockedUserId").value(target.getUserId().toString()));
     }
 
+    //Проверяет: создание записи отклоняется без верной аутентификации.
     @Test
     void create_shouldReturnUnauthorized_whenActorIsAnonymous() throws Exception {
         // Arrange
@@ -46,6 +49,7 @@ class BlockedUserControllerContextTest extends AbstractControllerIntegrationTest
         result.andExpect(status().isUnauthorized());
     }
 
+    //Проверяет: создание записи с некорректными данными отклоняется.
     @Test
     void create_shouldReturnBadRequest_whenUserBlocksThemself() throws Exception {
         // Arrange
@@ -60,6 +64,7 @@ class BlockedUserControllerContextTest extends AbstractControllerIntegrationTest
         result.andExpect(status().isBadRequest());
     }
 
+    //Проверяет: создание записи при отсутствии записи, ожидается 404.
     @Test
     void create_shouldReturnNotFound_whenBlockedUserDoesNotExist() throws Exception {
         // Arrange
@@ -74,6 +79,7 @@ class BlockedUserControllerContextTest extends AbstractControllerIntegrationTest
         result.andExpect(status().isNotFound());
     }
 
+    //Проверяет: получение или поиск данных запрещено без соответствующих прав.
     @Test
     void getAll_shouldReturnForbidden_whenActorIsRegularUser() throws Exception {
         // Arrange
@@ -86,6 +92,7 @@ class BlockedUserControllerContextTest extends AbstractControllerIntegrationTest
         result.andExpect(status().isForbidden());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getAll_shouldReturnAllBlocks_whenActorIsAdmin() throws Exception {
         // Arrange
@@ -106,6 +113,7 @@ class BlockedUserControllerContextTest extends AbstractControllerIntegrationTest
         result.andExpect(status().isOk()).andExpect(jsonPath("$[0].blockedUserId").value(target.getUserId().toString()));
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void read_shouldReturnBlock_whenActorIsInitiator() throws Exception {
         // Arrange
@@ -121,6 +129,7 @@ class BlockedUserControllerContextTest extends AbstractControllerIntegrationTest
         result.andExpect(status().isOk()).andExpect(jsonPath("$.blockedUserId").value(target.getUserId().toString()));
     }
 
+    //Проверяет: получение или поиск данных запрещено без соответствующих прав.
     @Test
     void read_shouldReturnForbidden_whenActorIsNotInitiator() throws Exception {
         // Arrange
@@ -136,6 +145,7 @@ class BlockedUserControllerContextTest extends AbstractControllerIntegrationTest
         result.andExpect(status().isForbidden());
     }
 
+    //Проверяет: получение или поиск данных при отсутствии записи, ожидается 404.
     @Test
     void read_shouldReturnNotFound_whenBlockDoesNotExistAndActorIsInitiator() throws Exception {
         // Arrange
@@ -150,6 +160,7 @@ class BlockedUserControllerContextTest extends AbstractControllerIntegrationTest
         result.andExpect(status().isNotFound());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void readBlockedByUser_shouldReturnOwnedBlockList_whenActorIsInitiator() throws Exception {
         // Arrange
@@ -164,6 +175,7 @@ class BlockedUserControllerContextTest extends AbstractControllerIntegrationTest
         result.andExpect(status().isOk()).andExpect(jsonPath("$[0].blockedUserId").value(target.getUserId().toString()));
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void readBlockersOfUser_shouldReturnBlockers_whenActorIsBlockedUser() throws Exception {
         // Arrange
@@ -178,6 +190,7 @@ class BlockedUserControllerContextTest extends AbstractControllerIntegrationTest
         result.andExpect(status().isOk()).andExpect(jsonPath("$[0].blockedUserId").value(target.getUserId().toString()));
     }
 
+    //Проверяет успешный сценарий: удаление записи выполняется ожидаемо.
     @Test
     void delete_shouldRemoveBlock_whenActorIsInitiator() throws Exception {
         // Arrange
@@ -193,6 +206,7 @@ class BlockedUserControllerContextTest extends AbstractControllerIntegrationTest
         result.andExpect(status().isNoContent());
     }
 
+    //Проверяет: удаление записи запрещено без соответствующих прав.
     @Test
     void delete_shouldReturnForbidden_whenActorIsNotInitiator() throws Exception {
         // Arrange

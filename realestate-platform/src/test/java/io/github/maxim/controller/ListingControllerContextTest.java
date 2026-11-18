@@ -22,8 +22,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+//Класс тестов: проверяет объявлений.
 class ListingControllerContextTest extends AbstractControllerIntegrationTest {
 
+    //Проверяет успешный сценарий: создание записи выполняется ожидаемо.
     @Test
     void create_shouldCreateDraftForAuthenticatedSeller_whenBodyIsValid() throws Exception {
         // Arrange
@@ -41,6 +43,7 @@ class ListingControllerContextTest extends AbstractControllerIntegrationTest {
                 .andExpect(jsonPath("$.sellerId").value(seller.getUserId().toString()));
     }
 
+    //Проверяет: создание записи отклоняется без верной аутентификации.
     @Test
     void create_shouldReturnUnauthorized_whenActorIsAnonymous() throws Exception {
         // Arrange
@@ -56,6 +59,7 @@ class ListingControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isUnauthorized());
     }
 
+    //Проверяет: создание записи при отсутствии записи, ожидается 404.
     @Test
     void create_shouldReturnUnprocessableEntity_whenRequiredFieldsAreMissing() throws Exception {
         // Arrange
@@ -70,6 +74,7 @@ class ListingControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isUnprocessableEntity());
     }
 
+    //Проверяет: создание записи при отсутствии записи, ожидается 404.
     @Test
     void create_shouldReturnNotFound_whenBuildingDoesNotExist() throws Exception {
         // Arrange
@@ -84,6 +89,7 @@ class ListingControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isNotFound());
     }
 
+    //Проверяет: создание записи при конфликте или повторной записи.
     @Test
     void create_shouldReturnConflict_whenHouseAlreadyHasListing() throws Exception {
         // Arrange
@@ -102,6 +108,7 @@ class ListingControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isConflict());
     }
 
+    //Проверяет успешный сценарий: создание записи выполняется ожидаемо.
     @Test
     void create_shouldClearAddressDetails_whenPropertyTypeIsHouse() throws Exception {
         // Arrange
@@ -117,6 +124,7 @@ class ListingControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isCreated()).andExpect(jsonPath("$.addressDetails").value(org.hamcrest.Matchers.nullValue()));
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getAll_shouldReturnPublicPageWithoutAuthentication_whenListingsExist() throws Exception {
         // Arrange
@@ -136,6 +144,7 @@ class ListingControllerContextTest extends AbstractControllerIntegrationTest {
                 .andExpect(jsonPath("$.totalPages").isNumber());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getAll_shouldFilterByPropertyType_whenParamProvided() throws Exception {
         // Arrange
@@ -154,6 +163,7 @@ class ListingControllerContextTest extends AbstractControllerIntegrationTest {
                 .andExpect(jsonPath("$.content[0].listingId").value(house.getListingId().toString()));
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getAll_shouldFilterByParkingAndElevator_whenBuildingHasBothValues() throws Exception {
         // Arrange
@@ -176,6 +186,7 @@ class ListingControllerContextTest extends AbstractControllerIntegrationTest {
                 .andExpect(jsonPath("$.content[0].listingId").value(matchingListing.getListingId().toString()));
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getAll_shouldSortByPriceAsc_whenRequested() throws Exception {
         // Arrange
@@ -199,6 +210,7 @@ class ListingControllerContextTest extends AbstractControllerIntegrationTest {
                 .andExpect(jsonPath("$.content[1].listingId").value(higherPriced.getListingId().toString()));
     }
 
+    //Проверяет: получение или поиск данных с некорректными данными отклоняется.
     @Test
     void getAll_shouldReturnBadRequest_whenPageSizeIsInvalid() throws Exception {
         // Arrange
@@ -209,6 +221,7 @@ class ListingControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isBadRequest());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getByOwner_shouldReturnAllOwnerListings_whenActorIsOwner() throws Exception {
         // Arrange
@@ -230,6 +243,7 @@ class ListingControllerContextTest extends AbstractControllerIntegrationTest {
                 .andExpect(jsonPath("$.totalPages").value(1));
     }
 
+    //Проверяет: получение или поиск данных запрещено без соответствующих прав.
     @Test
     void getByOwner_shouldReturnForbidden_whenActorRequestsAnotherOwnersListings() throws Exception {
         // Arrange
@@ -243,6 +257,7 @@ class ListingControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isForbidden());
     }
 
+    //Проверяет: получение или поиск данных запрещено без соответствующих прав.
     @Test
     void getByOwner_shouldReturnForbidden_whenActorIsAnonymous() throws Exception {
         // Arrange
@@ -255,6 +270,7 @@ class ListingControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isForbidden());
     }
 
+    //Проверяет: получение или поиск данных с некорректными данными отклоняется.
     @Test
     void getByOwner_shouldReturnBadRequest_whenPageSizeIsInvalid() throws Exception {
         // Arrange
@@ -268,6 +284,7 @@ class ListingControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isBadRequest());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void read_shouldReturnActiveListingWithoutAuthentication_whenListingIsPublic() throws Exception {
         // Arrange
@@ -283,6 +300,7 @@ class ListingControllerContextTest extends AbstractControllerIntegrationTest {
                 .andExpect(jsonPath("$.status").value("ACTIVE"));
     }
 
+    //Проверяет: получение или поиск данных запрещено без соответствующих прав.
     @Test
     void read_shouldReturnForbiddenWithoutAuthentication_whenListingIsDraft() throws Exception {
         // Arrange
@@ -296,6 +314,7 @@ class ListingControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isForbidden());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void read_shouldAllowOwnerToReadDraftListing_whenAuthenticated() throws Exception {
         // Arrange
@@ -310,6 +329,7 @@ class ListingControllerContextTest extends AbstractControllerIntegrationTest {
                 .andExpect(jsonPath("$.status").value("DRAFT"));
     }
 
+    //Проверяет: получение или поиск данных при отсутствии записи, ожидается 404.
     @Test
     void read_shouldReturnForbidden_whenListingDoesNotExistAndNoOwnerCanBeResolved() throws Exception {
         // Arrange
@@ -322,6 +342,7 @@ class ListingControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isForbidden());
     }
 
+    //Проверяет: получение или поиск данных с некорректными данными отклоняется.
     @Test
     void read_shouldReturnBadRequest_whenListingIdIsNotUuid() throws Exception {
         // Arrange
@@ -332,6 +353,7 @@ class ListingControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isBadRequest());
     }
 
+    //Проверяет успешный сценарий: изменение данных или состояния выполняется ожидаемо.
     @Test
     void changeStatus_shouldMoveOwnersDraftToModeration_whenTransitionIsAllowed() throws Exception {
         // Arrange
@@ -348,6 +370,7 @@ class ListingControllerContextTest extends AbstractControllerIntegrationTest {
                 .andExpect(jsonPath("$.status").value("MODERATION"));
     }
 
+    //Проверяет: изменение данных или состояния запрещено без соответствующих прав.
     @Test
     void changeStatus_shouldReturnForbidden_whenRegularUserIsNotListingOwner() throws Exception {
         // Arrange
@@ -363,6 +386,7 @@ class ListingControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isForbidden());
     }
 
+    //Проверяет: изменение данных или состояния при отсутствии записи, ожидается 404.
     @Test
     void changeStatus_shouldReturnNotFound_whenAdminTargetsMissingListing() throws Exception {
         // Arrange
@@ -377,6 +401,7 @@ class ListingControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isNotFound());
     }
 
+    //Проверяет: изменение данных или состояния при отсутствии записи, ожидается 404.
     @Test
     void changeStatus_shouldReturnUnprocessableEntity_whenStatusIsMissing() throws Exception {
         // Arrange
@@ -391,6 +416,7 @@ class ListingControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isUnprocessableEntity());
     }
 
+    //Проверяет успешный сценарий: изменение данных или состояния выполняется ожидаемо.
     @Test
     void changeStatus_shouldActivateListing_whenAdminApprovesModeration() throws Exception {
         // Arrange
@@ -406,6 +432,7 @@ class ListingControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isOk()).andExpect(jsonPath("$.status").value("ACTIVE"));
     }
 
+    //Проверяет: изменение данных или состояния при отсутствии записи, ожидается 404.
     @Test
     void changeStatus_shouldReturnBadRequest_whenBlockingReasonIsMissing() throws Exception {
         // Arrange
@@ -421,6 +448,7 @@ class ListingControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isBadRequest());
     }
 
+    //Проверяет: получение или поиск данных с некорректными данными отклоняется.
     @Test
     void getAll_shouldReturnBadRequest_whenMinimumPriceExceedsMaximum() throws Exception {
         // Arrange
@@ -431,6 +459,7 @@ class ListingControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isBadRequest());
     }
 
+    //Проверяет успешный сценарий: изменение данных или состояния выполняется ожидаемо.
     @Test
     void update_shouldUpdateOwnersListing_whenBodyIsValid() throws Exception {
         // Arrange
@@ -447,6 +476,7 @@ class ListingControllerContextTest extends AbstractControllerIntegrationTest {
                 .andExpect(jsonPath("$.title").value("Обновлённое объявление"));
     }
 
+    //Проверяет: изменение данных или состояния запрещено без соответствующих прав.
     @Test
     void update_shouldReturnForbidden_whenActorDoesNotOwnListing() throws Exception {
         // Arrange
@@ -462,6 +492,7 @@ class ListingControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isForbidden());
     }
 
+    //Проверяет: изменение данных или состояния с некорректными данными отклоняется.
     @Test
     void update_shouldReturnBadRequest_whenPriceCannotBeParsed() throws Exception {
         // Arrange
@@ -476,6 +507,7 @@ class ListingControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isBadRequest());
     }
 
+    //Проверяет: удаление записи с успешным пустым ответом.
     @Test
     void delete_shouldReturnNoContent_whenActorIsOwner() throws Exception {
         // Arrange
@@ -497,6 +529,7 @@ class ListingControllerContextTest extends AbstractControllerIntegrationTest {
         assertEquals(new DeletionState(4L, true), state);
     }
 
+    //Проверяет: удаление записи запрещено без соответствующих прав.
     @Test
     void delete_shouldReturnForbidden_whenActorDoesNotOwnListing() throws Exception {
         // Arrange
@@ -511,6 +544,7 @@ class ListingControllerContextTest extends AbstractControllerIntegrationTest {
         result.andExpect(status().isForbidden());
     }
 
+    //Проверяет: удаление записи при отсутствии записи, ожидается 404.
     @Test
     void delete_shouldReturnNotFound_whenAdminTargetsMissingListing() throws Exception {
         // Arrange

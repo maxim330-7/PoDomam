@@ -51,6 +51,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @ContextConfiguration(classes = TestJpaConfig.class, initializers = IntegrationTestContextInitializer.class)
 @TestPropertySource(properties = "encryption.key=unit-test-key-16")
 @Transactional
+//Класс тестов: проверяет специализированных запросов DAO.
 class CustomRepositoryQueriesTest {
     @Autowired private BlockedUserRepository blockedUserRepository;
     @Autowired private DialogRepository dialogRepository;
@@ -71,6 +72,7 @@ class CustomRepositoryQueriesTest {
     @Autowired private GenericDao<Message, UUID> messageDao;
     @PersistenceContext private EntityManager entityManager;
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void findBlockByParticipants_shouldFindMatchingBlock_whenPairExists() {
         // Arrange
@@ -86,6 +88,7 @@ class CustomRepositoryQueriesTest {
         assertEquals(block.getId(), result.orElseThrow().getId());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void findBlocksByInitiator_shouldReturnOnlyInitiatorsBlocks_whenMultipleUsersHaveBlocks() {
         // Arrange
@@ -102,6 +105,7 @@ class CustomRepositoryQueriesTest {
         assertEquals(List.of(blocker.getUserId()), result.stream().map(row -> row.getBlockedBy().getUserId()).toList());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void findBlockersOfUser_shouldReturnUsersWhoBlockedTarget_whenBlocksExist() {
         // Arrange
@@ -116,6 +120,7 @@ class CustomRepositoryQueriesTest {
         assertEquals(List.of(blocker.getUserId()), result.stream().map(row -> row.getBlockedBy().getUserId()).toList());
     }
 
+    //Проверяет успешный сценарий: удаление записи выполняется ожидаемо.
     @Test
     void deleteBlock_shouldRemoveOnlyMatchingBlock_whenPairIsProvided() {
         // Arrange
@@ -131,6 +136,7 @@ class CustomRepositoryQueriesTest {
                 blocker.getUserId(), target.getUserId()).isEmpty());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void findAccessibleDialogs_shouldIncludeBuyerDialogsAndCountThem_whenBuyerHasSupportDialog() {
         // Arrange
@@ -146,6 +152,7 @@ class CustomRepositoryQueriesTest {
                 new DialogPageOutcome(result.size(), dialogRepository.countAccessibleByUserId(buyer.getUserId())));
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void findByListingAndBuyer_shouldReturnMatchingDialog_whenPairExists() {
         // Arrange
@@ -161,6 +168,7 @@ class CustomRepositoryQueriesTest {
         assertEquals(saved.getDialogId(), result.orElseThrow().getDialogId());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void findSupportDialogByBuyer_shouldFindSupportDialog_whenBuyerHasOne() {
         // Arrange
@@ -174,6 +182,7 @@ class CustomRepositoryQueriesTest {
         assertEquals(saved.getDialogId(), result.orElseThrow().getDialogId());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void findAllSupportDialogs_shouldReturnSupportQueueAndCount_whenQueueContainsListinglessDialogs() {
         // Arrange
@@ -192,6 +201,7 @@ class CustomRepositoryQueriesTest {
                 new DialogPageOutcome(result.size(), dialogRepository.countAllSupportDialogs()));
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void countDialogsByListing_shouldCountMatchingListingDialogs_whenOtherDialogsExist() {
         // Arrange
@@ -208,6 +218,7 @@ class CustomRepositoryQueriesTest {
         assertEquals(1L, result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void existsFavorite_shouldReturnTrue_whenCurrentViewerFavoritedListing() {
         // Arrange
@@ -223,6 +234,7 @@ class CustomRepositoryQueriesTest {
         assertTrue(result);
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void existsFavorite_shouldReturnFalse_whenViewerEmailIsNull() {
         // Arrange
@@ -235,6 +247,7 @@ class CustomRepositoryQueriesTest {
         assertFalse(result);
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void findFavoriteByCompositeKey_shouldReturnFavorite_whenFavoriteExists() {
         // Arrange
@@ -250,6 +263,7 @@ class CustomRepositoryQueriesTest {
         assertEquals(saved.getId(), result.orElseThrow().getId());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void findFavoritesByUser_shouldReturnOnlyUsersRows_whenFavoritesExist() {
         // Arrange
@@ -267,6 +281,7 @@ class CustomRepositoryQueriesTest {
         assertEquals(List.of(viewer.getUserId()), result.stream().map(row -> row.getUser().getUserId()).distinct().toList());
     }
 
+    //Проверяет успешный сценарий: удаление записи выполняется ожидаемо.
     @Test
     void deleteFavorite_shouldDeleteMatchingCompositeKey_whenListingAndUserAreProvided() {
         // Arrange
@@ -282,6 +297,7 @@ class CustomRepositoryQueriesTest {
         assertTrue(favoriteRepository.findByListingIdAndUserId(listing.getListingId(), viewer.getUserId()).isEmpty());
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @Test
     void countFavoritesByListing_shouldCountOnlyMatchingListing_whenOtherFavoritesExist() {
         // Arrange
@@ -299,6 +315,7 @@ class CustomRepositoryQueriesTest {
         assertEquals(2L, result);
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void findImagesByListing_shouldReturnImagesOrderedBySortOrder_whenListingHasImages() {
         // Arrange
@@ -313,6 +330,7 @@ class CustomRepositoryQueriesTest {
         assertEquals(List.of(1, 2), result.stream().map(ListingImage::getSortOrder).toList());
     }
 
+    //Проверяет успешный сценарий: выполнение сценария выполняется ожидаемо.
     @Test
     void incrementViews_shouldIncreaseViews_whenStatsExist() {
         // Arrange
@@ -327,6 +345,7 @@ class CustomRepositoryQueriesTest {
         assertEquals(1L, stats.getViews());
     }
 
+    //Проверяет успешный сценарий: выполнение сценария выполняется ожидаемо.
     @Test
     void incrementImpressions_shouldIncreaseEachRequestedListing_whenStatsExist() {
         // Arrange
@@ -344,6 +363,7 @@ class CustomRepositoryQueriesTest {
         assertEquals(List.of(1L, 1L), List.of(first.getImpressions(), second.getImpressions()));
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void findHistoryByListing_shouldReturnOnlyRequestedListingRows_whenEntriesExist() {
         // Arrange
@@ -361,6 +381,7 @@ class CustomRepositoryQueriesTest {
                 .map(row -> row.getListing().getListingId()).toList());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void findMessagesByDialog_shouldReturnOrderedPageAndCount_whenDialogHasMessages() {
         // Arrange

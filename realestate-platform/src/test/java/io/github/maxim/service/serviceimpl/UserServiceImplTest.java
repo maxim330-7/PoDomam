@@ -44,6 +44,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
+//Класс тестов: проверяет пользователей.
 class UserServiceImplTest {
     private static final UUID USER_ID = UUID.fromString("00000000-0000-0000-0000-000000000121");
     private static final UUID ADMIN_ID = UUID.fromString("00000000-0000-0000-0000-000000000122");
@@ -58,6 +59,7 @@ class UserServiceImplTest {
     @Mock private ListingRepository listingRepository;
     @InjectMocks private UserServiceImpl service;
 
+    //Проверяет успешный сценарий: создание записи выполняется ожидаемо.
     @Test
     void create_shouldSaveEncodedRegularUser_whenLoginIsAvailable() {
         // Arrange
@@ -78,6 +80,7 @@ class UserServiceImplTest {
         verify(userDao).save(user);
     }
 
+    //Проверяет успешный сценарий: создание записи выполняется ожидаемо.
     @Test
     void create_shouldGenerateLogin_whenProvidedLoginIsBlank() {
         // Arrange
@@ -96,6 +99,7 @@ class UserServiceImplTest {
         verify(userRepository, never()).existsByLogin(any());
     }
 
+    //Проверяет: создание записи при конфликте или повторной записи.
     @Test
     void create_shouldThrowConflict_whenLoginIsAlreadyUsed() {
         // Arrange
@@ -112,6 +116,7 @@ class UserServiceImplTest {
         verify(userDao, never()).save(any());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getUser_shouldReturnPrivateDto_whenUserExists() {
         // Arrange
@@ -128,6 +133,7 @@ class UserServiceImplTest {
         verify(userDao).find(USER_ID);
     }
 
+    //Проверяет: получение или поиск данных при отсутствии записи, ожидается 404.
     @Test
     void getUser_shouldThrowNotFound_whenUserDoesNotExist() {
         // Arrange
@@ -140,6 +146,7 @@ class UserServiceImplTest {
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatus());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getPublicUser_shouldReturnPublicDto_whenUserExists() {
         // Arrange
@@ -156,6 +163,7 @@ class UserServiceImplTest {
         verify(mapper).toPublicUserDto(user);
     }
 
+    //Проверяет: получение или поиск данных при отсутствии записи, ожидается 404.
     @Test
     void getPublicUser_shouldThrowNotFound_whenUserDoesNotExist() {
         // Arrange
@@ -168,6 +176,7 @@ class UserServiceImplTest {
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatus());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getAllUsers_shouldReturnRequestedPage_whenUsersExist() {
         // Arrange
@@ -186,6 +195,7 @@ class UserServiceImplTest {
         verify(userRepository).countAll();
     }
 
+    //Проверяет: получение или поиск данных с некорректными данными отклоняется.
     @Test
     void getAllUsers_shouldThrowBadRequest_whenPageSizeIsInvalid() {
         // Arrange
@@ -197,6 +207,7 @@ class UserServiceImplTest {
         verify(userRepository, never()).findAll(any(Integer.class), any(Integer.class));
     }
 
+    //Проверяет успешный сценарий: изменение данных или состояния выполняется ожидаемо.
     @Test
     void update_shouldPersistMappedUser_whenUserExists() {
         // Arrange
@@ -216,6 +227,7 @@ class UserServiceImplTest {
         verify(userDao).update(user);
     }
 
+    //Проверяет: изменение данных или состояния при отсутствии записи, ожидается 404.
     @Test
     void update_shouldThrowNotFound_whenUserDoesNotExist() {
         // Arrange
@@ -230,6 +242,7 @@ class UserServiceImplTest {
         verify(userDao, never()).update(any());
     }
 
+    //Проверяет успешный сценарий: удаление записи выполняется ожидаемо.
     @Test
     void deleteUser_shouldSetDeletedAtAndUpdateUser_whenUserExists() {
         // Arrange
@@ -245,6 +258,7 @@ class UserServiceImplTest {
         verify(userDao, never()).delete(USER_ID);
     }
 
+    //Проверяет: удаление записи при отсутствии записи, ожидается 404.
     @Test
     void deleteUser_shouldThrowNotFound_whenUserDoesNotExist() {
         // Arrange
@@ -258,6 +272,7 @@ class UserServiceImplTest {
         verify(userDao, never()).update(any());
     }
 
+    //Проверяет успешный сценарий: изменение данных или состояния выполняется ожидаемо.
     @Test
     void setBlocked_shouldUpdateAndLogBlock_whenUserWasNotBlocked() {
         // Arrange
@@ -276,6 +291,7 @@ class UserServiceImplTest {
         verify(moderationLogService).create(any(UserModerationLogDto.class));
     }
 
+    //Проверяет успешный сценарий: изменение данных или состояния выполняется ожидаемо.
     @Test
     void setBlocked_shouldReturnCurrentUserWithoutWrites_whenBlockStateIsUnchanged() {
         // Arrange
@@ -294,6 +310,7 @@ class UserServiceImplTest {
         verifyNoInteractions(moderationLogService, listingRepository);
     }
 
+    //Проверяет успешный сценарий: изменение данных или состояния выполняется ожидаемо.
     @Test
     void setBlocked_shouldLogUnblockWithoutHidingListings_whenUserWasBlocked() {
         // Arrange
@@ -313,6 +330,7 @@ class UserServiceImplTest {
         verify(listingRepository, never()).hideActiveBySeller(any());
     }
 
+    //Проверяет: изменение данных или состояния при отсутствии записи, ожидается 404.
     @Test
     void setBlocked_shouldThrowNotFound_whenUserDoesNotExist() {
         // Arrange
@@ -327,6 +345,7 @@ class UserServiceImplTest {
         verify(userDao, never()).update(any());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void findByEmail_shouldReturnMappedUser_whenEmailExists() {
         // Arrange
@@ -343,6 +362,7 @@ class UserServiceImplTest {
         verify(userRepository).findByEmail(EMAIL);
     }
 
+    //Проверяет: получение или поиск данных при отсутствии записи, ожидается 404.
     @Test
     void findByEmail_shouldThrowNotFound_whenEmailDoesNotExist() {
         // Arrange
@@ -355,6 +375,7 @@ class UserServiceImplTest {
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatus());
     }
 
+    //Проверяет успешный сценарий: проверка условия или подсчёт выполняется ожидаемо.
     @ParameterizedTest
     @CsvSource({"true", "false"})
     void existsByEmail_shouldReturnRepositoryPresence_whenEmailLookupCompletes(boolean exists) {
@@ -369,6 +390,7 @@ class UserServiceImplTest {
         verify(userRepository).findByEmail(EMAIL);
     }
 
+    //Проверяет успешный сценарий: изменение данных или состояния выполняется ожидаемо.
     @Test
     void changePassword_shouldPersistNewEncodedPassword_whenCurrentPasswordIsValid() {
         // Arrange
@@ -389,6 +411,7 @@ class UserServiceImplTest {
         verify(userDao).update(user);
     }
 
+    //Проверяет: изменение данных или состояния при отсутствии записи, ожидается 404.
     @Test
     void changePassword_shouldThrowNotFound_whenUserDoesNotExist() {
         // Arrange
@@ -403,6 +426,7 @@ class UserServiceImplTest {
         verify(userDao, never()).update(any());
     }
 
+    //Проверяет: изменение данных или состояния запрещено без соответствующих прав.
     @Test
     void changePassword_shouldThrowForbidden_whenUserIsDeleted() {
         // Arrange
@@ -419,6 +443,7 @@ class UserServiceImplTest {
         verify(userDao, never()).update(any());
     }
 
+    //Проверяет: изменение данных или состояния запрещено без соответствующих прав.
     @Test
     void changePassword_shouldThrowForbidden_whenUserIsBlocked() {
         // Arrange
@@ -435,6 +460,7 @@ class UserServiceImplTest {
         verify(userDao, never()).update(any());
     }
 
+    //Проверяет: изменение данных или состояния отклоняется без верной аутентификации.
     @Test
     void changePassword_shouldThrowUnauthorized_whenCurrentPasswordIsWrong() {
         // Arrange
@@ -453,6 +479,7 @@ class UserServiceImplTest {
         verify(userDao, never()).update(any());
     }
 
+    //Проверяет: изменение данных или состояния с некорректными данными отклоняется.
     @Test
     void changePassword_shouldThrowBadRequest_whenConfirmationDoesNotMatch() {
         // Arrange
@@ -471,6 +498,7 @@ class UserServiceImplTest {
         verify(userDao, never()).update(any());
     }
 
+    //Проверяет: изменение данных или состояния с некорректными данными отклоняется.
     @Test
     void changePassword_shouldThrowBadRequest_whenNewPasswordMatchesCurrentPassword() {
         // Arrange

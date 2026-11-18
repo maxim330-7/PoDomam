@@ -167,6 +167,9 @@ public class UserServiceImpl implements UserService {
         if (user.getDeletedAt() != null) {
             return;
         }
+        if (user.getRole() == RoleType.ADMIN || user.getRole() == RoleType.MODERATOR){
+            throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "An employee cannot delete their account");
+        }
         user.setDeletedAt(LocalDateTime.now());
         userDao.update(user);
         logger.info("User soft-deleted: id={}", id);

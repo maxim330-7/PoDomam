@@ -1,0 +1,40 @@
+$kind: http-request
+url: "{{baseUrl}}/api/buildings"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{sellerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "wallMaterial": "MONOLITHIC",
+      "floorsTotal": 25,
+      "yearBuilt": 2024,
+      "country": "Россия",
+      "region": "Орловская область",
+      "locality": "Орел",
+      "street": "{{testStreet}}",
+      "houseNumber": "{{testHouseNumber}}",
+      "elevator": "BOTH",
+      "parking": "UNDERGROUND"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 201", function () { pm.response.to.have.status(201); });
+
+      const body = pm.response.json();
+      const id = body.buildingId;
+
+      pm.globals.set("buildingId", id);
+      pm.globals.set("houseBuildingId", id);
+    language: text/javascript
+  - type: beforeRequest
+    code: "const uniqueId = Date.now();\r
+
+      pm.globals.set(\"testStreet\", \"Улица_\" + uniqueId);\r
+
+      pm.globals.set(\"testHouseNumber\", String(uniqueId).slice(-3));"
+    language: text/javascript
+order: 4000

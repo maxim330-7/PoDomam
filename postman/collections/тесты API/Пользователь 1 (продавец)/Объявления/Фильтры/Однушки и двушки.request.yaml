@@ -11,4 +11,4 @@ scripts:
     code: |-
       pm.test("Однушки и двушки (200 OK)", function () { pm.response.to.have.status(200); });
     language: text/javascript
-order: 1000
+order: 6000

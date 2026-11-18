@@ -1,6 +1,5 @@
 package io.github.maxim.dto;
 
-
 import io.github.maxim.enums.ElevatorType;
 import io.github.maxim.enums.ParkingType;
 import io.github.maxim.enums.PropertyType;
@@ -11,7 +10,6 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.util.Set;
-
 
 @Getter
 @Setter

@@ -3,6 +3,7 @@ package io.github.maxim.controller;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.http.HttpMethod;
+import org.junit.jupiter.params.provider.Arguments;
 
 import java.util.stream.Stream;
 
@@ -10,9 +11,11 @@ import static org.junit.jupiter.params.provider.Arguments.arguments;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+//Класс тестов: проверяет требования входа на защищённые маршруты.
 class AuthenticationRequiredEndpointsContextTest extends AbstractControllerIntegrationTest {
     private static final String ID = "00000000-0000-0000-0000-000000000001";
 
+    //Проверяет: выполнение сценария отклоняется без верной аутентификации.
     @ParameterizedTest(name = "{0} {1} requires authentication")
     @MethodSource("protectedEndpoints")
     void protectedEndpoint_shouldReturnUnauthorized_whenActorIsAnonymous(HttpMethod method, String path) throws Exception {
@@ -26,7 +29,7 @@ class AuthenticationRequiredEndpointsContextTest extends AbstractControllerInteg
         result.andExpect(status().isUnauthorized());
     }
 
-    private static Stream<org.junit.jupiter.params.provider.Arguments> protectedEndpoints() {
+    private static Stream<Arguments> protectedEndpoints() {
         return Stream.of(
                 arguments(HttpMethod.GET, "/api/users"),
                 arguments(HttpMethod.GET, "/api/users/" + ID),
@@ -56,7 +59,6 @@ class AuthenticationRequiredEndpointsContextTest extends AbstractControllerInteg
                 arguments(HttpMethod.POST, "/api/dialogs"),
                 arguments(HttpMethod.GET, "/api/dialogs/user/" + ID),
                 arguments(HttpMethod.GET, "/api/dialogs/" + ID),
-                arguments(HttpMethod.DELETE, "/api/dialogs/" + ID),
                 arguments(HttpMethod.GET, "/api/moderation/dialogs"),
                 arguments(HttpMethod.GET, "/api/moderation/listings"),
                 arguments(HttpMethod.PATCH, "/api/moderation/dialogs/" + ID),

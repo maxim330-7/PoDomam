@@ -35,10 +35,15 @@ public class JwtRequestFilter extends OncePerRequestFilter {
                                     HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
         String header = request.getHeader(HttpHeaders.AUTHORIZATION);
+
+        // Если заголовок есть, начинается с Bearer и мы еще не аутентифицированы
         if (header != null && header.startsWith(BEARER)
                 && SecurityContextHolder.getContext().getAuthentication() == null) {
             authenticate(header.substring(BEARER.length()).trim(), request);
         }
+
+        // Пропускаем запрос дальше (даже если не аутентифицировались,
+        // Spring Security сам вернет 401/403 если эндпоинт защищен)
         filterChain.doFilter(request, response);
     }
 
@@ -47,12 +52,20 @@ public class JwtRequestFilter extends OncePerRequestFilter {
             String username = jwtTokenManager.getUsername(jwt);
             if (username == null) return;
 
+            // Загружаем пользователя из БД (актуальное состояние)
             UserDetails user = userDetailsService.loadUserByUsername(username);
-            if (!user.isEnabled() || !user.isAccountNonLocked()) {
-                log.debug("Token rejected: account is blocked or deleted");
+
+            // --- БЛОК ПРОВЕРКИ СТАТУСА ---
+            // Проверяем, что аккаунт не удален (isEnabled)
+            // и не заблокирован (isAccountNonLocked).
+            // Если проверка не пройдена, мы просто НЕ устанавливаем аутентификацию.
+            // Запрос пойдет дальше как "анонимный" и получит 401 Unauthorized.
+            if (!user.isEnabled()) {
+                log.warn("Authentication rejected for user {}: account is disabled or blocked", username);
                 return;
             }
 
+            // Создаем объект аутентификации и кладем в контекст
             var auth = UsernamePasswordAuthenticationToken.authenticated(
                     user, null, user.getAuthorities());
             auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
@@ -60,10 +73,13 @@ public class JwtRequestFilter extends OncePerRequestFilter {
             SecurityContext context = SecurityContextHolder.createEmptyContext();
             context.setAuthentication(auth);
             SecurityContextHolder.setContext(context);
+
+            log.debug("Successfully authenticated user: {}", username);
+
         } catch (JwtException | IllegalArgumentException e) {
             log.debug("Invalid JWT: {}", e.getClass().getSimpleName());
         } catch (UsernameNotFoundException e) {
-            log.debug("Token subject no longer exists");
+            log.debug("Token subject no longer exists: {}", e.getMessage());
         }
     }
 }

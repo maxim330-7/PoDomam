@@ -10,7 +10,6 @@ import io.github.maxim.service.UserService;
 import io.github.maxim.security.AuthorizationService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.access.annotation.Secured;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -21,7 +20,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import io.github.maxim.dto.PageResponse;
@@ -41,7 +39,7 @@ public class UserController {
     }
 
     @GetMapping
-    @Secured("ROLE_ADMIN")
+    @PreAuthorize("hasRole('ADMIN') and @authorization.isAccountWritable(authentication.name)")
     public PageResponse<UserDto> readAll(@RequestParam(defaultValue = "0") int page,
                                          @RequestParam(defaultValue = "20") int size) {
         return service.getAllUsers(Pagination.validatePage(page), Pagination.validateSize(size));
@@ -59,13 +57,13 @@ public class UserController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("@authorization.isCurrentUser(#p0, authentication.name)")
+    @PreAuthorize("@authorization.isCurrentUser(#p0, authentication.name) and @authorization.isAccountWritable(authentication.name)")
     public UserDto update(@PathVariable UUID id, @Valid @RequestBody UpdateUserDto dto) {
         return service.update(id, dto);
     }
 
     @PutMapping("/{id}/password")
-    @PreAuthorize("@authorization.isCurrentUser(#p0, authentication.name)")
+    @PreAuthorize("@authorization.isCurrentUser(#p0, authentication.name) and @authorization.isAccountWritable(authentication.name)")
     public ResponseEntity<Void> changePassword(@PathVariable UUID id,
                                                @Valid @RequestBody ChangePasswordDto dto) {
         service.changePassword(id, dto);
@@ -79,13 +77,13 @@ public class UserController {
     }
 
     @PutMapping("/{id}/block")
-    @Secured("ROLE_ADMIN")
+    @PreAuthorize("hasRole('ADMIN') and @authorization.isAccountWritable(authentication.name)")
     public UserDto block(@PathVariable UUID id, Authentication authentication) {
         return service.setBlocked(id, true, authorization.getCurrentUserId(authentication.getName()));
     }
 
     @PutMapping("/{id}/unblock")
-    @Secured("ROLE_ADMIN")
+    @PreAuthorize("hasRole('ADMIN') and @authorization.isAccountWritable(authentication.name)")
     public UserDto unblock(@PathVariable UUID id, Authentication authentication) {
         return service.setBlocked(id, false, authorization.getCurrentUserId(authentication.getName()));
     }

@@ -26,4 +26,4 @@ scripts:
 
       pm.globals.set("sellerBusinessProfileId", profileId);
     language: text/javascript
-order: 11000
+order: 12000

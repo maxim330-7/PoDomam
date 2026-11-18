@@ -34,4 +34,4 @@ scripts:
 
       pm.globals.set("noAreaListingId", body.listingId);
     language: text/javascript
-order: 13000
+order: 16000

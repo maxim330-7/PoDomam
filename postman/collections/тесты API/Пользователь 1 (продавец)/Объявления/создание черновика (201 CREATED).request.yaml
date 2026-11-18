@@ -36,4 +36,4 @@ scripts:
 
       pm.globals.set("draftListingId", body.listingId);
     language: text/javascript
-order: 12000
+order: 15000

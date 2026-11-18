@@ -31,6 +31,7 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
+//Класс тестов: проверяет блокировок пользователей.
 class BlockedUserServiceImplTest {
     private static final UUID BLOCKER_ID = UUID.fromString("00000000-0000-0000-0000-000000000001");
     private static final UUID BLOCKED_ID = UUID.fromString("00000000-0000-0000-0000-000000000002");
@@ -53,6 +54,7 @@ class BlockedUserServiceImplTest {
         );
     }
 
+    //Проверяет успешный сценарий: создание записи выполняется ожидаемо.
     @Test
     void create_shouldPersistBlock_whenBothUsersExist() {
         // Arrange
@@ -73,6 +75,7 @@ class BlockedUserServiceImplTest {
         verify(blockDao).save(any(BlockedUser.class));
     }
 
+    //Проверяет: создание записи с некорректными данными отклоняется.
     @Test
     void create_shouldThrowBadRequest_whenUserBlocksThemself() {
         // Arrange
@@ -84,6 +87,7 @@ class BlockedUserServiceImplTest {
         verify(userDao, never()).find(any());
     }
 
+    //Проверяет: создание записи при отсутствии записи, ожидается 404.
     @Test
     void create_shouldThrowNotFound_whenBlockerDoesNotExist() {
         // Arrange
@@ -97,6 +101,7 @@ class BlockedUserServiceImplTest {
         verify(blockDao, never()).save(any());
     }
 
+    //Проверяет: создание записи при отсутствии записи, ожидается 404.
     @Test
     void create_shouldThrowNotFound_whenTargetDoesNotExist() {
         // Arrange
@@ -111,6 +116,7 @@ class BlockedUserServiceImplTest {
         verify(blockDao, never()).save(any());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getBlock_shouldReturnMappedBlock_whenBlockExists() {
         // Arrange
@@ -128,6 +134,7 @@ class BlockedUserServiceImplTest {
         verify(blockedUserRepository).findByBlockedByUserIdAndBlockedUserId(BLOCKER_ID, BLOCKED_ID);
     }
 
+    //Проверяет: получение или поиск данных при отсутствии записи, ожидается 404.
     @Test
     void getBlock_shouldThrowNotFound_whenBlockDoesNotExist() {
         // Arrange
@@ -141,6 +148,7 @@ class BlockedUserServiceImplTest {
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatus());
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getAllBlocks_shouldMapGenericDaoResults_whenBlocksExist() {
         // Arrange
@@ -157,6 +165,7 @@ class BlockedUserServiceImplTest {
         verify(blockDao).findAll();
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getBlockedUsersOf_shouldUseBlockerQuery_whenCalled() {
         // Arrange
@@ -173,6 +182,7 @@ class BlockedUserServiceImplTest {
         verify(blockedUserRepository).findByBlockedByUserId(BLOCKER_ID);
     }
 
+    //Проверяет успешный сценарий: получение или поиск данных выполняется ожидаемо.
     @Test
     void getBlockersOf_shouldUseBlockedUserQuery_whenCalled() {
         // Arrange
@@ -189,6 +199,7 @@ class BlockedUserServiceImplTest {
         verify(blockedUserRepository).findBlockersOf(BLOCKED_ID);
     }
 
+    //Проверяет успешный сценарий: удаление записи выполняется ожидаемо.
     @Test
     void deleteBlock_shouldCallSpecificDeleteQuery_whenBlockIsRemoved() {
         // Arrange
