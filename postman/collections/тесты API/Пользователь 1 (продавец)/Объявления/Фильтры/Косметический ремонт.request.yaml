@@ -1,14 +1,20 @@
 $kind: http-request
-name: "Косметический ремонт (200 OK)"
-url: "{{baseUrl}}/api/listings?renovation=COSMETIC"
+name: Косметический ремонт (200 OK)
+url: "{{baseUrl}}/api/listings?renovation=COSMETIC&minPrice=8000000"
 method: GET
 headers:
   Authorization: Bearer {{sellerToken}}
 queryParams:
-  renovation: COSMETIC
+  - key: renovation
+    value: COSMETIC
+    disabled: false
+    description: ""
+  - key: minPrice
+    value: "8000000"
+    disabled: false
+    description: ""
 scripts:
   - type: afterResponse
-    code: |-
-      pm.test("Косметический ремонт (200 OK)", function () { pm.response.to.have.status(200); });
+    code: pm.test("Косметический ремонт (200 OK)", function () { pm.response.to.have.status(200); });
     language: text/javascript
 order: 4000
